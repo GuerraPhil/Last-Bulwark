@@ -797,6 +797,50 @@ const TCOMP={};function initTCOMP(){for(const k of ['gun','flame','tesla','missi
   for(const k in TCOMP)for(const c of TCOMP[k])PF_seal(c);}
 function fitDraw(x,img,bx,by,bw,bh,maxK=3){const k=Math.min(maxK,bw/img.width,bh/img.height),w=img.width*k,h=img.height*k;x.drawImage(img,bx+(bw-w)/2,by+bh-h,w,h);}
 // ====== 图标 ======
+// ====== 地面痕迹：血迹（人类暗红 / 丧尸暗绿）与爆炸焦痕 ======
+let DECAL=null;
+function splatC(C){const w=72,h=36,cx=w/2,cy=h/2;
+  return mk(w,h,0,0,(p,x)=>{const a0=R0()*6.283,ca=Math.cos(a0),sa=Math.sin(a0),cs=[];
+    for(let i=0;i<3+(R0()*3|0);i++)cs.push({x:(R0()-.5)*8,y:(R0()-.5)*3,r:4+R0()*4});
+    for(let i=0;i<2+(R0()*3|0);i++){const d=5+R0()*9,o=(R0()-.5)*5;cs.push({x:ca*d-sa*o,y:(sa*d+ca*o)*.5,r:2+R0()*2.5});}
+    const v=(X,Y)=>{let m=-9;for(const c of cs){const dx=(X-c.x)/c.r,dy=(Y-c.y)*2/c.r;m=Math.max(m,1-Math.sqrt(dx*dx+dy*dy));}return m;};
+    for(let Y=-14;Y<=14;Y++)for(let X=-32;X<=32;X++){const f=v(X,Y)+(R0()-.5)*.12;if(f<=0)continue;
+      p(f<.16?C[0]:f>.55&&R0()<.3?C[2]:C[1],cx+X,cy+Y);}
+    // 流痕：根部粗、末端细，末端甩出血滴
+    const ns=5+(R0()*5|0);
+    for(let k=0;k<ns;k++){const a=a0+(R0()-.5)*1.9,L=10+R0()*16,th=1.4+R0()*1.6,ux=Math.cos(a),uy=Math.sin(a)*.5;
+      for(let t=4;t<L;t+=.5){const q=Math.pow(1-(t-4)/(L-4),.6),ww=Math.max(1,Math.round(th*q*1.5));p(q<.35?C[0]:C[1],cx+ux*t-ww/2,cy+uy*t-ww/4,ww,Math.max(1,Math.round(ww*.6)));}
+      const d=L+1.5+R0()*4;p(C[1],cx+ux*d,cy+uy*d,2,R0()<.4?2:1);if(R0()<.5){const d2=d+3+R0()*4;p(C[0],cx+ux*d2,cy+uy*d2,1,1);}}
+    // 零星飞溅
+    for(let k=0;k<8+(R0()*6|0);k++){const a=a0+(R0()-.5)*2.6,d=10+R0()*20;p(R0()<.5?C[0]:C[1],cx+Math.cos(a)*d,cy+Math.sin(a)*d*.5,R0()<.3?2:1,1);}
+  },false);}
+function scorchC(){const w=96,h=48,cx=w/2,cy=h/2;
+  return mk(w,h,0,0,(p,x)=>{const ns=[];for(let i=0;i<9;i++)ns.push(R0()*6.283);
+    const rad=a=>{let s=0;for(let i=0;i<3;i++)s+=Math.sin(a*(i+2)+ns[i])*(.16/(i+1));return 1+s;};
+    for(let Y=-22;Y<=22;Y++)for(let X=-46;X<=46;X++){const a=Math.atan2(Y*2,X),d=Math.sqrt(X*X+Y*Y*4)/(19*rad(a))+(R0()-.5)*.08;
+      if(d<.45)p(R0()<.1?'#17130f':'#0a0908',cx+X,cy+Y);else if(d<.75)p(R0()<.15?'#0a0908':'#13110e',cx+X,cy+Y);
+      else if(d<1.05)p(`rgba(16,14,11,${(.95-(d-.75)*1.6).toFixed(2)})`,cx+X,cy+Y);
+      else if(d<1.45&&R0()<(1.45-d)*.9)p('rgba(18,16,13,.45)',cx+X,cy+Y);}
+    // 少量粗放射灼痕
+    for(let k=0;k<9+(R0()*4|0);k++){const a=R0()*6.283,L=(25+R0()*10)*rad(a),th=3+R0()*1.5;
+      for(let t=12;t<L;t+=.6){const q=1-(t-12)/(L-12),ww=Math.max(1,Math.round(th*q));p(q>.5?'#100e0b':'rgba(18,16,13,.6)',cx+Math.cos(a)*t,cy+Math.sin(a)*t*.5,ww,Math.max(1,ww-1));}}
+    // 金属碎片 + 暗余烬
+    for(let k=0;k<12;k++){const a=R0()*6.283,d=8+R0()*30;p(['#3a3e44','#4e5258','#2a2e34','#4a3626'][R0()*4|0],cx+Math.cos(a)*d,cy+Math.sin(a)*d*.5,R0()<.4?2:1,1);}
+    for(let k=0;k<4;k++)p('#3e1e0e',cx+(R0()-.5)*14,cy+(R0()-.5)*5,1,1);
+  },false);}
+const R0=()=>Math.random();
+function initDECAL(){
+  const HC=['#341110','#4a1816','#5a201b'],ZC=['#141d0e','#1f2e16','#2a3d1e'];
+  DECAL={h:[0,1,2,3,4,5].map(()=>splatC(HC)),z:[0,1,2,3,4,5].map(()=>splatC(ZC)),s:[0,1,2,3].map(()=>scorchC())};
+  for(const k in DECAL)for(const c of DECAL[k])PF_seal(c);}
+function addDecal(kind,x,y,sc){if(!DECAL)return;if(G.decals.length>180)G.decals.shift();const L=DECAL[kind];
+  G.decals.push({c:L[(Math.random()*L.length)|0],x,y,sc:sc||1,flip:Math.random()<.5,t:0});}
+function carBoom(u){const x=u.x,y=u.y-12;G.shake=Math.max(G.shake,.7);
+  for(let i=0;i<26&&G.parts.length<900;i++){const a=Math.random()*6.283,v=rand(20,90);G.parts.push({x:x+rand(-6,6),y:y+rand(-5,5),vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6-25,life:rand(.35,.7),col:'#ffb040',g:-40,fire:true});}
+  for(let i=0;i<10&&G.parts.length<900;i++)G.parts.push({x:x+rand(-10,10),y:y+rand(-6,4),vx:rand(-12,12),vy:rand(-30,-14),life:rand(.45,.6),col:'#3a3c40',g:0});
+  for(let i=0;i<8&&G.parts.length<900;i++){const a=Math.random()*6.283;G.parts.push({x,y,vx:Math.cos(a)*rand(60,120),vy:-rand(60,130),life:rand(.5,.8),col:['#4e5258','#2a2e34','#8a5a2a'][i%3]});}
+  G.rings.push({x:u.x,y:u.y-4,life:.35,max:.35,col:'#ffb040',rr:30});G.flash=Math.max(G.flash,.12);
+  addDecal('s',u.x,u.y+1,u.tier===3?1.25:1);}
 let ICON=null;
 function initICON(){ICON={
   coin:mk(22,22,1,1,p=>{disc(p,'#5a4a3a',10,10,9);for(let k=0;k<8;k++){const a=k*45*D2R;p('#7a6a5a',10+Math.cos(a)*8-2,10+Math.sin(a)*8-2,4,4);}
@@ -971,7 +1015,7 @@ function startLevel(L,keep){
   G={L,diff:keep&&SAVE.battle&&SAVE.battle.diff||SAVE.diff,t:0,events:null,evI:0,gold:Math.round((90+30*T('purse'))*dfc.gold),fence:fenceMax,fenceMax,
      grid,tur,units:[],enemies:[],proj:[],rk:[],ep:[],parts:[],rings:[],fx:[],dying:[],
      kills:0,sel:'chick',bought,paused:false,speed:SAVE.opt.fast?2:1,slow:0,turMenu:-1,
-     cdP:0,cdS:0,armed:false,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,hitFlash:0,statT:0};
+     cdP:0,cdS:0,armed:false,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,decals:[],hitFlash:0,statT:0};
   G.events=genLevel(L);G.total=G.events.length; state='play'; drag=null; hideAll();
 }
 const costOf=t=>Math.round(UNIT[t].cost*Math.pow(1.35,G.bought[t]));
@@ -1016,13 +1060,13 @@ function addDying(o){
 }
 function hitEnemy(e,dmg){
   if(e.dead)return; if(e.armor)dmg*=1-e.armor; e.hp-=dmg; e.hf=.08;
-  if(e.hp<=0){e.dead=true;G.kills++;stAdd('kills');stAdd('k_'+e.kind);if(e.elite)stAdd('k_elite');G.gold+=Math.floor(e.gold*(1+0.4*T('bounty'))*DF().kg+Math.random());addDying(e);
+  if(e.hp<=0){e.dead=true;G.kills++;stAdd('kills');stAdd('k_'+e.kind);if(e.elite)stAdd('k_elite');G.gold+=Math.floor(e.gold*(1+0.4*T('bounty'))*DF().kg+Math.random());addDecal('z',e.x,e.y+1,e.boss?2.4:e.kind==='brute'||e.kind==='beetle'?1.3:e.mut?1.2:1);addDying(e);
     burst(e.x,e.y-9,e.kind==='crow'?'#3a2e24':e.kind==='beetle'?'#b0bc8a':'#8ef04a',e.boss?80:6);
     if(e.kind==='crow')burst(e.x,e.y-36,'#8a3a2e',4,60);
     if(e.kind==='rat')burst(e.x,e.y-9,'#5e7a52',3,50);
     if(e.boss){G.shake=1;G.flash=.4;}}
 }
-function hitUnit(u,dmg){if(u.dead)return;if(u.tier===3&&u.kind==='goose')dmg*=.5;u.hp-=dmg;u.hf=.08;if(u.hp<=0){u.dead=true;addDying(u);burst(u.x,u.y-9,u.kind==='chick'?'#c0602e':u.kind==='rabbit'?'#3f7a2a':u.kind==='cow'?'#e8c040':'#9aa2aa',4,50);}}
+function hitUnit(u,dmg){if(u.dead)return;if(u.tier===3&&u.kind==='goose')dmg*=.5;u.hp-=dmg;u.hf=.08;if(u.hp<=0){u.dead=true;if(u.kind==='cow'){carBoom(u);return;}addDecal('h',u.x,u.y+1,1);addDying(u);burst(u.x,u.y-9,u.kind==='chick'?'#c0602e':u.kind==='rabbit'?'#3f7a2a':u.kind==='cow'?'#e8c040':'#9aa2aa',4,50);}}
 function startAtk(o,t){o.atkT=0;o.hit=false;o.pend=t;}
 function unitStrike(u){
   const t=u.pend; if(!t||t.dead)return;
@@ -1149,7 +1193,7 @@ function update(dt){
   for(const q of G.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.g===undefined?160:q.g)*dt;if(q.fire){q.vx*=1-dt*2;q.vy*=1-dt*2;}q.life-=dt;}
   for(const g of G.rings)g.life-=dt;
   for(const g of G.fx)g.life-=dt;
-  for(const g of G.dying)g.t+=dt;
+  for(const g of G.dying)g.t+=dt;for(const d of G.decals)if(d.t<1)d.t+=dt;
   G.units=G.units.filter(u=>!u.dead); G.enemies=G.enemies.filter(e=>!e.dead);
   G.proj=G.proj.filter(p=>!p.dead); G.parts=G.parts.filter(q=>q.life>0); G.rings=G.rings.filter(g=>g.life>0);
   G.fx=G.fx.filter(g=>g.life>0); G.dying=G.dying.filter(g=>g.t<g.dur);
@@ -1544,7 +1588,7 @@ function GAME_wheel(d){if(uiActive())uiWheel(d);}
 function GAME_key(k){if(k==='escape'||k==='back'){if(GUI.ask){GUI.ask=null;return;}if(state==='play')openPause();else if(state==='paused'){hideAll();state='play';}}}
 
 // ====== 背景（静态绘制一次：底层 BG + 前景遮挡层 FG）======
-let BG=null,FG=null; const PUD=[];
+let BG=null,FG=null;
 function kit(g,R){
   const px=(c,x,y,w=1,h=1)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));};
   const ell=(c,cx,cy,rx,ry)=>{for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(j*j)/(ry*ry))));px(c,cx-w,cy+j,w*2+1,1);}};
@@ -1629,7 +1673,24 @@ function kit(g,R){
     for(let r=0;r<rows;r++){const yy=y+8-r*7,off=(r%2)*4,ww=w-r*9;for(let i=0;i<ww-6;i+=9){px('#2e2618',x+off+i,yy,9,8);px('#8a7a5a',x+off+i+1,yy+1,7,6);px('#a8987a',x+off+i+2,yy+1,4,1);px('#6a5c44',x+off+i+1,yy+6,7,1);}}};
   const stakes=(x,y,w)=>M(x,w,()=>{const lean=3+R()*4;shadow(x,y+19,w);ln2('#3a2414',x,y+16,x+w,y+16,2);
     for(let i=0;i<w;i+=4+R()*4){const t=7+R()*9;ln2('#2a1a0e',x+i,y+18,x+i+lean,y+18-t,3);ln2('#8a6444',x+i+1,y+17,x+i+lean,y+18-t,1);}});
-  return{px,ell,ln2,car,cone,tire,barrel,skull,hedge,block,rubble,wall,fence,shrub,tires,sign,bags,stakes};
+  // 小型杂物（低调、偏暗）
+  const wire=(x,y)=>{const L=18+R()*22,ph=R()*6;let lx=x,ly=y;for(let i=0;i<=L;i++){const yy=y+Math.sin(i*.35+ph)*1.6;px(i%3===0?'#7a7e84':'#4e5258',x+i,yy,1,1);
+      if(i%6===3){px('#6a6e74',x+i-1,yy-1,1,1);px('#6a6e74',x+i+1,yy+1,1,1);px('#6a6e74',x+i+1,yy-1,1,1);px('#6a6e74',x+i-1,yy+1,1,1);}}
+    px('rgba(0,0,0,.25)',x+1,y+3,L,1);};
+  const coil=(x,y)=>{const n=3+(R()*3|0);for(let k=0;k<n;k++){const cx=x+k*4,cy=y+(R()-.5);for(let a=0;a<12;a++){const t=a/12*6.283,xx=cx+Math.cos(t)*4,yy=cy+Math.sin(t)*2.6;
+      if(R()<.85)px(Math.sin(t)<0?'#5a5e64':'#7e838a',xx,yy,1,1);if(a%4===1&&R()<.6)px('#8a9096',xx+(R()<.5?1:-1),yy-1,1,1);}}
+    px('rgba(0,0,0,.22)',x-3,y+4,n*4+4,1);};
+  const paper=(x,y)=>{const w=7+(R()*5|0),h=4+(R()*2|0),sk=R()<.5?1:-1,P0=R()<.5?'#8a8676':'#7a7668',P1='#5e5a4e';
+    for(let j=0;j<h;j++)px(P0,x+(sk>0?j*.5:(h-j)*.5),y+j,w,1);
+    for(let j=1;j<h-1;j+=1)if(R()<.8)px(P1,x+2+(sk>0?j*.5:(h-j)*.5),y+j,w-4-(R()*3|0),1);
+    px('#9a9686',x+(sk>0?0:h*.5),y,w*.6,1);if(R()<.5)px('#4a463c',x+w*.5,y,1,h);px('rgba(0,0,0,.2)',x+1,y+h,w,1);};
+  const can=(x,y)=>{const c=['#6a2a22','#3a4a5a','#5a5a2a','#4a4e54'][R()*4|0];px('#16181c',x,y,5,3);px(c,x+1,y,3,2);px('#8a8e94',x,y,1,2);px('rgba(0,0,0,.25)',x,y+3,5,1);};
+  const brick=(x,y)=>{px('#2a1a14',x,y,6,4);px('#5a3226',x,y,5,3);px('#6e4030',x,y,5,1);if(R()<.5){px('#2a1a14',x+7,y+2,4,3);px('#4e2c22',x+7,y+2,3,2);}};
+  const bone=(x,y)=>{const L=5+(R()*4|0);px('#7a7466',x+1,y+1,L,1);px('#8e887a',x,y,2,1);px('#8e887a',x,y+2,2,1);px('#8e887a',x+L,y,2,1);px('#8e887a',x+L,y+2,2,1);};
+  const shell=(x,y)=>{for(let k=0;k<2+(R()*4|0);k++)px(R()<.5?'#7a6a34':'#5e522a',x+R()*8,y+R()*4,R()<.5?2:1,1);};
+  const glass=(x,y)=>{const c=R()<.5?'#3e5a46':'#5a4a2a';for(let k=0;k<3+(R()*3|0);k++)px(c,x+R()*7,y+R()*3,1,1);px('#8a9a90',x+R()*6,y+R()*2,1,1);};
+  const rag=(x,y)=>{const c=['#3a3028','#2e3238','#3e3424'][R()*3|0];for(let j=0;j<4;j++)px(c,x+(R()*2|0),y+j,5+(R()*4|0),1);px('#1c1a16',x+2,y+1,2,1);};
+  return{px,ell,ln2,car,cone,tire,barrel,skull,hedge,block,rubble,wall,fence,shrub,tires,sign,bags,stakes,wire,coil,paper,can,brick,bone,shell,glass,rag};
 }
 function paintBG(){
   BG=newC(Math.round(W*Z),Math.round(H*Z));FG=newC(BG.width,BG.height);
@@ -1673,7 +1734,6 @@ function paintBG(){
   // 焦痕
   for(let i=0;i<Math.round(12*AR);i++){const x=pickX(),y=pickY(40,.7);for(let kk=0;kk<90;kk++)px('rgba(8,6,4,.25)',x+(R()*60-30),y+(R()*24-12),2+R()*3,2);}
   // 路面道具（靠边多、中间少）
-  for(let i=0;i<Math.round(7*AR);i++){const yy=pickY(34);if(keepY(yy))k.car(pickX(),yy-14,R()<.5,R()<.4);}
   for(let i=0;i<Math.round(5*AR);i++){const yy=pickY(30);if(keepY(yy))k.block(pickX(),yy-10);}
   for(let i=0;i<Math.round(7*AR);i++){const yy=pickY(30);if(keepY(yy))k.hedge(pickX(),yy-12);}
   for(let i=0;i<Math.round(16*AR);i++){const yy=pickY(24);if(keepY(yy))k.cone(pickX(),yy-8,R()<.3);}
@@ -1682,6 +1742,8 @@ function paintBG(){
   for(let i=0;i<Math.round(14*AR);i++){const yy=pickY(20);if(keepY(yy))k.skull(pickX(),yy-5);}
   for(let i=0;i<Math.round(8*AR);i++){const yy=pickY(24);if(keepY(yy))k.rubble(pickX(),yy-8,18+R()*16,6+R()*6);}
   for(let i=0;i<Math.round(3*AR);i++){const yy=pickY(30);if(keepY(yy))k.stakes(pickX(),yy-12,24+R()*14);}
+  {const SM=[['wire',10],['coil',6],['paper',16],['can',10],['brick',8],['bone',7],['shell',14],['glass',10],['rag',7]];
+    for(const [nm,n] of SM)for(let i=0;i<Math.round(n*AR);i++){const yy=pickY(10,.75);k[nm](pickX()-20+R()*40,yy);}}
   for(let i=0;i<Math.round(700*AR);i++){const y=pickY(2,.35);px(R()<.5?'#7a6a5a':'#5a5e64',rx+R()*rw,y,R()<.3?2:1,R()<.3?2:1);}
   // 上边缘遮挡带（角色永远在它们前面）
   const EDGE=[['rubble',44,16],['wall',52,30],['fence',56,32],['shrub',22,24],['tires',18,24],['barrel',16,21],['bags',40,16],['block',42,19],['car',60,29],['sign',16,40],['hedge',24,26],['stakes',36,20]];
@@ -1894,22 +1956,23 @@ function draw(){
   if(!G){drawMenu();ctx.restore();return;}
   ctx.drawImage(BG,0,0,W,H);
   const tt=PF_now()/1000;
-  for(const q of PUD){const ph=(tt*.8+q.s)%3;if(ph<.5){const k=ph/.5;ctx.globalAlpha=(1-k)*.8;ctx.strokeStyle='#b0ff80';ctx.lineWidth=.5;
-    ctx.beginPath();ctx.ellipse(q.x+q.rx*.3,q.y,1+k*3,.6+k*1.5,0,0,6.29);ctx.stroke();ctx.globalAlpha=1;}}
+  for(const d of G.decals){const c=d.c,q=Math.min(1,d.t/.18),k=K*d.sc*(.6+.4*q),w=c.width*k,h=c.height*k;ctx.globalAlpha=.82*Math.min(1,d.t/.08+.3);
+    if(d.flip){ctx.save();ctx.translate(d.x,0);ctx.scale(-1,1);ctx.drawImage(c,-w/2,d.y-h/2,w,h);ctx.restore();}else ctx.drawImage(c,d.x-w/2,d.y-h/2,w,h);}
+  ctx.globalAlpha=1;
   for(let i=0;i<=5;i++){const y=FIELD_T+i*LANE-8,fx=FENCE_X+WALL_W/2,fy=y+9,fl=Math.sin(tt*14+i*2)*.5+.5,fl2=Math.sin(tt*21+i)*.5+.5;
     if(((tt*1.5+i*.37)%2)<.25){P('#ffd84a',FENCE_X+6,y+9,9,4.5);P('#fff0a0',FENCE_X+7.5,y+9,3,.75);}}
 
   // 营房
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=GX[c],y=CY(r),b=G.grid[r][c];
-    if(!b){if(G.sel&&G.gold>=costOf(G.sel)){const a=.2+.2*Math.sin(tt*5);P(`rgba(70,224,232,${a})`,x,y,CS,CS);
-        P('#46e0e8',x+CS/2-6,y+CS/2-.75,12,2.25);P('#46e0e8',x+CS/2-1.1,y+CS/2-6,2.25,12);}}
+    if(!b){if(G.sel&&G.gold>=costOf(G.sel)){const a=.05+.04*Math.sin(tt*3);P(`rgba(90,190,196,${a.toFixed(3)})`,x+3,y+3,CS-6,CS-6);
+        ctx.globalAlpha=.45+.15*Math.sin(tt*3);P('#5aa8ae',x+CS/2-4.5,y+CS/2-.75,9,1.5);P('#5aa8ae',x+CS/2-.75,y+CS/2-4.5,1.5,9);ctx.globalAlpha=1;}}
     else if(!(drag&&drag.from.r===r&&drag.from.c===c)){drawHut(x,y,b.type,b.lvl,b.pulse,outCount(b));
       const n=neighborsDiff(r,c);for(let i=0;i<n;i++){P('#0e1014',x-5,y+15+i*9,7.5,7.5);P('#8ef04a',x-3.5,y+16.5+i*9,4.5,4.5);P('#d0ffb0',x-3.5,y+16.5+i*9,1.5,1.5);}}}
   // 炮塔
   for(let i=0;i<5;i++){const tu=G.tur[i],y=laneY(i);
     if(tu){drawTurret(i,tu,tt);continue;}
     if(turCount()<TUR_MAX){const c=Math.min(...TKS.map(turCost)),aff=G.gold>=c,on=G.turMenu===i;
-      if(aff||on){const a=on?.45:.2+.2*Math.sin(tt*5);P(`rgba(70,224,232,${a})`,FENCE_X-4,y-22,WALL_W+8,44);P('#46e0e8',TURX-4.5,y-.75,9,1.5);P('#46e0e8',TURX-.75,y-4.5,1.5,9);}
+      if(aff||on){const a=on?.3:.05+.04*Math.sin(tt*3);P(`rgba(90,190,196,${a.toFixed(3)})`,FENCE_X-2,y-20,WALL_W+4,40);ctx.globalAlpha=on?1:.5+.15*Math.sin(tt*3);P('#5aa8ae',TURX-3.75,y-.75,7.5,1.5);P('#5aa8ae',TURX-.75,y-3.75,1.5,7.5);ctx.globalAlpha=1;}
       ctx.drawImage(ICON.coin,FENCE_X+WALL_W+5,y+14,9,9);txt(`${c}+`,FENCE_X+WALL_W+16,y+18.5,aff?'#e8c040':'#ff5a4a',10);}}
   // 尸体
   for(const g of G.dying){const q=g.t/g.dur,k=K,rr=g.c.r||1,w=g.c.width*k/rr,h=g.c.height*k*(1-q*.55)/rr,x=Math.round(g.x*2)/2,y=g.y;
@@ -2050,7 +2113,7 @@ function GAME_INIT(){
   MTINT.forEach(v=>PF_seal(v));MWH.forEach(v=>PF_seal(v));HIC.forEach(m=>{for(const r of [1,2,4,8])if(m[r])PF_seal(m[r]);});
   darkCache.forEach(v=>PF_seal(v));trimCache.forEach(v=>PF_seal(v));
   PF_progress(0.50,'生成营房');initHUT();
-  PF_progress(0.58,'生成炮塔');initTUR();initTCOMP();initICON();for(const k in ICON)PF_seal(ICON[k]);
+  PF_progress(0.58,'生成炮塔');initTUR();initTCOMP();initICON();for(const k in ICON)PF_seal(ICON[k]);initDECAL();
   PF_progress(0.66,'绘制战场');paintBG();PF_seal(BG);PF_seal(FG);
   PF_progress(0.80,'绘制主菜单');paintMenu();PF_seal(MB);PF_seal(MW);PF_seal(MF);
   PF_progress(1,'完成');
@@ -2065,6 +2128,7 @@ function GAME_PACKLIST(){const L=[];const add=c=>{if(c)L.push(c);};
   for(const l of TES)for(const c of l)add(c);for(const l of FLT)for(const c of l)add(c);
   for(const k in TCOMP)for(const c of TCOMP[k])add(c);
   for(const k in ICON)add(ICON[k]);
+  if(DECAL)for(const k in DECAL)for(const c of DECAL[k])add(c);
   MTINT.forEach(v=>add(v));MWH.forEach(v=>add(v));HIC.forEach(m=>{for(const r of [1,2,4,8])if(m[r])add(m[r]);});
   darkCache.forEach(v=>add(v));trimCache.forEach(v=>add(v));
   add(BG);add(FG);add(MB);add(MW);add(MF);
