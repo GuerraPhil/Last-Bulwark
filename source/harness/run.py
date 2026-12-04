@@ -204,7 +204,7 @@ for act in ACTIONS:
         mouse("MouseButtonUp", x1, y1); frame()
     elif k == "tapkey":
         frame()
-        r = L.eval('(function() for _,h in ipairs(GUI.hits) do if h.key=="%s" then return h.x+h.w/2 .. "," .. h.y+h.h/2 end end return "" end)()' % act[1])
+        r = L.eval('(function() for _,h in ipairs(GUI.hits) do if h.key=="%s" then local z=GUI.uz or 1 return (h.x+h.w/2-585)*z+585 .. "," .. (h.y+h.h/2-270)*z+270 end end return "" end)()' % act[1])
         if not r: print("[harness] key not found", act[1]); continue
         x, y = map(float, r.split(","))
         mouse("MouseButtonDown", x, y); frame(); mouse("MouseButtonUp", x, y); frame()
