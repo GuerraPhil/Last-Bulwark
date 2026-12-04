@@ -501,12 +501,12 @@ function frames(w,h,ox,oy,ax,ay,draw,walk=WALK_P,walkMode='walk',opt){
   const F=(f,m,i)=>{let c=mk(w,h,ox,oy,p=>draw(p,f,m,i));
     if(opt&&opt.hi){const R=opt.hi,c0=c;c=hiOf(c,R);PF_free(c0);if(opt.hd){const x=c.getContext('2d');
       opt.hd((col,X,Y,Wd=1,Ht=1)=>{x.fillStyle=col;x.fillRect(Math.round((X+ox)*R),Math.round((Y+oy)*R),Math.max(1,Math.round(Wd*R)),Math.max(1,Math.round(Ht*R)));},f,m,i);}}
-    return{c,w:whiteOf(c)};};
+    const o={c,w:whiteOf(c)};if(opt&&opt.mg)o.g=tint(c,'#8dff52');return o;};
   return{ax,ay,idle:IDLE_P.map((f,i)=>F(f,'idle',i)),walk:walk.map((f,i)=>F(f,walkMode,i)),atk:[0,1,2,3].map(i=>F(ATK_P,'atk',i)),cheer:opt&&opt.ch?CHEER_P.map((f,i)=>F(f,'cheer',i)):null};
 }
 let SPR=null;
 const KEEP_SPR={rat:1,runner:1,crawler:1,beetle:1,spitter:1,brute:1,king:1,crow:1,chick3:1,goose3:1,rabbit3:1,cow3:1,chick2:1,rabbit2:1,chick1:1,goose1:1,rabbit1:1,cow1:1};
-function sealSet(SP){for(const fr of ['idle','walk','atk','cheer'])if(SP[fr])for(const f of SP[fr]){PF_seal(f.c);PF_seal(f.w);}}
+function sealSet(SP){for(const fr of ['idle','walk','atk','cheer'])if(SP[fr])for(const f of SP[fr]){PF_seal(f.c);PF_seal(f.w);if(f.g)PF_seal(f.g);}}
 function sprDone(k){if(!KEEP_SPR[k])sealSet(SPR[k]);}
 function initSPR(){SPR={};
   SPR.chick1=frames(52,52,6,6,23,50,drScav1,WALK_P,'walk',{ch:1});sprDone('chick1');
@@ -518,17 +518,17 @@ function initSPR(){SPR={};
   SPR.rabbit1=frames(52,52,6,6,23,50,drGun1,WALK_P,'walk',{ch:1});sprDone('rabbit1');
   SPR.rabbit2=frames(52,52,6,6,23,50,drGun2,WALK_P,'walk',{ch:1});sprDone('rabbit2');
   SPR.rabbit3=frames(52,52,6,6,23,50,drGun3,WALK_P,'walk',{ch:1});sprDone('rabbit3');
-  SPR.cow1=frames(72,52,6,6,31,49,drCar1,WALK_P,'walk',{hi:2,ch:1});sprDone('cow1');
-  SPR.cow2=frames(72,52,6,6,33,49,drCar2,WALK_P,'walk',{hi:2,ch:1});sprDone('cow2');
-  SPR.cow3=frames(98,62,6,12,36,57,drCar3,WALK_P,'walk',{hi:2,hd:hdCar3,ch:1});sprDone('cow3');
-  SPR.rat=frames(52,52,6,6,23,50,drZomb);sprDone('rat');
-  SPR.beetle=frames(68,56,6,6,28,50,drBloat,WALK_P,'walk',{hi:2});sprDone('beetle');
-  SPR.crow=frames(64,48,6,8,30,38,drVult,IDLE_P,'idle');sprDone('crow');
+  SPR.cow1=frames(72,52,6,6,31,49,drCar1,WALK_P,'walk',{hi:2});sprDone('cow1');
+  SPR.cow2=frames(72,52,6,6,33,49,drCar2,WALK_P,'walk',{hi:2});sprDone('cow2');
+  SPR.cow3=frames(98,62,6,12,36,57,drCar3,WALK_P,'walk',{hi:2,hd:hdCar3});sprDone('cow3');
+  SPR.rat=frames(52,52,6,6,23,50,drZomb,WALK_P,'walk',{mg:1});sprDone('rat');
+  SPR.beetle=frames(68,56,6,6,28,50,drBloat,WALK_P,'walk',{hi:2,mg:1});sprDone('beetle');
+  SPR.crow=frames(64,48,6,8,30,38,drVult,IDLE_P,'idle',{mg:1});sprDone('crow');
   SPR.king=frames(170,176,12,22,79,162,drBoss,WALK_P,'walk',{hi:2});sprDone('king');
-  SPR.runner=frames(52,52,6,6,23,50,drRunner);sprDone('runner');
-  SPR.crawler=frames(56,40,6,6,30,38,drCrawl);sprDone('crawler');
-  SPR.spitter=frames(52,52,6,6,23,50,drSpit);sprDone('spitter');
-  SPR.brute=frames(70,58,6,6,30,52,drBrute,WALK_P,'walk',{hi:2});sprDone('brute');
+  SPR.runner=frames(52,52,6,6,23,50,drRunner,WALK_P,'walk',{mg:1});sprDone('runner');
+  SPR.crawler=frames(56,40,6,6,30,38,drCrawl,WALK_P,'walk',{mg:1});sprDone('crawler');
+  SPR.spitter=frames(52,52,6,6,23,50,drSpit,WALK_P,'walk',{mg:1});sprDone('spitter');
+  SPR.brute=frames(70,58,6,6,30,52,drBrute,WALK_P,'walk',{hi:2,mg:1});sprDone('brute');
 }
 const TM=[.85,1.15,1.9],TS=[.95,1,1.05],MZ=[[10,12.5],[13.5,11.5],[15.5,12]];
 const ANIM={
@@ -885,10 +885,10 @@ const ACH=[
 // ====== 关卡生成 ======
 // ====== 难度 ======
 const DIFF={
-  easy:{name:'简单',col:'#8ef04a',hp:.7,dmg:.7,cnt:.75,spd:.9,elite:.5,gold:1.25,kg:1.2,fence:1.4,rew:.7,desc:'尸潮更少更弱、走得慢，开局金币和城墙都更多。适合熟悉玩法。'},
-  normal:{name:'普通',col:'#46e0e8',hp:1,dmg:1,cnt:1,spd:1,elite:1,gold:1,kg:1,fence:1,rew:1,desc:'标准体验。'},
-  hard:{name:'困难',col:'#ffb040',hp:1.25,dmg:1.2,cnt:1.25,spd:1.06,elite:1.6,gold:1,kg:.85,fence:.85,rew:1.3,desc:'敌人血更厚、打得更疼、数量更多，精英更常见；击杀金币更少。芯片奖励 ×1.3。'},
-  hell:{name:'噩梦',col:'#ff5a4a',hp:1.6,dmg:1.4,cnt:1.5,spd:1.12,elite:2.4,gold:.9,kg:.75,fence:.75,rew:1.8,desc:'尸潮铺天盖地、更快更狠，精英成群，城墙更薄、金币更少。芯片奖励 ×1.8。'}};
+  easy:{mut:0.03,name:'简单',col:'#8ef04a',hp:.7,dmg:.7,cnt:.75,spd:.9,elite:.5,gold:1.25,kg:1.2,fence:1.4,rew:.7,desc:'尸潮更少更弱、走得慢，开局金币和城墙都更多。适合熟悉玩法。'},
+  normal:{mut:0.045,name:'普通',col:'#46e0e8',hp:1,dmg:1,cnt:1,spd:1,elite:1,gold:1,kg:1,fence:1,rew:1,desc:'标准体验。'},
+  hard:{mut:0.065,name:'困难',col:'#ffb040',hp:1.25,dmg:1.2,cnt:1.25,spd:1.06,elite:1.6,gold:1,kg:.85,fence:.85,rew:1.3,desc:'敌人血更厚、打得更疼、数量更多，精英更常见；击杀金币更少。芯片奖励 ×1.3。'},
+  hell:{mut:0.09,name:'噩梦',col:'#ff5a4a',hp:1.6,dmg:1.4,cnt:1.5,spd:1.12,elite:2.4,gold:.9,kg:.75,fence:.75,rew:1.8,desc:'尸潮铺天盖地、更快更狠，精英成群，城墙更薄、金币更少。芯片奖励 ×1.8。'}};
 const DK=['easy','normal','hard','hell'],DF=()=>DIFF[(G&&G.diff)||SAVE.diff]||DIFF.normal;
 // 前两夜难度效果逐步生效（第 1 夜 50%、第 2 夜 75%、第 3 夜起 100%），避免一开局就卡死
 const DR=(v,L)=>1+(v-1)*Math.min(1,(L+1)/4);
@@ -995,6 +995,8 @@ function spawnEnemy(ev){
   if(!SAVE.seen[ev.type]){SAVE.seen[ev.type]=1;if(ev.type!=='rat')toast(`新敌人：<b>${d.name}</b>（已收录图鉴）`);}
   const e=Object.assign(mkEnt(ev.type,W+18,laneY(ev.lane)+(d.boss?0:rand(-38,38)),-1,d.spd),{hp:d.hp*hs,maxhp:d.hp*hs,dmg:d.dmg*(d.boss?1:sc)*DR(df.dmg,G.L),
     spd:d.spd*df.spd*rand(.9,1.1),atk:d.atk,range:d.range,gold:d.gold,fly:!!d.fly,boss:!!d.boss,elite:!!d.elite,armor:d.armor||0,ranged:!!d.ranged,cd:0,rt:0,tgt:null});
+  if(!d.boss&&G.L>=2&&Math.random()<df.mut*(1+0.04*(G.L-2))){e.mut=true;e.hp*=3;e.maxhp*=3;e.dmg*=1.8;e.spd*=1.35;e.atk*=.7;e.armor=1-(1-e.armor)*.85;e.gold*=4;
+    if(!G.mutSeen){G.mutSeen=true;toast('<b>变异丧尸</b>出现！浑身泛绿光，血量、攻击、速度大幅强化');}}
   e.vx=-e.spd;G.enemies.push(e);
 }
 function burst(x,y,col,n,sp=80){
@@ -1113,7 +1115,7 @@ function update(dt){
     if(u.kind==='cow'&&Math.random()<dt*5&&G.parts.length<900)G.parts.push({x:u.x-20*u.face,y:u.y-29,vx:-12*u.face+rand(-4,4),vy:-18,life:.6,col:'#5a6068',g:0});
     if(u.kind==='cow'&&u.tier===3){u.cn=(u.cn===undefined?1:u.cn)-dt;if(u.cn<=0){const tg=nearest(EB,u.x,u.y,190,groundOnly);if(tg){u.cn=2.4;const ox=u.x+36*u.face,oy=u.y-25;for(const [yo,dl] of [[0,0],[3.75,.12]])G.rk.push({x:ox,y:oy+yo,vx:u.face*150,vy:-50+yo*4,t:tg,tx:tg.x,ty:aimY(tg),dmg:u.dmg*.75,life:3,delay:dl});burst(ox,oy,'#fff0a0',7,70);burst(ox,oy+4,'#ff8a3a',5,50);if(!(u.atkT>=0)){u.atkT=0;u.hit=true;}}else u.cn=.5;}}
     if(G.cheer){halt(u);u.atkT=-1;if(u.chT===undefined)u.chT=-Math.random()*.35;u.chT+=dt;
-      if(u.chT>0&&Math.random()<dt*1.6&&G.parts.length<900)G.parts.push({x:u.x+rand(-6,6),y:u.y-(u.kind==='cow'?46:44),vx:rand(-10,10),vy:-34,life:.7,col:['#ffd84a','#ff8a3a','#8ae0ff','#ffffff'][(Math.random()*4)|0],g:40});
+      if(u.chT>0&&u.kind!=='cow'&&Math.random()<dt*1.6&&G.parts.length<900)G.parts.push({x:u.x+rand(-6,6),y:u.y-(u.kind==='cow'?46:44),vx:rand(-10,10),vy:-34,life:.7,col:['#ffd84a','#ff8a3a','#8ae0ff','#ffffff'][(Math.random()*4)|0],g:40});
       continue;}
     if(u.atkT>=0){halt(u);u.atkT+=dt;if(!u.hit&&u.atkT>=A.hit){u.hit=true;unitStrike(u);}if(u.atkT>=A.dur)u.atkT=-1;continue;}
     if(u.rt<=0||!u.tgt||u.tgt.dead){u.rt=.3;u.tgt=nearest(EB,u.x,u.y,u.ranged?180:110,u.air?null:groundOnly);
@@ -1668,19 +1670,6 @@ function paintBG(){
     for(let kk=-8;kk<=8;kk+=4)px('#26292e',x+kk,y-4,2,9);px('#5a5e64',x-10,y-6,20,1);}
   for(let i=0;i<Math.round(16*AR);i++){const x=pickX(),y=pickY(26,.6),ex=10+(R()*12|0),ey=4+(R()*4|0);
     ell('#16181c',x,y,ex,ey);ell('#22252a',x,y+1,ex-2,ey-1);ell('#2a3a44',x,y+1,ex-4,Math.max(1,ey-2));px('#6a8a9a',x-3,y,4,1);px('#6a6e74',x-ex+2,y+ey+1,ex*2-4,1);}
-  // 毒液：不规则、边缘渐变散开、半透明
-  const puddle=(cx,cy,rw2)=>{const n=3+(R()*3|0),cs=[];for(let i=0;i<n;i++)cs.push({x:(R()-.5)*rw2*1.1,y:(R()-.5)*rw2*.3,r:rw2*(.35+R()*.3)});
-    const X=rw2*1.4|0,Y=rw2*.75|0;
-    for(let y=-Y;y<=Y;y++)for(let x=-X;x<=X;x++){let v=0;for(const c of cs){const dx=(x-c.x)/c.r,dy=(y-c.y)/(c.r*.45);v=Math.max(v,1-Math.sqrt(dx*dx+dy*dy));}
-      v+=(R()-.5)*.16;const X2=cx+x,Y2=cy+y;
-      if(v>.02&&v<.4)px('rgba(10,22,8,.16)',X2,Y2);
-      if(v>.44){px(v>.64?'rgba(108,196,68,.88)':'rgba(78,154,50,.8)',X2,Y2);if(v>.72&&R()<.07)px('rgba(210,255,160,.9)',X2,Y2);}
-      else if(v>.22)px(`rgba(60,124,40,${(.22+(v-.22)*2.4).toFixed(2)})`,X2,Y2);
-      else if(v>.02){if(R()<v*2.2)px('rgba(56,116,36,.32)',X2,Y2);}
-      else if(v>-.3&&R()<.012)px('rgba(96,180,60,.45)',X2,Y2);}
-    px('rgba(210,255,170,.55)',cx-rw2*.35,cy-2,rw2*.28,1);px('rgba(210,255,170,.4)',cx+rw2*.1,cy+1,rw2*.12,1);
-    PUD.push({x:cx/Z,y:cy/Z,rx:rw2*.5/Z,s:R()*3});};
-  for(let i=0;i<Math.round(14*AR);i++)puddle(pickX(),pickY(34,.7),16+R()*20);
   // 焦痕
   for(let i=0;i<Math.round(12*AR);i++){const x=pickX(),y=pickY(40,.7);for(let kk=0;kk<90;kk++)px('rgba(8,6,4,.25)',x+(R()*60-30),y+(R()*24-12),2+R()*3,2);}
   // 路面道具（靠边多、中间少）
@@ -1837,6 +1826,7 @@ function box(b,fill,on){ctx.fillStyle='#05080a';ctx.fillRect(b.x,b.y,b.w,b.h);ct
   ctx.fillStyle='rgba(255,255,255,.10)';ctx.fillRect(b.x+2,b.y+2,b.w-4,2);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(b.x+2,b.y+b.h-4,b.w-4,2);
   if(on){ctx.fillStyle='#46e0e8';ctx.fillRect(b.x,b.y,3,b.h);ctx.fillRect(b.x+b.w-3,b.y,3,b.h);}}
 const P=(c,x,y,w=1,h=1)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+const MUTO=[[-1.5,0],[1.5,0],[0,-1.5],[0,1.5]];
 function drawSpr(img,x,y,flip,ax,ay,k=K){
   const rr=img.r||1,w=img.width*k/rr,h=img.height*k/rr;x=Math.round(x*2)/2;y=Math.round(y*2)/2;
   if(flip){ctx.save();ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(img,-ax*k,y-ay*k,w,h);ctx.restore();}
@@ -1849,7 +1839,11 @@ function drawHut(x,y,type,lvl,pulse,n){
   for(let i=0;i<lvl;i++){const cy=y+4.5+i*5.25+py;P('#0e1014',x+42.75,cy-.75,10.5,4.5);P('#e8c040',x+43.5,cy,9,2.25);P('#fff090',x+43.5,cy,9,.75);}
   if(n!==undefined){P('#0e1014',x+37.5,y+45.75,16.5,10.5);txt('×'+n,x+45.75,y+51.3,lvl>1?'#46e0e8':'#c4ccd4',12,'center');}
 }
-function drawEnt(o,yo=0){const SP=SPR[o.sk||o.kind],f=frameOf(o);if(o.chT!==undefined&&o.chT>0)yo-=Math.abs(Math.sin(o.chT*6.5))*(o.kind==='cow'?2.5:6);drawSpr(o.hf>0?f.w:f.c,o.x,o.y+yo,o.face<0,SP.ax,SP.ay);}
+function drawEnt(o,yo=0){const SP=SPR[o.sk||o.kind],f=frameOf(o);
+  if(o.mut&&f.g){const k=K*1.12,fl=o.face<0,pl=.5+.5*Math.sin(G.t*5+o.seed),y=o.y+yo;
+    ctx.globalAlpha=.4+.3*pl;for(const [dx,dy] of MUTO)drawSpr(f.g,o.x+dx,y+dy,fl,SP.ax,SP.ay,k);
+    ctx.globalAlpha=1;drawSpr(o.hf>0?f.w:f.c,o.x,y,fl,SP.ax,SP.ay,k);
+    ctx.globalAlpha=.06+.14*pl;drawSpr(f.g,o.x,y,fl,SP.ax,SP.ay,k);ctx.globalAlpha=1;return;}if(o.chT!==undefined&&o.chT>0&&SP.cheer)yo-=Math.abs(Math.sin(o.chT*6.5))*6;drawSpr(o.hf>0?f.w:f.c,o.x,o.y+yo,o.face<0,SP.ax,SP.ay);}
 function drawTurret(i,tu,tt){
   const y=laneY(i),k=tu.k,l=tu.lvl,idx=clamp(Math.round((tu.ang/D2R+60)/15),0,8);
   drawSpr(TBASE[k][l-1],TURX,y+16,false,32,40);
@@ -1910,11 +1904,14 @@ function draw(){
   ctx.fillStyle='rgba(0,0,0,.35)';
   for(const o of ground){const s=ANIM[o.kind].sh;ctx.fillRect(Math.round(o.x-s*.75),Math.round(o.y-1.5),s*1.5,3);}
   for(const o of ground)if(o.elite){const a=.35+.25*Math.sin(tt*6+o.seed);ctx.strokeStyle=`rgba(255,60,40,${a.toFixed(2)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(o.x,o.y,o.kind==='brute'?16:12,4.5,0,0,6.29);ctx.stroke();}
+  for(const o of ground)if(o.mut){const a=.22+.12*Math.sin(tt*5+o.seed);ctx.fillStyle=`rgba(120,255,70,${a.toFixed(2)})`;ctx.beginPath();ctx.ellipse(o.x,o.y,15,5,0,0,6.29);ctx.fill();}
   ground.sort((a,b)=>a.y-b.y);
   for(const o of ground){drawEnt(o);
     if(o.muzzle>0){const mx=o.x+(o.mzx||13.5)*o.face,my=o.y-(o.mzy||15);P('rgba(255,176,64,.45)',mx-4.5,my-4.5,9,9);P('#fff0a0',mx-2.25,my-1.5,4.5,3);P('#ffffff',mx-.75,my-.75,1.5,1.5);}
     if(o.boss&&Math.random()<.3)P('#8ef04a',o.x-22+Math.random()*44,o.y-60+Math.random()*15,1.5,2.25);}
-  for(const o of ground)if(o.elite){const hh=o.kind==='brute'?46:36;P('#05080a',o.x-11,o.y-hh,22,3.5);P('#3a0a0a',o.x-10,o.y-hh+.75,20,2);P('#ff3a3a',o.x-10,o.y-hh+.75,20*Math.max(0,o.hp)/o.maxhp,2);}
+  for(const e of G.enemies)if(e.mut){const hh=(e.kind==='brute'?50:40)+(e.fly?27:0);P('#05080a',e.x-11,e.y-hh,22,3.5);P('#0e2a08',e.x-10,e.y-hh+.75,20,2);P('#8dff52',e.x-10,e.y-hh+.75,20*Math.max(0,e.hp)/e.maxhp,2);
+    if(Math.random()<.25)P('#b4ff8a',e.x-8+Math.random()*16,e.y-(e.fly?27:0)-8-Math.random()*26,1.5,1.5);}
+  for(const o of ground)if(o.elite&&!o.mut){const hh=o.kind==='brute'?46:36;P('#05080a',o.x-11,o.y-hh,22,3.5);P('#3a0a0a',o.x-10,o.y-hh+.75,20,2);P('#ff3a3a',o.x-10,o.y-hh+.75,20*Math.max(0,o.hp)/o.maxhp,2);}
   // 前景遮挡层
   ctx.drawImage(FG,0,0,W,H);
   // 火焰粒子
@@ -2042,7 +2039,7 @@ function GAME_INIT(){
 }
 // 加载结束后需要上传到显卡的全部画布
 function GAME_PACKLIST(){const L=[];const add=c=>{if(c)L.push(c);};
-  for(const k in SPR){const SP=SPR[k];for(const fr of ['idle','walk','atk','cheer'])if(SP[fr])for(const f of SP[fr]){add(f.c);add(f.w);}}
+  for(const k in SPR){const SP=SPR[k];for(const fr of ['idle','walk','atk','cheer'])if(SP[fr])for(const f of SP[fr]){add(f.c);add(f.w);if(f.g)add(f.g);}}
   for(const t in HUT)for(const lv of HUT[t])for(const c of lv)add(c);
   for(const k in TBASE)for(const c of TBASE[k])add(c);
   for(const k in THEAD)for(const lv of THEAD[k])for(const a of lv){if(Array.isArray(a)){for(const c of a)add(c);}else add(a);}
