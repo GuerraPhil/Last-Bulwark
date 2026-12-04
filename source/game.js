@@ -903,7 +903,7 @@ function genLevel(L){
       ev.push({t:t+Math.random()*2.5,type,lane:(Math.random()*5)|0});
     }
   }
-  if(L===MAX_LV) ev.push({t:8,type:'king',lane:2});
+  if(L===MAX_LV) ev.push({t:13,type:'king',lane:2});
   return ev.sort((a,b)=>a.t-b.t);
 }
 
@@ -1101,7 +1101,7 @@ function updRockets(dt){
 // ====== 更新 ======
 function update(dt){
   G.t+=dt; G.banter-=dt; G.shake=Math.max(0,G.shake-dt*3); G.flash=Math.max(0,G.flash-dt); G.hitFlash=Math.max(0,G.hitFlash-dt);
-  G.slow=Math.max(0,G.slow-dt); G.cdP=Math.max(0,G.cdP-dt); G.cdS=Math.max(0,G.cdS-dt);
+  G.slow=Math.max(0,G.slow-dt);{const bw=bossWarnT();if(bw>0&&bw<WARN_LEAD&&Math.random()<dt*1.2)G.shake=Math.max(G.shake,.35);} G.cdP=Math.max(0,G.cdP-dt); G.cdS=Math.max(0,G.cdS-dt);
   while(G.evI<G.events.length&&G.events[G.evI].t<=G.t) spawnEnemy(G.events[G.evI++]);
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const b=G.grid[r][c];if(!b)continue;const d=UNIT[b.type];
     if(G.cheer){b.pulse=Math.max(0,(b.pulse||0)-dt);continue;}
@@ -1820,6 +1820,24 @@ function drawMenu(){
 }
 
 // ====== 绘制 ======
+// Boss 来袭警告：Boss 出场前 5 秒
+const WARN_LEAD=5;
+function bossWarnT(){let best=-1;for(let i=G.evI;i<G.events.length;i++){const ev=G.events[i];if(ENEMY[ev.type].boss){const dt=ev.t-G.t;if(dt<=WARN_LEAD+.01&&dt>-.6)best=WARN_LEAD-dt;break;}}return best;}
+function drawBossWarn(){const w=bossWarnT();if(w<0)return;
+  const fin=Math.min(1,w/.35),fout=w>WARN_LEAD?Math.max(0,1-(w-WARN_LEAD)/.6):1,a=fin*fout,bl=.5+.5*Math.sin(w*Math.PI*3);
+  // 屏幕四周红色脉冲
+  for(let k=0;k<6;k++){const al=(.32-k*.05)*a*(.45+.55*bl);if(al<=0)continue;ctx.fillStyle=`rgba(255,30,20,${al.toFixed(3)})`;const d=k*7;
+    ctx.fillRect(0,d,W,7);ctx.fillRect(0,H-d-7,W,7);ctx.fillRect(d,0,7,H);ctx.fillRect(W-d-7,0,7,H);}
+  // 中央警戒带
+  const cy=H*.45,bh=78*fin*fout,top=cy-bh/2;if(bh<2)return;
+  ctx.save();ctx.beginPath();ctx.rect(0,top,W,bh);ctx.clip();
+  P(`rgba(10,2,2,${(.82*a).toFixed(2)})`,0,top,W,bh);
+  const off=(w*60)%40;ctx.fillStyle=`rgba(255,200,40,${(.9*a).toFixed(2)})`;
+  for(let x=-60+off;x<W+40;x+=40){for(const yy of [top,top+bh-9]){ctx.beginPath();ctx.moveTo(x,yy+9);ctx.lineTo(x+9,yy);ctx.lineTo(x+29,yy);ctx.lineTo(x+20,yy+9);ctx.closePath();ctx.fill();}}
+  P(`rgba(255,40,30,${(.9*a).toFixed(2)})`,0,top+9,W,2);P(`rgba(255,40,30,${(.9*a).toFixed(2)})`,0,top+bh-11,W,2);
+  ctx.globalAlpha=a*(.35+.65*bl);PF_letterSpacing(ctx,10);txt('WARNING',W/2+5,cy-8,'#ff3a2a',46,'center');PF_letterSpacing(ctx,0);
+  ctx.globalAlpha=a;txt(`${ENEMY.king.name} 正在逼近`,W/2,cy+24,'#ffd0a0',16,'center');
+  ctx.globalAlpha=1;ctx.restore();}
 function txt(s,x,y,col='#e6eef0',size=14,align='left'){ctx.font=`${size}px ${FONT}`;ctx.textAlign=align;ctx.textBaseline='middle';
   ctx.fillStyle='#05080a';ctx.fillText(s,x+1,y+1);ctx.fillStyle=col;ctx.fillText(s,x,y);}
 function box(b,fill,on){ctx.fillStyle='#05080a';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle=fill;ctx.fillRect(b.x+2,b.y+2,b.w-4,b.h-4);
@@ -1961,6 +1979,7 @@ function draw(){
   if(G.banter>0){ctx.globalAlpha=Math.min(1,G.banter);P('rgba(5,8,10,.9)',354,FIELD_T+10,460,28);P('#ff3a3a',354,FIELD_T+10,4,28);
     txt(BANTER[G.L-1],584,FIELD_T+24,'#e6eef0',15,'center');ctx.globalAlpha=1;}
   if(G.armed)txt('点击战场，标定炮击点',584,FIELD_T+56,'#ff5a4a',16,'center');
+  drawBossWarn();
   if(G.flash>0)P(`rgba(200,250,255,${G.flash*.6})`,0,0,W,H);
   for(const a of ASH){a.y+=a.v*.016;a.x-=a.v*.01;if(a.y>H){a.y=-2;a.x=Math.random()*W;}if(a.x<0)a.x=W;P('rgba(200,190,180,.4)',a.x,a.y,a.s,a.s);}
   // 顶栏
