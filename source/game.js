@@ -1244,8 +1244,8 @@ function uMini(img,x,y,w,h,flip,maxK){ctx.save();if(flip){ctx.translate(x*2+w,0)
 function drawMenuUI(){
   ctx.fillStyle='rgba(5,6,10,.3)';ctx.fillRect(W*.25,0,W*.5,H);ctx.fillStyle='rgba(5,6,10,.15)';ctx.fillRect(W*.12,0,W*.13,H);ctx.fillRect(W*.75,0,W*.13,H);
   const pr=hasProg(),cw=560,ch=pr?476:426,c=uCard(cw,ch,'rgba(26,32,38,.9)');let y=c.y+60;
-  ctx.letterSpacing=6;uText('终焉壁垒',c.x+c.w/2+8,y,UC.edge,66,'center');uText('终焉壁垒',c.x+c.w/2+4,y-4,UC.rust,66,'center');uText('终焉壁垒',c.x+c.w/2,y-8,UC.gold,66,'center');
-  ctx.letterSpacing=22;uText('亡潮',c.x+c.w/2+11,y+52,UC.leaf,26,'center',2);ctx.letterSpacing=0;
+  PF_letterSpacing(ctx,6);uText('终焉壁垒',c.x+c.w/2+8,y,UC.edge,66,'center');uText('终焉壁垒',c.x+c.w/2+4,y-4,UC.rust,66,'center');uText('终焉壁垒',c.x+c.w/2,y-8,UC.gold,66,'center');
+  PF_letterSpacing(ctx,22);uText('亡潮',c.x+c.w/2+11,y+52,UC.leaf,26,'center',2);PF_letterSpacing(ctx,0);
   y+=86;uText('2049 年，灰烬瘟疫烧光了文明。尸潮夜夜冲击荒原上的第七避难所。',c.x+c.w/2,y,UC.muted,14,'center');
   y+=22;const bx=c.x+(c.w-440)/2,bw=215;
   if(pr){const bt=SAVE.battle;uBtn('mResume',bt?`继续战斗 · 第 ${bt.L} 夜`:`继续征程 · 最远第 ${SAVE.maxL} 夜`,bx,y,440,44,()=>{if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;show('select');}},'',22);y+=50;}
@@ -1342,9 +1342,9 @@ function drawCodexCard(e,x,y,w){
   ctx.save();ctx.beginPath();ctx.rect(cx,cy,136,100);ctx.clip();
   uRect('#2a323a',cx,cy+84,136,16);uRect('rgba(0,0,0,.35)',cx+48,cy+84,40,3);
   let img=e.seq[fi%e.seq.length];if(e.lock)img=darkOf(e.seq[0]);
-  const rr=img.r||1,iw=img.width*e.k/rr,ih=img.height*e.k/rr,X=cx+68-e.ax*e.k,Y=cy+86+(e.fy||0)-e.ay*e.k;
+  const ek=e.k||1,eax=e.ax||0,eay=e.ay||0,rr=img.r||1,iw=img.width*ek/rr,ih=img.height*ek/rr,X=cx+68-eax*ek,Y=cy+86+(e.fy||0)-eay*ek;
   if(e.fit)fitDraw(ctx,img,cx+14,cy+8,108,78,2);
-  else if(e.flip){ctx.save();ctx.translate(cx+68,0);ctx.scale(-1,1);ctx.drawImage(img,-e.ax*e.k,Y,iw,ih);ctx.restore();}else ctx.drawImage(img,X,Y,iw,ih);
+  else if(e.flip){ctx.save();ctx.translate(cx+68,0);ctx.scale(-1,1);ctx.drawImage(img,-eax*ek,Y,iw,ih);ctx.restore();}else ctx.drawImage(img,X,Y,iw,ih);
   if(e.tur||e.hut||e.tl){const lv=Math.floor((fi%e.seq.length)/(e.tl||6))+1;uRect('#05080a',cx+4,cy+4,34,16);uText(`${lv} 级`,cx+8,cy+12.5,UC.gold,13);}
   ctx.restore();
   let yy=cy+112;uText(e.name,x+8,yy,e.lock?UC.dim:UC.cyan,16);yy+=12;

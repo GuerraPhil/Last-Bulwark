@@ -21,3 +21,4 @@ declare function PF_parseRich(s: string, col: string, bcol: string): any;
 declare function PF_richWidth(ctx: any, segs: any, size: number): number;
 declare function PF_seal(c: any): void;
 declare function PF_free(c: any): void;
+declare function PF_letterSpacing(ctx: any, n: number): void;

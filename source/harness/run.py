@@ -4,7 +4,8 @@ script: list of actions: ["frames", n], ["shot", "name.png"], ["tap", x, y] (log
         ["lua", "code"], ["wait_run"], ["size", w, h]
 """
 import sys, json, time, math
-import cairo, numpy as np
+import cairo, numpy as np, os
+FONTFAM = os.environ.get("HFONT", "Noto Sans CJK SC")
 from lupa import lua54
 
 SCRIPTS = sys.argv[1]
@@ -36,7 +37,7 @@ def begin_frame(w, h, dpr):
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, int(w), int(h))
     cr = cairo.Context(surf)
     cr.set_antialias(cairo.ANTIALIAS_NONE)
-    cr.select_font_face("Noto Sans CJK SC", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    cr.select_font_face(FONTFAM, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
 
 def tex_surface(w, h, data):
     a = np.frombuffer(data, dtype=np.uint8).reshape(h, w, 4).astype(np.float32)
@@ -143,7 +144,7 @@ def ntext(x, y, s):
     cr.restore()
 PY.nvgText = ntext
 _tmp = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 4, 4))
-_tmp.select_font_face("Noto Sans CJK SC")
+_tmp.select_font_face(FONTFAM)
 def twidth(s):
     s = _s(s)
     _tmp.set_font_size(st["font"])

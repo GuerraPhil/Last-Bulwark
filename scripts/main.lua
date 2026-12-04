@@ -37,6 +37,7 @@ function PF_epx(c) return FX.epx(c) end
 function PF_bevel(c) FX.bevel(c) end
 function PF_trim(c) return FX.trim(c) end
 function PF_seal(c) Atlas.seal(c) end
+function PF_letterSpacing(ctx, n) ctx.letterSpacing = n end
 function PF_free(c) if c then c.px = nil end end
 function PF_roadNoise(c, x, y, w, h) BGF.roadNoise(c, x, y, w, h) end
 function PF_menuSky(c, w, h, hz) BGF.menuSky(c, w, h, hz) end
@@ -136,8 +137,16 @@ function Start()
   math.randomseed(os.time())
   vg = nvgCreate(1)
   log("NanoVG context:", vg ~= nil)
-  local font = nvgCreateFont(vg, "sans", "Fonts/MiSans-Regular.ttf")
-  log("Font id:", font)
+  -- 游戏字体：站酷庆科黄油体（按游戏用字裁剪，assets/lbfonts/），缺字回退到引擎自带 MiSans
+  local font = nvgCreateFont(vg, "sans", "lbfonts/LastBulwarkFont.ttf")
+  local fb = nvgCreateFont(vg, "fallback", "Fonts/MiSans-Regular.ttf")
+  log("Font id:", font, "fallback id:", fb)
+  if font == nil or font < 0 then
+    font = nvgCreateFont(vg, "sans", "Fonts/MiSans-Regular.ttf")
+    log("[Font] game font missing, using MiSans:", font)
+  elseif nvgAddFallbackFont and fb and fb >= 0 then
+    pcall(nvgAddFallbackFont, vg, "sans", "fallback")
+  end
   Atlas.init(vg, log)
   screen = ScreenM.new(vg, "sans")
   Text.init(screen)
