@@ -1,0 +1,69 @@
+# 终焉壁垒·亡潮（UrhoX 移植版）
+
+僵尸塔防游戏《终焉壁垒·亡潮》从单文件 HTML 版（v19）完整移植到 **UrhoX 引擎（Lua 5.4 + NanoVG）**，用于在 **TapTap 制造** 中导入并发布网页版。
+
+玩法、数值、关卡、难度、美术与 HTML 版一致：
+- 12 格营房（4 种 × 3 级，同级合并）
+- 5 座围墙炮塔（机枪 / 火焰 / 电弧 / 火箭，各 3 级）
+- 10 夜关卡与尸山巨人，4 档难度
+- 避难所升级、图鉴、成就、3 个存档位、战斗中途保存与继续
+- 动态主菜单插画
+
+## 在 TapTap 制造中使用
+
+1. 打开 [TapTap 制造](https://maker.taptap.cn/)。
+2. 在聊天窗口粘贴本仓库的 GitHub 地址，对 AI 说「复制这个项目」。
+3. 复制完成后直接运行预览；确认无误后在 TapTap 制造里发布网页版。
+
+首次进入时，游戏会在加载界面里用代码现场生成全部像素美术（与 HTML 版同一套程序化绘制），并上传为贴图，进度条走完即进入主菜单。
+
+## 目录结构
+
+```
+scripts/                     # UrhoX 运行的全部 Lua（入口 main.lua）
+  main.lua                   # 平台层入口：NanoVG、加载流程、输入、渲染调度
+  lastbulwark_game.lua       # 游戏本体（由 source/game.js 编译生成，勿手改）
+  lualib_bundle.lua          # TypeScriptToLua 运行库
+  jsrt.lua                   # JavaScript 语义补丁（真值、位运算、null、JSON 等）
+  pf_raster.lua              # 软件光栅：Canvas2D 子集，用于程序化像素美术
+  pf_fx.lua                  # 描边 / EPX 放大 / 倒角 / 剪影 / 裁边
+  pf_bg.lua                  # 公路噪点、主菜单天空的逐像素填充
+  pf_atlas.lua               # 画布打包成贴图页（Image → Texture2D → nvgCreateVideo）
+  pf_screen.lua              # 基于 NanoVG 的 Canvas2D 风格屏幕绘制
+  pf_text.lua                # 文本换行与 <b> 富文本
+  pf_store.lua               # 存档：内存 + 本地文件 + TapTap 云变量同步
+source/                      # 移植源码与工具（修改游戏请改这里）
+  game.js                    # 游戏逻辑 + 美术生成 + 画布界面（由 HTML 版改写）
+  platform.d.ts              # 平台接口声明（PF_*）
+  jsplugin.js                # TSTL 插件：让无类型 JS 在 Lua 中保持 JS 语义
+  prepass.js                 # 预处理：拆分多变量声明
+  lua/                       # 平台层 Lua 源文件（构建时复制到 scripts/）
+  harness/                   # 本地测试：桩引擎 + cairo 渲染截图
+  original-v19.html          # 原 HTML 版，便于对照
+```
+
+## 修改与重新构建
+
+游戏逻辑在 `source/game.js` 里，构建前需要先装好 Node.js（npm 能用即可）。
+
+```sh
+cd source
+sh build.sh        # 生成 ../scripts/lastbulwark_game.lua 并复制平台层 Lua
+```
+
+只改平台层时，直接改 `source/lua/*.lua` 再运行 `build.sh` 即可，也可以直接改 `scripts/` 下对应文件。
+
+本地测试（不需要引擎）。依赖：`pip install lupa pycairo numpy`，以及一套中文字体（Noto Sans CJK）。
+
+```sh
+python3 source/harness/run.py "$PWD/scripts" actions.json out
+```
+
+`actions.json` 示例：`[["wait_run"],["shot","menu.png"],["tapkey","mStart"],["shot","select.png"]]`
+
+## 实现说明
+
+- **画面**：逻辑分辨率 1170×540（19.5:9），按屏幕等比缩放居中。营房、炮塔、角色、背景都在加载时由代码逐像素生成。
+- **存档**：网页版的本地文件在刷新后会丢失，所以每次写入都会延迟约 1.5 秒同步到 TapTap 云变量（`clientCloud`，旧版为 `clientScore`）。启动时优先读取云端；6 秒内云端无响应则离线进入。
+- **输入**：触摸与鼠标统一换算到逻辑坐标；鼠标滚轮或手指拖动可以滚动长列表；Esc / 返回键可以暂停。
+- **日志**：加载各阶段、贴图通道顺序检测、贴图上传方式都会打印到控制台，方便在 TapTap 制造里排查问题。

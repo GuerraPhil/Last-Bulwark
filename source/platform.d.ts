@@ -1,0 +1,23 @@
+/** @noSelfInFile */
+declare function PF_newC(w: number, h: number): any;
+declare function PF_outline(c: any, n: number, th: number): void;
+declare function PF_tint(c: any, col: string): any;
+declare function PF_epx(c: any): any;
+declare function PF_bevel(c: any): void;
+declare function PF_trim(c: any): any;
+declare function PF_tick(): void;
+declare function PF_progress(p: number, label: string): void;
+declare function PF_now(): number;
+declare function PF_time(): number;
+declare function PF_fmtTime(t: number): string;
+declare function PF_storeGet(k: string): any;
+declare function PF_storeSet(k: string, v: string): void;
+declare function PF_storeRemove(k: string): void;
+declare function PF_roadNoise(c: any, x: number, y: number, w: number, h: number): void;
+declare function PF_menuSky(c: any, w: number, h: number, hz: number): void;
+declare function PF_wrapText(s: string, size: number, maxW: number): any;
+declare function PF_drawRich(ctx: any, segs: any, x: number, y: number, maxW: number, size: number, lh: number): number;
+declare function PF_parseRich(s: string, col: string, bcol: string): any;
+declare function PF_richWidth(ctx: any, segs: any, size: number): number;
+declare function PF_seal(c: any): void;
+declare function PF_free(c: any): void;

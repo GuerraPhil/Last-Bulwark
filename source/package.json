@@ -1,0 +1,16 @@
+{
+ "name": "last-bulwark-urhox-port",
+ "version": "1.0.0",
+ "description": "",
+ "scripts": {
+  "build": "sh build.sh"
+ },
+ "keywords": [],
+ "author": "",
+ "license": "ISC",
+ "devDependencies": {
+  "lua-types": "^2.15.0",
+  "typescript": "^6.0.2",
+  "typescript-to-lua": "^1.37.5"
+ }
+}

@@ -1,0 +1,258 @@
+-- ============================================================================
+-- 终焉壁垒·亡潮 —— UrhoX 入口
+-- 游戏逻辑与美术生成代码由 HTML 版（JavaScript）经 TypeScriptToLua 编译为 game.lua；
+-- 本文件提供平台层：NanoVG 画布、软件光栅（程序化像素美术）、存档、输入、加载流程。
+-- ============================================================================
+local LOG = true
+local function log(...) if LOG then print(...) end end
+
+require("jsrt")
+local Raster = require("pf_raster")
+local FX = require("pf_fx")
+local BGF = require("pf_bg")
+local Color = require("pf_color")
+local Atlas = require("pf_atlas")
+local ScreenM = require("pf_screen")
+local Text = require("pf_text")
+local Store = require("pf_store")
+
+local vg = nil
+local screen = nil
+local phase = "boot"      -- boot -> store -> gen -> pack -> run
+local genCo = nil
+local packList = nil
+local packI = 0
+local sliceStart = 0
+local SLICE = 0.03        -- seconds of generation work per frame
+local elapsed = 0
+local loadP, loadLabel = 0, "启动中"
+local pointerDown = false
+local errMsg = nil
+
+-- ---------------------------------------------------------------- PF_* API for game.lua
+function PF_newC(w, h) return Raster.new(w, h) end
+function PF_outline(c, n, th) FX.outline(c, n, th) end
+function PF_tint(c, col) local r, g, b = Color.parse(col); return FX.tint(c, r, g, b) end
+function PF_epx(c) return FX.epx(c) end
+function PF_bevel(c) FX.bevel(c) end
+function PF_trim(c) return FX.trim(c) end
+function PF_seal(c) Atlas.seal(c) end
+function PF_free(c) if c then c.px = nil end end
+function PF_roadNoise(c, x, y, w, h) BGF.roadNoise(c, x, y, w, h) end
+function PF_menuSky(c, w, h, hz) BGF.menuSky(c, w, h, hz) end
+function PF_tick()
+  if genCo and coroutine.running() == genCo and os.clock() - sliceStart > SLICE then coroutine.yield() end
+end
+function PF_progress(p, label) loadP = p * 0.85; loadLabel = label; log(string.format("[Load] %3d%% %s", math.floor(p * 100), label)) end
+function PF_now() return elapsed * 1000 end
+function PF_time() return os.time() * 1000 end
+function PF_fmtTime(t) return os.date("%Y/%m/%d %H:%M", math.floor((t or 0) / 1000)) end
+function PF_storeGet(k) return Store.get(k) end
+function PF_storeSet(k, v) Store.set(k, v) end
+function PF_storeRemove(k) Store.remove(k) end
+function PF_wrapText(s, size, maxW) return Text.wrap(s, size, maxW) end
+function PF_parseRich(s, col, bcol) return Text.parseRich(s, col, bcol) end
+function PF_richWidth(ctx, segs, size) return Text.richWidth(ctx, segs, size) end
+function PF_drawRich(ctx, segs, x, y, maxW, size, lh) return Text.drawRich(ctx, segs, x, y, maxW, size, lh) end
+
+-- ---------------------------------------------------------------- layout
+local LW, LH = 1170, 540
+local function layout()
+  local sw, sh = graphics:GetWidth(), graphics:GetHeight()
+  local s = math.min(sw / LW, sh / LH)
+  _G.S = s
+  _G.OX = (sw - LW * s) / 2
+  _G.OY = (sh - LH * s) / 2
+  _G.SW = sw
+  _G.SH = sh
+  return sw, sh
+end
+local function toLogical(x, y) return (x - _G.OX) / _G.S, (y - _G.OY) / _G.S end
+
+-- ---------------------------------------------------------------- loading
+local function startGeneration()
+  phase = "gen"
+  require("lastbulwark_game")            -- defines everything (cheap); heavy work happens in GAME_INIT
+  genCo = coroutine.create(function()
+    if _G.__PROFILE then
+      local counts = {}
+      debug.sethook(function() local info = debug.getinfo(2, "Sl"); if info then local k = info.short_src:match("[^/]*$") .. ":" .. (info.currentline or 0); counts[k] = (counts[k] or 0) + 1 end end, "", 1000)
+      GAME_INIT(nil)
+      debug.sethook()
+      local arr = {} for k, v in pairs(counts) do arr[#arr + 1] = { k, v } end table.sort(arr, function(a, b) return a[2] > b[2] end)
+      for i = 1, 25 do if arr[i] then print("PROF", arr[i][1], arr[i][2]) end end
+    else GAME_INIT(nil) end
+  end)
+end
+
+local function stepGeneration()
+  sliceStart = os.clock()
+  local ok, err = coroutine.resume(genCo)
+  if not ok then
+    errMsg = "生成资源失败：" .. tostring(err)
+    log(errMsg)
+    if debug and debug.traceback then log(debug.traceback(genCo)) end
+    phase = "error"
+    return
+  end
+  if coroutine.status(genCo) == "dead" then
+    genCo = nil
+    packList = GAME_PACKLIST(nil)
+    packI = 0
+    do local area, opq, big = 0, 0, 0
+      for i = 1, __LEN(packList) do local c = packList[i]; if c and c.px then area = area + c.width * c.height; local n = 0; for _ in pairs(c.px) do n = n + 1 end; opq = opq + n; if c.width > 600 then big = big + c.width*c.height end end end
+      log(string.format("[Load] canvas area %.1fM px, opaque %.1fM px, big %.1fM, lua mem %d MB", area/1e6, opq/1e6, big/1e6, math.floor(collectgarbage("count")/1024))) end
+    phase = "pack"
+    log("[Load] packing " .. __LEN(packList) .. " canvases")
+  end
+end
+
+local function stepPack()
+  local t0 = os.clock()
+  local n = __LEN(packList)
+  while packI < n and os.clock() - t0 < SLICE do
+    packI = packI + 1
+    Atlas.pack({ packList[packI] })
+  end
+  loadP = 0.85 + 0.1 * (packI / math.max(1, n))
+  loadLabel = "上传贴图"
+  if packI >= n then
+    Atlas.finishLoading()
+    -- big one-page canvases are never re-derived: free their CPU pixels
+    for i = 1, n do
+      local c = packList[i]
+      if c and c._at and c._at.x == 0 and c._at.pw == c.width and c.width > 600 then c.px = nil end
+    end
+    packList = nil
+    collectgarbage("collect")
+    log("[Load] done, atlas pages = " .. Atlas.stats() .. ", lua mem = " .. math.floor(collectgarbage("count") / 1024) .. " MB")
+    phase = "run"
+  end
+end
+
+-- ---------------------------------------------------------------- engine entry
+function Start()
+  log("=== 终焉壁垒·亡潮 Start ===")
+  math.randomseed(os.time())
+  vg = nvgCreate(1)
+  log("NanoVG context:", vg ~= nil)
+  local font = nvgCreateFont(vg, "sans", "Fonts/MiSans-Regular.ttf")
+  log("Font id:", font)
+  Atlas.init(vg, log)
+  screen = ScreenM.new(vg, "sans")
+  Text.init(screen)
+  _G.ctx = screen
+  SubscribeToEvent("Update", "HandleUpdate")
+  SubscribeToEvent("NanoVGRender", "HandleNanoVGRender")
+  SubscribeToEvent("TouchBegin", "HandleTouchBegin")
+  SubscribeToEvent("TouchMove", "HandleTouchMove")
+  SubscribeToEvent("TouchEnd", "HandleTouchEnd")
+  SubscribeToEvent("MouseButtonDown", "HandleMouseDown")
+  SubscribeToEvent("MouseButtonUp", "HandleMouseUp")
+  SubscribeToEvent("MouseMove", "HandleMouseMove")
+  SubscribeToEvent("MouseWheel", "HandleMouseWheel")
+  SubscribeToEvent("KeyDown", "HandleKeyDown")
+  phase = "store"
+  Store.init(log, function() if phase == "store" then startGeneration() end end)
+end
+
+function Stop()
+  Store.sync()
+end
+
+function HandleUpdate(eventType, eventData)
+  local dt = eventData["TimeStep"]:GetFloat()
+  _G.ctx = screen
+  elapsed = elapsed + dt
+  Store.update(dt)
+  if phase == "store" and Store._deadline and Store._deadline <= 0 then
+    log("[Store] cloud did not answer, continuing offline")
+    Store.ready = true
+    startGeneration()
+  elseif phase == "gen" then stepGeneration()
+  elseif phase == "pack" then stepPack() end
+  if phase == "run" then
+    local ok, err = pcall(GAME_UPDATE_HOOK or function() end, dt)
+    if not ok then log("update hook error: " .. tostring(err)) end
+  end
+  _G.__frameDt = dt
+end
+
+local function drawLoading(sw, sh)
+  nvgBeginPath(vg); nvgRect(vg, 0, 0, sw, sh); nvgFillColor(vg, nvgRGBA(11, 14, 18, 255)); nvgFill(vg)
+  local s = math.min(sw / LW, sh / LH)
+  local cx, cy = sw / 2, sh / 2
+  nvgFontFace(vg, "sans")
+  nvgTextAlign(vg, NVG_ALIGN_CENTER + NVG_ALIGN_MIDDLE)
+  nvgFontSize(vg, 56 * s); nvgFillColor(vg, nvgRGBA(192, 96, 46, 255)); nvgText(vg, cx + 4 * s, cy - 56 * s, "终焉壁垒")
+  nvgFillColor(vg, nvgRGBA(232, 192, 64, 255)); nvgText(vg, cx, cy - 60 * s, "终焉壁垒")
+  nvgFontSize(vg, 22 * s); nvgFillColor(vg, nvgRGBA(142, 240, 74, 255)); nvgText(vg, cx, cy - 10 * s, "亡  潮")
+  local bw, bh = 420 * s, 14 * s
+  nvgBeginPath(vg); nvgRect(vg, cx - bw / 2 - 3 * s, cy + 30 * s - 3 * s, bw + 6 * s, bh + 6 * s); nvgFillColor(vg, nvgRGBA(5, 8, 10, 255)); nvgFill(vg)
+  nvgBeginPath(vg); nvgRect(vg, cx - bw / 2, cy + 30 * s, bw * math.max(0.02, loadP), bh); nvgFillColor(vg, nvgRGBA(70, 224, 232, 255)); nvgFill(vg)
+  nvgFontSize(vg, 15 * s); nvgFillColor(vg, nvgRGBA(138, 150, 160, 255))
+  nvgText(vg, cx, cy + 66 * s, (errMsg or (loadLabel .. "…  " .. math.floor(loadP * 100) .. "%")))
+  if not errMsg then nvgText(vg, cx, cy + 92 * s, "首次进入需要生成全部像素美术，请稍候") end
+end
+
+function HandleNanoVGRender(eventType, eventData)
+  if not vg then return end
+  local sw, sh = layout()
+  nvgBeginFrame(vg, sw, sh, 1.0)
+  if phase ~= "run" then
+    drawLoading(sw, sh)
+  else
+    _G.ctx = screen
+    local dt = _G.__frameDt or 0.016
+    _G.__frameDt = 0
+    local ok, err = xpcall(GAME_frame, (debug and debug.traceback) or tostring, nil, dt)
+    if not ok then
+      _G.__errCount = (_G.__errCount or 0) + 1
+      if _G.__errCount < 4 then log("frame error: " .. tostring(err)) end
+      errMsg = tostring(err)
+    end
+    nvgResetTransform(vg)
+    nvgResetScissor(vg)
+  end
+  nvgEndFrame(vg)
+end
+
+-- ---------------------------------------------------------------- input
+local function down(x, y) if phase ~= "run" then return end local lx, ly = toLogical(x, y); GAME_down(nil, lx, ly) end
+local function move(x, y) if phase ~= "run" then return end local lx, ly = toLogical(x, y); GAME_move(nil, lx, ly) end
+local function up(x, y) if phase ~= "run" then return end local lx, ly = toLogical(x, y); GAME_up(nil, lx, ly) end
+local touchActive = false
+function HandleTouchBegin(eventType, eventData)
+  touchActive = true
+  down(eventData["X"]:GetInt(), eventData["Y"]:GetInt())
+end
+function HandleTouchMove(eventType, eventData) move(eventData["X"]:GetInt(), eventData["Y"]:GetInt()) end
+function HandleTouchEnd(eventType, eventData) up(eventData["X"]:GetInt(), eventData["Y"]:GetInt()) end
+function HandleMouseDown(eventType, eventData)
+  if touchActive then return end
+  if eventData["Button"]:GetInt() ~= MOUSEB_LEFT then return end
+  pointerDown = true
+  local p = input.mousePosition
+  down(p.x, p.y)
+end
+function HandleMouseUp(eventType, eventData)
+  if touchActive then return end
+  if eventData["Button"]:GetInt() ~= MOUSEB_LEFT then return end
+  pointerDown = false
+  local p = input.mousePosition
+  up(p.x, p.y)
+end
+function HandleMouseMove(eventType, eventData)
+  if touchActive then return end
+  local p = input.mousePosition
+  move(p.x, p.y)
+end
+function HandleMouseWheel(eventType, eventData)
+  if phase ~= "run" then return end
+  GAME_wheel(nil, -eventData["Wheel"]:GetInt() * 40)
+end
+function HandleKeyDown(eventType, eventData)
+  if phase ~= "run" then return end
+  local k = eventData["Key"]:GetInt()
+  if k == KEY_ESCAPE or (KEY_AC_BACK and k == KEY_AC_BACK) then GAME_key(nil, "escape") end
+end

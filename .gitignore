@@ -1,0 +1,30 @@
+# 构建产物 / 依赖
+source/node_modules/
+source/gen/
+.build/
+dist/
+
+# 引擎内部（只读，由平台提供）
+engine-docs/
+examples/
+templates/
+urhox-libs/
+schemas/
+.emmylua/
+lua-tools/
+.claude/
+CLAUDE.md
+
+# 平台/编辑器生成
+.project/
+.tmp/
+.agent/
+.cli/
+.env
+logs/
+tools/
+game_material/
+.cursor/
+.DS_Store
+Thumbs.db
+__pycache__/

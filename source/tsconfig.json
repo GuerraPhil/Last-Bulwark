@@ -1,0 +1,35 @@
+{
+ "compilerOptions": {
+  "target": "ESNext",
+  "lib": [
+   "ESNext"
+  ],
+  "moduleResolution": "Node",
+  "ignoreDeprecations": "6.0",
+  "allowJs": true,
+  "checkJs": false,
+  "strict": false,
+  "noImplicitAny": false,
+  "outDir": "../scripts",
+  "rootDir": "gen",
+  "types": [
+   "lua-types/5.4"
+  ],
+  "skipLibCheck": true,
+  "noEmitOnError": false
+ },
+ "tstl": {
+  "luaTarget": "5.4",
+  "luaLibImport": "require",
+  "noHeader": true,
+  "sourceMapTraceback": false,
+  "luaPlugins": [
+   {
+    "name": "./jsplugin.js"
+   }
+  ]
+ },
+ "include": [
+  "gen"
+ ]
+}
