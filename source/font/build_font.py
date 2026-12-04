@@ -11,6 +11,7 @@ if not glob.glob(os.path.join(CACHE, 'package', 'files', '*.woff')):
     subprocess.check_call('npm pack @fontsource/zcool-qingke-huangyou && tar xzf fontsource-zcool-qingke-huangyou-*.tgz', shell=True, cwd=CACHE)
 from fontTools.ttLib import TTFont
 src = open(GAME, encoding='utf-8').read()
+for _f in glob.glob(os.path.join(HERE, '..', 'lua', '*.lua')): src += open(_f, encoding='utf-8').read()  # 加载界面等 Lua 侧文字
 chars = set(ch for ch in src if ord(ch) > 127)
 chars |= set(chr(c) for c in range(32, 127))
 chars |= set('０１２３４５６７８９：；，。！？、…—·「」『』（）《》【】～✓×→←↑↓★☆％＋－')
