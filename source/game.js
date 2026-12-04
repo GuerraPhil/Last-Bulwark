@@ -2049,11 +2049,10 @@ function draw(){
   // 顶栏
   P('rgba(5,8,10,.72)',0,0,W,HUD_H);P('#05080a',0,HUD_H-2,W,2);
   txt(`第 ${G.L} 夜`,10,15,'#e8c040',19);{const d=DF(),bx=G.L>=10?80:70;P('#05080a',bx,6,30,17);P(d.col,bx+1,7,28,15);txt(d.name,bx+15,15,'#0b0e12',12,'center');}
-  P('#05080a',114,10,186,10);P('#3a1410',116,12,182,6);P('#ff5a4a',116,12,182*G.evI/G.total,6);txt('亡潮',306,15,'#ff8a7a',14);
+  P('#05080a',114,10,186,10);P('#1a2026',116,12,182,6);P(hpR>.3?'#46e0e8':'#ff3a3a',116,12,182*hpR,6);P('rgba(255,255,255,.3)',116,12,182*hpR,1);txt('壁垒',306,15,'#e8c040',14);
   ctx.drawImage(ICON.coin,352,8,14,14);txt(`${G.gold}`,371,15,'#e8c040',19);
   txt(`我军 ${G.units.length}`,450,15,'#46e0e8',16);txt(`敌人 ${G.enemies.length}`,545,15,'#8ef04a',16);txt(`炮塔 ${turCount()}/5`,635,15,'#ffb040',16);
-  txt('壁垒',720,15,'#e8c040',16);P('#05080a',752,10,270,10);P('#1a2026',754,12,266,6);
-  P(hpR>.3?'#46e0e8':'#ff3a3a',754,12,266*hpR,6);P('rgba(255,255,255,.3)',754,12,266*hpR,1);
+  txt('亡潮',720,15,'#ff8a7a',16);P('#05080a',752,10,270,10);P('#3a1410',754,12,266,6);P('#ff5a4a',754,12,266*G.evI/G.total,6);
   box(BTN.menu,'#2a323a',false);for(let j=0;j<3;j++)P('#e6eef0',1044,9+j*4.5,18,2.5);
   box(BTN.pause,'#2a323a',G.paused);
   if(G.paused){ctx.fillStyle='#e6eef0';ctx.beginPath();ctx.moveTo(1092,9);ctx.lineTo(1092,21);ctx.lineTo(1103,15);ctx.closePath();ctx.fill();}

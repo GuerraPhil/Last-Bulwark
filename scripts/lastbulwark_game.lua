@@ -28354,7 +28354,7 @@ function draw(self)
     )
     P(
         _G,
-        "#3a1410",
+        "#1a2026",
         116,
         12,
         182,
@@ -28362,18 +28362,26 @@ function draw(self)
     )
     P(
         _G,
-        "#ff5a4a",
+        hpR > 0.3 and "#46e0e8" or "#ff3a3a",
         116,
         12,
-        182 * G.evI / G.total,
+        182 * hpR,
         6
+    )
+    P(
+        _G,
+        "rgba(255,255,255,.3)",
+        116,
+        12,
+        182 * hpR,
+        1
     )
     txt(
         _G,
-        "亡潮",
+        "壁垒",
         306,
         15,
-        "#ff8a7a",
+        "#e8c040",
         14
     )
     ctx:drawImage(
@@ -28417,10 +28425,10 @@ function draw(self)
     )
     txt(
         _G,
-        "壁垒",
+        "亡潮",
         720,
         15,
-        "#e8c040",
+        "#ff8a7a",
         16
     )
     P(
@@ -28433,7 +28441,7 @@ function draw(self)
     )
     P(
         _G,
-        "#1a2026",
+        "#3a1410",
         754,
         12,
         266,
@@ -28441,19 +28449,11 @@ function draw(self)
     )
     P(
         _G,
-        hpR > 0.3 and "#46e0e8" or "#ff3a3a",
+        "#ff5a4a",
         754,
         12,
-        266 * hpR,
+        266 * G.evI / G.total,
         6
-    )
-    P(
-        _G,
-        "rgba(255,255,255,.3)",
-        754,
-        12,
-        266 * hpR,
-        1
     )
     box(_G, BTN.menu, "#2a323a", false)
     do
