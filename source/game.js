@@ -361,153 +361,122 @@ function drVult(p,f,m,i){
 
 // ---- 3 级兵种（精英造型：红披风/红缨、金色镶边、超大武器）----
 // 3 级拾荒者：大锤低持在身前/身侧，挥击时从身后抡过头顶，任何帧都不挡脸
-const SWG3=c=>c.m==='cheer'?[[-25,-65],[-35,-72],[-22,-60],[-30,-68]][c.i]:c.m==='atk'?[[-130,-165],[-15,10],[40,75],[65,-5]][c.i]:c.m==='walk'?[55+c.sw*14,24+c.sw*10]:[62+c.b*3,30+c.b*2];
-function drScav3(p,f,m,i){const J0='#5e2810',J1='#a4501f',J2='#d0733a',A0='#3e444c',A1='#6e7884',A2='#aab4be',GD='#e8c040',CR='#c0302a',CR0='#8a1a1a';
-  const wv=[0,1,2,1][i]+(m==='walk'?1:0);
-  hum(p,f,m,i,{ca:J1,cs:'#1c1a18',lb:['#22262c','#16191d','#2a2e34','#14161a'],lf:['#3a4048','#2a2f35','#4a525c','#22262c'],
-    pre:c=>{const cx=c.cx,hy=c.hy;
-      poly(p,CR0,[[cx-3,hy+14],[cx-14-wv,hy+15],[cx-16-wv,hy+21],[cx-4,hy+18]]);poly(p,CR,[[cx-3,hy+14],[cx-13-wv,hy+15],[cx-14-wv,hy+17],[cx-4,hy+16]]);
-      arm(p,cx-2,c.sh,BKA(c),5,J0,J0,'#1c1a18');
-      p('#2a2e34',cx-13,c.ty-7,8,16);p('#454a52',cx-13,c.ty-7,8,1);disc(p,'#6e747c',cx-10,c.ty-10,4);
-      for(let k=0;k<8;k++){const a=(k*45+i*20)*D2R;p('#c4ccd4',cx-10+Math.cos(a)*5-.5,c.ty-10+Math.sin(a)*5-.5,1,1);}disc(p,'#2a2e34',cx-10,c.ty-10,1);
-      ln(p,'#9aa2aa',cx-6,c.ty-6,cx-4,c.ty-13,1);p(GD,cx-13,c.ty+2,8,1);},
-    body:c=>{const cx=c.cx,ty=c.ty;torsoBase(p,c,J0,J1,J2);p(A1,cx-4,ty,10,7);p(A2,cx-3,ty,8,1);p(A0,cx-4,ty+6,10,1);p(GD,cx-4,ty+3,10,1);p('#fff090',cx-3,ty+1,1,1);p('#fff090',cx+4,ty+1,1,1);
-      p(A1,cx-7,ty-2,6,5);p(A2,cx-7,ty-2,6,1);p(GD,cx-7,ty+2,6,1);p('#2a2420',cx-5,35,11,2);p(GD,cx,35,2,2);},
-    head:c=>{const hy=c.hy,cx=c.cx;
-      p('#3f464f',cx-7,hy+5,15,10);p('#262b31',cx-7,hy+6,2,9);
-      p('#1a1d22',cx,hy+6,8,9);p('#2e3238',cx+1,hy+6,7,8);p('#1c2026',cx+1,hy+7,7,4);p('#8a5a1a',cx+2,hy+8,5,2);p('#ffd070',cx+2,hy+8,3,1);
-      p('#3a3f46',cx+2,hy+12,3,3);p('#3a3f46',cx+6,hy+12,3,3);p(GD,cx+3,hy+12,1,1);p(GD,cx+7,hy+12,1,1);
-      p('#b08420',cx-8,hy+4,17,2);p(GD,cx-7,hy,14,5);p(GD,cx-6,hy-1,12,1);p('#fff090',cx-4,hy-1,6,1);p('#b08420',cx-1,hy-1,2,5);p(CR,cx-7,hy+3,14,1);
-      p('#2a2e34',cx+7,hy+1,3,3);p('#fff0a0',cx+9,hy+1,2,3);p('#fff8d0',cx+10,hy+2,1,1);},
-    post:c=>{const [aF,wA]=SWG3(c),h=arm(p,c.cx+2,c.sh,aF,5,J1,J2,'#1c1a18');const w=weap(p,h,wA,13,'#4a3220','#7a5638',2);
-      ln(p,'#14161a',w.x-w.nx*6,w.y-w.ny*6,w.x+w.nx*6,w.y+w.ny*6,9);ln(p,'#6e747c',w.x-w.nx*5,w.y-w.ny*5,w.x+w.nx*5,w.y+w.ny*5,7);
-      ln(p,'#aab4be',w.x-w.nx*5-w.ca*2.5,w.y-w.ny*5-w.sa*2.5,w.x+w.nx*5-w.ca*2.5,w.y+w.ny*5-w.sa*2.5,1);
-      for(const k of [-3.5,0,3.5])p(k?'#14161a':GD,w.x+w.nx*k-1,w.y+w.ny*k-1,2,2);
-      ln(p,GD,h.x+w.ca*8-w.nx*1.5,h.y+w.sa*8-w.ny*1.5,h.x+w.ca*8+w.nx*1.5,h.y+w.sa*8+w.ny*1.5,1);
-      p('#1c1a18',h.x-1.5,h.y-1.5,4,4);disc(p,A1,c.cx+2,c.sh-1,3);p(A2,c.cx,c.sh-4,4,1);p(GD,c.cx,c.sh+1,4,1);}});}
-function drShield3(p,f,m,i){const W0='#4a525c',W1='#8a949e',W2='#c4ccd4',W3='#eef2f6',D0='#1c2026',D1='#2e343c',C0='#1e8a94',C1='#46e0e8',C2='#d0fcff';
-  const sp=m==='atk'?[-1,3,2,1][i]:0,late=m==='atk'&&(i===1||i===2),ph=(i+(m==='walk'?1:0)+(m==='atk'?2:0))%4;
-  const baton=c=>{const [aB,wA]=SHA(c),h=arm(p,c.cx-3,c.sh,aB,5,W1,W1,D0);const w=weap(p,h,wA,12,D0,D1,2);
-    ln(p,C0,w.x-w.ca*5,w.y-w.sa*5,w.x-w.ca*2,w.y-w.sa*2,1);
-    p(C1,w.x-2,w.y-2,4,4);p(C2,w.x-1,w.y-1,2,2);
-    const z=m==='atk'?3:1+(ph&1);for(let k=0;k<z;k++){const a=(ph*1.7+k*2.1),r=4+((ph+k)%3);
-      ln(p,k?C1:C2,w.x,w.y,w.x+Math.cos(a)*r,w.y+Math.sin(a)*r,1);}
-    p(D0,h.x-1.5,h.y-1.5,4,4);p(C0,h.x-.5,h.y-.5,1,1);};
-  hum(p,f,m,i,{ca:W1,cs:D0,lb:[D1,D0,W0,D0],lf:[W1,W0,W2,D1],
+const SWG3=c=>c.m==='cheer'?[[-25,-65],[-35,-72],[-22,-60],[-30,-68]][c.i]:c.m==='atk'?[[-130,-165],[-15,10],[40,75],[65,-5]][c.i]:c.m==='walk'?[50+c.sw*10,-6+c.sw*6]:[52+c.b*3,-4+c.b*2];
+function drScav3(p,f,m,i){// 参考图1：灰色重型圆盔+两颗黄灯、黑面罩+黄色眼灯、左侧黄灯耳麦、红色背罐、黄黑工装+白衬衫、超大黄纹圆柱大锤
+  const M0='#3a3e44',M1='#686e76',M2='#8c9298',M3='#b4bac0',YL='#e8b830',YL0='#a87e1a',YL2='#fff090',RD='#b8302a',RD0='#7a1a16',RD2='#e85a4a',D0='#1c1f24',D1='#2e333a';
+  hum(p,f,m,i,{ca:D1,cs:'#1c1a18',lb:['#2a2e34','#1c1f24','#3a3e44','#1c1f24'],lf:['#3a3f46','#2a2e34','#4a4f56','#2a2e34'],
     pre:c=>{const cx=c.cx,ty=c.ty;
-      // 背负能源包
-      p(D0,cx-13,ty-4,8,14);p(D1,cx-12,ty-3,6,12);p(W0,cx-12,ty-3,6,1);
-      for(let k=0;k<3;k++)p(k<=ph%3+0?C1:C0,cx-11,ty-1+k*3,4,2);
-      p(D0,cx-11,ty-8,1,5);p(C1,cx-11,ty-9,1,1);
-      ln(p,C0,cx-6,ty+8,cx-2,ty+10,1);
-      if(!late)baton(c);},
-    body:c=>{const cx=c.cx,ty=c.ty;
-      p(D1,cx-6,ty,13,c.th);p(W1,cx-5,ty,11,c.th-1);p(W0,cx-6,ty+2,2,c.th-3);
-      p(W2,cx-4,ty+1,9,4);p(W3,cx-3,ty+1,6,1);
-      p(D0,cx-1,ty+5,4,3);p(C1,cx,ty+5,2,2);p(C2,cx,ty+5,1,1);
-      p(D1,cx-4,ty+8,9,1);p(W2,cx-4,ty+9,9,1);
-      p(W2,cx-8,ty-2,8,4);p(W3,cx-8,ty-2,8,1);p(C0,cx-8,ty+1,8,1);
-      p(D0,cx-6,35,13,2);p(C1,cx-1,35,2,1);},
+      // 红色背罐
+      p('#3a1210',cx-14,ty-5,8,16);p(RD,cx-13,ty-4,6,14);p(RD2,cx-13,ty-4,2,12);p(RD0,cx-8,ty-3,1,12);p(M1,cx-13,ty-6,6,2);p(M3,cx-12,ty-6,3,1);
+      arm(p,cx-2,c.sh,BKA(c),5,D1,D1,'#1c1a18');},
+    body:c=>{const cx=c.cx,ty=c.ty;p(D1,cx-8,ty,17,c.th+1);p(D0,cx-8,ty,2,c.th+1);
+      p(YL,cx-5,ty+1,11,8);p(YL0,cx-5,ty+7,11,2);p(YL2,cx-4,ty+1,3,1);p('#e8e4d8',cx-1,ty+1,3,6);p('#b8b2a4',cx+1,ty+1,1,6);p(D0,cx,ty+3,1,1);p(D0,cx,ty+5,1,1);
+      p(M1,cx-9,ty-1,6,5);p(M2,cx-9,ty-1,6,1);p(YL,cx-8,ty+2,4,1);p(D0,cx-6,ty+9,13,2);p(YL,cx,ty+9,2,2);p('#14161a',cx-6,35,13,1);},
     head:c=>{const hy=c.hy,cx=c.cx;
-      // 流线头盔
-      p(W1,cx-7,hy+1,15,13);p(W1,cx-6,hy,13,1);p(W1,cx-4,hy-1,9,1);
-      p(W2,cx-5,hy,8,3);p(W3,cx-3,hy,4,1);p(W0,cx-7,hy+5,2,9);
-      // 发光面罩
-      p(D0,cx-1,hy+4,9,4);p(C0,cx,hy+5,8,2);p(C1,cx+1,hy+5,6,1);p(C2,cx+4,hy+5,2,1);
-      // 呼吸器
-      p(D1,cx+1,hy+9,7,4);p(W0,cx+2,hy+9,5,1);for(let k=0;k<3;k++)p(D0,cx+2+k*2,hy+11,1,2);
-      // 耳部模块 + 天线
-      p(D1,cx-6,hy+5,4,5);p(C1,cx-5,hy+6,2,2);
-      p(D0,cx-5,hy-6,1,6);p(ph%2?C2:C1,cx-5,hy-7,1,1);
-      p(W0,cx-6,hy+14,13,1);},
-    post:c=>{const cx=c.cx,b=c.b;ln(p,W1,cx+2,c.sh,cx+5+sp,c.sh+3,3);const sx=cx+6+sp,sy=13+b;
-      // 发射器框架
-      p(D0,sx,sy+6,3,19);p(W1,sx+1,sy+7,1,17);p(C1,sx+1,sy+10,1,2);p(C1,sx+1,sy+19,1,2);
-      // 六角能量盾
-      const H=[[sx+2,sy+5],[sx+8,sy],[sx+14,sy+5],[sx+14,sy+26],[sx+8,sy+31],[sx+2,sy+26]];
-      poly(p,'rgba(30,138,148,.55)',H);
-      poly(p,'rgba(70,224,232,.35)',[[sx+4,sy+6],[sx+8,sy+3],[sx+12,sy+6],[sx+12,sy+25],[sx+8,sy+28],[sx+4,sy+25]]);
-      for(let k=0;k<6;k++){const a=H[k],q=H[(k+1)%6];ln(p,C1,a[0],a[1],q[0],q[1],1);}
-      for(let yy=sy+8;yy<sy+26;yy+=6){ln(p,'rgba(208,252,255,.55)',sx+3,yy,sx+8,yy-3,1);ln(p,'rgba(208,252,255,.55)',sx+8,yy-3,sx+13,yy,1);p('rgba(208,252,255,.45)',sx+8,yy-3,1,6);}
-      p(C2,sx+8,sy+15,2,2);
-      // 电弧噼啪（逐帧变化）
-      const pts=[[sx+14,sy+5+ph*5],[sx+16,sy+8+ph*5],[sx+14,sy+11+ph*5],[sx+17,sy+14+ph*5]];
+      // 黑面罩 + 黄色眼灯
+      p(D0,cx-5,hy+7,13,8);p(D1,cx-4,hy+7,11,1);p('#2a2e34',cx+1,hy+11,6,3);for(let k=0;k<3;k++)p(D0,cx+2+k*2,hy+12,1,2);
+      p('#0c0e10',cx+1,hy+8,6,2);p(YL,cx+4,hy+8,2,2);p(YL2,cx+4,hy+8,1,1);
+      // 重型圆盔 + 两颗黄灯
+      p(M1,cx-8,hy-2,17,10);p(M1,cx-6,hy-4,13,2);p(M1,cx-4,hy-5,9,1);p(M2,cx-5,hy-4,9,2);p(M3,cx-3,hy-5,5,1);p(M0,cx-8,hy+1,2,7);p(M0,cx-8,hy+7,17,1);
+      p(M0,cx+6,hy-1,3,8);p(M2,cx+6,hy-1,1,8);
+      p('#3a2a08',cx+2,hy+1,3,3);p(YL,cx+3,hy+2,2,2);p('#3a2a08',cx+2,hy+5,3,2);p(YL,cx+3,hy+5,2,1);
+      // 左侧耳麦 + 黄灯
+      disc(p,M0,cx-9,hy+6,4);disc(p,M1,cx-9,hy+6,3);p(YL,cx-10,hy+5,2,2);p(YL,cx-8,hy+7,1,1);p(M0,cx-10,hy-3,3,3);},
+    post:c=>{const [aF,wA]=SWG3(c),h=arm(p,c.cx+2,c.sh,aF,5,D1,M1,'#1c1a18');const w=weap(p,h,wA,11,'#3a2a1a','#6a5038',3);
+      // 大圆柱锤头：灰色 + 两道黄纹
+      ln(p,'#121418',w.x-w.nx*6,w.y-w.ny*6,w.x+w.nx*6,w.y+w.ny*6,11);ln(p,'#4e545c',w.x-w.nx*5,w.y-w.ny*5,w.x+w.nx*5,w.y+w.ny*5,9);
+      ln(p,'#727a84',w.x-w.nx*5-w.ca*2.5,w.y-w.ny*5-w.sa*2.5,w.x+w.nx*5-w.ca*2.5,w.y+w.ny*5-w.sa*2.5,2);
+      for(const k of [-2.5,2.5])ln(p,YL,w.x+w.nx*k-w.ca*4,w.y+w.ny*k-w.sa*4,w.x+w.nx*k+w.ca*4,w.y+w.ny*k+w.sa*4,2);
+      p(D0,h.x-2,h.y-2,5,5);p('#4a3e30',h.x-1,h.y-1,3,3);}});}
+function drShield3(p,f,m,i){// 参考图2：银白色大圆盔+青色发光面罩带、青色耳部模块、天线青灯、深色护甲+青色灯带、椭圆青色晶体能量盾
+  const W0='#5a6470',W1='#9aa4ae',W2='#c8d0d8',W3='#eef2f6',D0='#1a1e24',D1='#2c323a',D2='#424a54',C0='#1e8a94',C1='#46e0e8',C2='#d0fcff';
+  const sp=m==='atk'?[-1,3,2,1][i]:0,late=m==='atk'&&(i===1||i===2),ph=(i+(m==='walk'?1:0)+(m==='atk'?2:0))%4;
+  const baton=c=>{const [aB,wA]=SHA(c),h=arm(p,c.cx-3,c.sh,aB,5,D2,D2,D0);const w=weap(p,h,wA,12,D0,D1,2);
+    ln(p,C0,w.x-w.ca*5,w.y-w.sa*5,w.x-w.ca*2,w.y-w.sa*2,1);p(C1,w.x-2,w.y-2,4,4);p(C2,w.x-1,w.y-1,2,2);
+    const z=m==='atk'?3:1+(ph&1);for(let k=0;k<z;k++){const a=(ph*1.7+k*2.1),r=4+((ph+k)%3);ln(p,k?C1:C2,w.x,w.y,w.x+Math.cos(a)*r,w.y+Math.sin(a)*r,1);}
+    p(D0,h.x-1.5,h.y-1.5,4,4);p(C0,h.x-.5,h.y-.5,1,1);};
+  hum(p,f,m,i,{ca:D2,cs:D0,lb:[D1,D0,D2,D0],lf:[D2,D1,W0,D1],
+    pre:c=>{if(!late)baton(c);},
+    body:c=>{const cx=c.cx,ty=c.ty;p(D1,cx-8,ty-1,17,c.th+2);p(D0,cx-8,ty-1,2,c.th+2);p(D2,cx-4,ty,9,4);p(W0,cx-3,ty,6,1);
+      p(C1,cx-4,ty+5,8,1);p(D0,cx-1,ty+6,3,2);p(C1,cx,ty+6,1,1);p(D2,cx-4,ty+8,9,2);
+      p(W1,cx-10,ty-1,6,6);p(W2,cx-10,ty-1,6,1);p(C1,cx-9,ty+3,4,1);p('#10141a',cx-7,35,14,2);p(C1,cx-1,35,2,1);},
+    head:c=>{const hy=c.hy,cx=c.cx;
+      // 银白大圆盔
+      p(W1,cx-8,hy-3,17,17);p(W1,cx-6,hy-5,13,2);p(W1,cx-4,hy-6,9,1);p(W1,cx-9,hy,1,10);p(W2,cx-6,hy-5,10,3);p(W3,cx-4,hy-6,5,2);p(W0,cx-8,hy+4,2,10);p(W0,cx-6,hy+13,15,1);
+      // 青色发光面罩带
+      p(D0,cx-2,hy+3,12,6);p(C0,cx-1,hy+4,11,4);p(C1,cx-1,hy+4,10,2);p(C2,cx,hy+4,4,1);p(D1,cx,hy+9,9,4);p(D2,cx+1,hy+9,7,1);
+      // 青色耳部模块 + 天线青灯
+      disc(p,D0,cx-9,hy+6,4);disc(p,D1,cx-9,hy+6,3);disc(p,C1,cx-9,hy+6,1);p(C2,cx-10,hy+5,1,1);
+      p(D0,cx-11,hy-10,2,14);p(D2,cx-11,hy-10,1,14);p(ph%2?C2:C1,cx-11,hy-12,2,2);},
+    post:c=>{const cx=c.cx,b=c.b;ln(p,D2,cx+2,c.sh,cx+5+sp,c.sh+3,3);const sx=cx+5+sp,sy=12+b;
+      // 椭圆青色晶体能量盾
+      const E=[[sx+3,sy+6],[sx+7,sy+1],[sx+11,sy+1],[sx+15,sy+6],[sx+16,sy+16],[sx+15,sy+26],[sx+11,sy+31],[sx+7,sy+31],[sx+3,sy+26],[sx+2,sy+16]];
+      poly(p,'#0e3a40',E);
+      poly(p,'rgba(40,170,182,.9)',[[sx+4,sy+7],[sx+8,sy+3],[sx+10,sy+3],[sx+14,sy+7],[sx+15,sy+16],[sx+14,sy+25],[sx+10,sy+29],[sx+8,sy+29],[sx+4,sy+25],[sx+3,sy+16]]);
+      poly(p,'rgba(120,236,244,.7)',[[sx+5,sy+8],[sx+9,sy+4],[sx+9,sy+28],[sx+5,sy+24]]);
+      ln(p,C2,sx+9,sy+4,sx+9,sy+28,1);ln(p,'rgba(208,252,255,.8)',sx+4,sy+12,sx+14,sy+20,1);ln(p,'rgba(208,252,255,.8)',sx+14,sy+11,sx+4,sy+21,1);
+      for(let k=0;k<10;k++){const a=E[k],q=E[(k+1)%10];ln(p,C1,a[0],a[1],q[0],q[1],1);}
+      p(C2,sx+6,sy+7,2,2);
+      const pts=[[sx+16,sy+6+ph*5],[sx+18,sy+9+ph*5],[sx+16,sy+12+ph*5],[sx+19,sy+15+ph*5]];
       for(let k=0;k<3;k++)ln(p,k%2?C1:C2,pts[k][0],pts[k][1],pts[k+1][0],pts[k+1][1],1);
-      if(m==='atk'&&late){ln(p,C2,sx+14,sy+4,sx+18,sy+1,1);ln(p,C1,sx+14,sy+27,sx+18,sy+30,1);}
       if(late)baton(c);}});}
-function drGun3(p,f,m,i){const C0='#2a2e24',C1='#4a5038',C2='#6a7050',A0='#2a2e34',A1='#4a525c',A2='#6e7884',GD='#e8c040',CR='#c0302a',rc=m==='atk'?[-2,-1,-2,-1][i]:0,wv=[0,1,2,1][i]+(m==='walk'?1:0);
-  hum(p,f,m,i,{ca:'#4a5038',cs:'#2e2a22',lb:['#2a2e24','#1c1e18','#1c1a18','#0c0b0a'],lf:['#3c4230','#2c3124','#2c2824','#141211'],
-    pre:c=>{c.ry=29+c.b+(c.m==='walk'&&c.sw!==0?1:0);const cx=c.cx;
-      p('#14161a',cx-13,c.ty-5,9,14);p('#3a4430',cx-12,c.ty-4,7,12);p('#566248',cx-12,c.ty-4,7,1);p(GD,cx-12,c.ty+1,7,1);p('#2a3020',cx-12,c.ty+6,7,1);
-      p(CR,cx-10-wv,c.hy+9,5,2);p(CR,cx-12-wv,c.hy+11,3,1);
-      if(c.m!=='cheer')ln(p,C0,cx-2,c.sh,cx+1+rc,c.ry+3,3);},
-    body:c=>{const cx=c.cx,ty=c.ty;torsoBase(p,c,C0,C1,C2);p(A1,cx-4,ty+1,10,7);p(A2,cx-3,ty+1,8,1);p(GD,cx-4,ty+7,10,1);for(let k=0;k<3;k++)p('#5a6a3a',cx-3+k*3,ty+4,2,2);
-      for(let k=0;k<8;k++)p('#c8a040',cx-7+k*2,ty-1+k,1,1);p(A2,cx-7,ty-2,6,4);p(GD,cx-7,ty+1,6,1);p('#2a2420',cx-5,35,11,2);},
-    head:c=>{const hy=c.hy,cx=c.cx;p(C0,cx-7,hy+7,5,7);p('#c99a7a',cx-2,hy+8,9,6);p('#8a6050',cx-2,hy+8,1,6);p('#1c1410',cx+3,hy+9,2,2);p('#5a4030',cx-1,hy+12,8,2);
-      p(C1,cx-8,hy+1,17,7);p(C1,cx-7,hy,15,1);p(C1,cx-5,hy-1,11,1);p(C2,cx-4,hy-1,7,1);p(CR,cx-8,hy+6,17,2);p(C0,cx+6,hy+2,3,5);
-      p('#14181c',cx-1,hy+2,9,4);p('#3a4a52',cx,hy+3,3,2);p('#3a4a52',cx+4,hy+3,3,2);p('#8a9aa2',cx,hy+3,1,1);p('#8a9aa2',cx+4,hy+3,1,1);p(GD,cx-7,hy+1,1,5);},
-    post:c=>{const cx=c.cx,ry=c.ry;
-      for(let k=0;k<6;k++)p('#c8a040',cx-6+k*1.6,c.ty+6+k*.4,1,1);
-      p('#14161a',cx-3+rc,ry-3,12,9);p(A1,cx-2+rc,ry-2,10,7);p(A2,cx-2+rc,ry-2,10,1);p(GD,cx-2+rc,ry+3,10,1);
-      for(let k=0;k<3;k++){const yy=ry-2+k*2;p('#1c2026',cx+8+rc,yy,11,2);p((k+i)%3===0?'#c4ccd4':'#5a6068',cx+8+rc,yy,11,1);}
-      p('#2a2e34',cx+8+rc,ry-3,2,8);p('#2a2e34',cx+16+rc,ry-3,2,8);p('#14161a',cx+19+rc,ry-2,1,6);
-      ln(p,C1,cx+2,c.sh,cx+7+rc,ry+3,3);p('#2e2a22',cx+6+rc,ry+2,4,3);}});}
-// 3 级「破城战车」：履带重型突击车，双联重炮 + 车顶火箭巢 + 撞角尖刺铲 + 同轴机枪，红色传感眼
-function drCar3(p,f,m,i){const {dx,dy,ph}=carMove(m,i),rcl=m==='atk'?[0,4,2,0][i]:0,fire=m==='atk'&&i===1;
-  const A0='#1c2026',A1='#2e343c',A2='#4a525c',A3='#6e7884',A4='#aab4be',Y2='#d8b030',Y3='#f8e080',CR='#b02a22',CR2='#ff5a3a';
-  // 天线 + 红旗
-  p(A3,dx+17,-9+dy,1,18);const wv=[0,1,0,-1][i];p(CR,dx+18,-9+dy+wv,7,2);p(CR,dx+18,-7+dy,5,2);p(CR2,dx+18,-9+dy+wv,3,1);
-  // 排气管（后部）
-  for(const [x,t] of [[3,6],[7,9]]){p(A0,dx+x,t+dy,3,22-t);p(A2,dx+x,t+dy,1,22-t);p(CR2,dx+x,t+dy,3,1);p('#ffb040',dx+x+1,t+dy,1,1);}
-  // 车顶火箭巢
-  p(A0,dx+9,0+dy,18,10);p(A1,dx+10,1+dy,16,8);p(A2,dx+10,1+dy,16,1);
-  for(let r=0;r<2;r++){const y=2+r*4+dy;p(A0,dx+12,y,14,3);p('#c4ccd4',dx+13,y,12,2);p('#e8eef4',dx+13,y,12,1);p(CR,dx+25,y,3,2);p(CR2,dx+27,y,1,1);for(let k=0;k<3;k++)p(A2,dx+15+k*3,y+1,1,1);}
-  p(Y2,dx+10,8+dy,16,1);
-  // 炮塔
-  poly(p,A2,[[dx+12,9+dy],[dx+40,9+dy],[dx+47,14+dy],[dx+45,21+dy],[dx+10,21+dy]]);
-  p(A3,dx+13,9+dy,27,1);p(A4,dx+16,9+dy,10,1);p(A1,dx+10,18+dy,35,3);p(A0,dx+10,20+dy,35,1);
-  for(let k=0;k<4;k++){p(k%2?A0:Y2,dx+14+k*3,13+dy,3,4);}
-  p(A1,dx+29,11+dy,8,6);p(A3,dx+29,11+dy,8,1);for(const [a,b2] of [[30,12],[35,12],[30,15],[35,15]])p(A4,dx+a,b2+dy,1,1);
-  p(A0,dx+40,12+dy,5,4);p(CR,dx+41,13+dy,3,2);p(CR2,dx+42,13+dy,1,1);
-  p(A0,dx+22,6+dy,6,3);p(A2,dx+23,6+dy,4,1);
-  // 双联重炮
-  p(A1,dx+43,10+dy,5,10);p(A3,dx+43,10+dy,5,1);
-  for(const [y,L] of [[11,34],[16,31]]){const x0=dx+46-rcl;p(A0,x0,y+dy,L,4);p(A2,x0,y+dy+1,L,2);p(A4,x0,y+dy+1,L,1);
-    for(let k=6;k<L-6;k+=7)p(A0,x0+k,y+dy,1,4);
-    const mx=x0+L;p(A0,mx-1,y-1+dy,6,6);p(A3,mx,y+dy,4,4);p(A0,mx+1,y+1+dy,1,2);p(A0,mx+3,y+1+dy,1,2);
-    if(m==='atk'&&i>=1){p('#ff8a3a',mx-6,y+1+dy,5,1);}}
-  // 同轴机枪
-  p(A0,dx+47,21+dy,13,3);for(let k=0;k<3;k++)p(k===ph%3?A4:A3,dx+48,21+dy+k,11,1);p(A0,dx+59,21+dy,2,3);
-  // 车体（楔形）
-  poly(p,A2,[[dx+1,21+dy],[dx+48,21+dy],[dx+58,29+dy],[dx+1,31+dy]]);
-  p(A3,dx+2,21+dy,46,1);p(A1,dx+1,22+dy,2,9);
-  p(CR,dx+4,25+dy,38,2);p(CR2,dx+4,25+dy,38,1);
-  p('#d8d0c0',dx+22,22+dy,5,4);p('#d8d0c0',dx+23,26+dy,3,1);p(A0,dx+23,23+dy,1,1);p(A0,dx+25,23+dy,1,1);p(A0,dx+24,25+dy,1,1);
-  // 侧裙装甲 + 危险条纹
-  p(A1,dx+0,29+dy,57,7);p(A3,dx+0,29+dy,57,1);p(A0,dx+0,35+dy,57,1);
-  for(let k=0;k<9;k++)p(A4,dx+3+k*6,32+dy,1,1);
-  for(let k=0;k<4;k++){p(Y2,dx+42+k*4,30+dy,2,5);p(Y3,dx+42+k*4,30+dy,2,1);}
-  // 撞角尖刺铲
-  poly(p,A1,[[dx+55,22+dy],[dx+60,24+dy],[dx+61,40],[dx+55,38]]);p(A3,dx+56,23+dy,1,15);
-  for(let k=0;k<5;k++){const y=25+k*3+(k>2?0:dy);p(A0,dx+60,y,6,3);p(A4,dx+61,y,4,1);p('#ffffff',dx+65,y,1,1);if(k===1||k===3)p('#6a1a14',dx+61,y+1,3,1);}
-  disc(p,'#fff0a0',dx+52,24+dy,1);
-  // 履带
-  p(A0,dx+2,35,52,11);p(A0,dx+0,37,56,7);
-  for(let k=0;k<13;k++){const x=dx+2+((k*4+ph*2)%52);p(A2,x,35,2,1);p(A2,x,45,2,1);}
-  for(let k=0;k<5;k++){const cx=dx+8+k*10;disc(p,A1,cx,40,4);disc(p,A2,cx,40,2);p(Y2,cx,40,1,1);}
-  disc(p,A1,dx+3,39,3);disc(p,A1,dx+53,39,3);for(let k=0;k<6;k++){const a=(k*60+ph*15)*D2R;p(A3,dx+53+Math.cos(a)*3,39+Math.sin(a)*3,1,1);}
+function drGun3(p,f,m,i){// 参考图3：深灰重盔+红色发光面罩带、侧面红灯、防毒面具、深色护甲+红色饰件、红色背包、肩扛橄榄绿火箭筒（黄色箍）
+  const D0='#1c1f22',D1='#2e3236',D2='#464b50',D3='#62686e',RD='#d83a2a',RD0='#7a1a14',RD2='#ff8a6a',OL0='#3a4224',OL1='#5a6a34',OL2='#7a8c48',YL='#d8b030',rc=m==='atk'?[-2,-1,-2,-1][i]:0;
+  hum(p,f,m,i,{ca:D1,cs:'#1c1a18',lb:['#2a2e32','#1c1f22','#1c1a18','#0c0b0a'],lf:['#3a3e44','#2a2e32','#2c2824','#141211'],
+    pre:c=>{const cx=c.cx,ty=c.ty;
+      // 红色背包
+      p('#2a0e0a',cx-13,ty-3,8,13);p(RD0,cx-12,ty-2,6,11);p('#a8281e',cx-12,ty-2,6,1);disc(p,'#a8281e',cx-9,ty+4,2);p(D0,cx-12,ty+7,6,1);
+      arm(p,cx-2,c.sh,BKA(c),5,D1,D1,'#1c1a18');},
+    body:c=>{const cx=c.cx,ty=c.ty;p(D1,cx-7,ty,15,c.th+1);p(D0,cx-7,ty,2,c.th+1);p(D2,cx-4,ty+1,9,5);p(D3,cx-3,ty+1,7,1);
+      p(RD,cx-3,ty+7,3,2);p(RD,cx+2,ty+4,2,2);p(RD0,cx-6,ty+9,13,1);p(D0,cx-6,ty+10,13,1);
+      p(D2,cx-9,ty-1,5,5);p(RD,cx-8,ty+2,3,1);p('#14161a',cx-5,35,11,1);},
+    head:c=>{const hy=c.hy,cx=c.cx;
+      // 防毒面具
+      p(D1,cx-5,hy+8,14,7);p(D2,cx-4,hy+8,12,1);disc(p,'#101214',cx+5,hy+12,3);disc(p,D2,cx+5,hy+12,2);p(D0,cx+4,hy+12,3,1);disc(p,'#101214',cx-1,hy+13,2);disc(p,D3,cx-1,hy+13,1);
+      // 深灰重盔
+      p(D2,cx-8,hy-3,17,11);p(D2,cx-6,hy-5,13,2);p(D2,cx-4,hy-6,9,1);p(D3,cx-5,hy-5,9,2);p(D3,cx-3,hy-6,4,1);p(D1,cx-8,hy,2,8);p(D1,cx-8,hy+7,17,1);
+      // 红色发光面罩带
+      p('#0c0a0a',cx-2,hy+3,12,4);p(RD0,cx-1,hy+4,11,2);p(RD,cx,hy+4,9,1);p(RD2,cx+1,hy+4,3,1);
+      // 侧面红灯
+      p(D0,cx-9,hy+2,5,5);p(RD,cx-8,hy+3,3,3);p(RD2,cx-8,hy+3,1,1);},
+    post:c=>{const cx=c.cx,sy=c.sh-3+(c.m==='atk'?[0,1,1,0][c.i]:0),gx=cx+rc;
+      // 肩扛火箭筒：后喷口、筒身、黄色箍、前口
+      p(D0,gx-14,sy-3,5,8);p(D2,gx-13,sy-2,3,6);p('#0a0a0a',gx-13,sy,2,2);
+      p('#1c2210',gx-10,sy-2,30,6);p(OL1,gx-9,sy-1,28,4);p(OL2,gx-9,sy-1,28,1);p(OL0,gx-9,sy+2,28,1);
+      p(YL,gx-2,sy-2,2,6);p(YL,gx+13,sy-2,2,6);p(D1,gx+2,sy+4,3,4);p(D1,gx+7,sy+4,2,3);
+      p('#1c2210',gx+19,sy-3,4,8);p(OL0,gx+20,sy-2,2,6);p('#0a0a0a',gx+21,sy,1,2);
+      ln(p,D1,cx+2,c.sh,gx+4,sy+5,3);p('#1c1a18',gx+3,sy+4,3,3);}});}
+// 3 级「破城战车」：参考图4——六轮重装甲车，深灰车身+红色装甲板+骷髅徽记、大炮塔+长主炮（青色炮口灯）、尾部天线、黄色警示条、青色车灯
+function skull(p,x,y){p('#e8e4dc',x,y+1,7,4);p('#e8e4dc',x+1,y,5,1);p('#e8e4dc',x+2,y+5,3,2);p('#1a1a1a',x+1,y+2,2,2);p('#1a1a1a',x+4,y+2,2,2);p('#1a1a1a',x+3,y+4,1,1);p('#1a1a1a',x+3,y+6,1,1);p('#b8b2a8',x,y+4,1,1);p('#b8b2a8',x+6,y+4,1,1);}
+function wheel6(p,cx,cy,r,ph){disc(p,'#101214',cx,cy,r);disc(p,'#24282e',cx,cy,r-1);
+  for(let k=0;k<10;k++){const a=(k*36+ph*18)*D2R;p('#3a3e44',cx+Math.cos(a)*(r-1.5)-.5,cy+Math.sin(a)*(r-1.5)-.5,1,1);}
+  disc(p,'#3e444c',cx,cy,r-3);disc(p,'#8a929a',cx,cy,3);disc(p,'#3e444c',cx,cy,1);const a=ph*45*D2R;p('#c4ccd4',cx+Math.cos(a)*2-.5,cy+Math.sin(a)*2-.5,1,1);}
+function drCar3(p,f,m,i){const {dx,dy,ph}=carMove(m,i),rcl=m==='atk'?[0,4,2,0][i]:0,fire=m==='atk'&&i===1,y=dy;
+  const A0='#16181c',A1='#2a2e34',A2='#42484f',A3='#5e656d',A4='#8a929a',RD='#b02a22',RD0='#6e1814',RD2='#e0503a',YL='#e8b830',CY='#46e0e8',CY2='#d0fcff';
+  // 尾部天线
+  p(A0,dx+9,-8+y,2,20);p(A4,dx+9,-8+y,1,20);p(A3,dx+8,-10+y,4,3);
+  // 大炮塔：红色前装甲 + 深灰后部 + 骷髅
+  p(A2,dx+12,6+y,32,13);p(A2,dx+14,4+y,28,2);p(A3,dx+15,4+y,26,1);p(A1,dx+12,17+y,32,2);p(A1,dx+12,8+y,2,10);
+  p(RD,dx+15,6+y,13,11);p(RD2,dx+15,6+y,13,1);p(RD0,dx+15,16+y,13,1);skull(p,dx+18,8+y);
+  p(A1,dx+31,7+y,10,10);p(A3,dx+31,7+y,10,1);skull(p,dx+32,8+y);
+  p(A0,dx+24,2+y,8,3);p(A3,dx+25,2+y,6,1);
+  // 长主炮 + 青色炮口灯（攻击后坐）
+  const bx=dx+44-rcl;p(A1,bx-2,8+y,5,9);p(A3,bx-2,8+y,5,1);
+  p(A0,bx+3,9+y,32,7);p(A2,bx+3,10+y,32,4);p(A4,bx+3,10+y,32,1);for(let k=7;k<30;k+=8)p(A0,bx+3+k,9+y,1,7);
+  p(A0,bx+33,8+y,6,9);p(A3,bx+34,9+y,4,7);p(CY,bx+37,9+y,2,2);p(CY,bx+37,14+y,2,2);p(CY2,bx+38,9+y,1,1);
+  if(m==='atk'&&i>=1)p('#ff8a3a',bx+30,11+y,4,1);
+  // 车体：深灰 + 红色装甲板 + 骷髅 + 黄色警示条
+  p(A2,dx+2,19+y,56,13);p(A3,dx+3,19+y,54,2);p(A4,dx+6,19+y,16,1);p(A1,dx+2,29+y,56,3);p(A1,dx+2,20+y,2,10);
+  for(let k=0;k<3;k++){p(YL,dx+5+k*4,22+y,2,5);p(A0,dx+7+k*4,22+y,2,5);}
+  p(A3,dx+18,21+y,14,8);p(A4,dx+18,21+y,14,1);skull(p,dx+21,22+y);
+  p(RD,dx+34,25+y,18,5);p(RD2,dx+34,25+y,18,1);p(RD0,dx+34,29+y,18,1);
+  // 车头：斜面、格栅、青色车灯
+  poly(p,A2,[[dx+56,19+y],[dx+62,23+y],[dx+64,32+y],[dx+56,32+y]]);p(A3,dx+56,19+y,2,13);
+  p(A0,dx+58,25+y,5,6);for(let k=0;k<3;k++)p(A3,dx+59,26+y+k*2,3,1);p(CY,dx+61,22+y,3,2);p(CY2,dx+62,22+y,1,1);p(A0,dx+60,32+y,6,3);p(YL,dx+61,32+y,4,1);
+  // 三个大轮
+  wheel6(p,dx+13,38,8,ph);wheel6(p,dx+31,38,8,ph);wheel6(p,dx+50,38,8,ph);
   // 炮口焰
-  if(fire){const mx=dx+80;disc(p,'#ff8a3a',mx+2,13+dy,5);disc(p,'#ffd070',mx+2,13+dy,3);disc(p,'#fff6d0',mx+1,13+dy,1);
-    disc(p,'#ffd070',mx-1,18+dy,3);disc(p,'#fff6d0',mx-1,18+dy,1);p('#ffd070',mx+6,13+dy,4,1);p('#ffd070',mx+3,8+dy,1,2);}
-}
-// 高清细节层（半像素）：铆钉、划痕、炮管反光
-function hdCar3(q,f,m,i){const {dx,dy}=carMove(m,i),rcl=m==='atk'?[0,4,2,0][i]:0;
-  for(let k=0;k<18;k++)q('#8a949e',dx+1.5+k*3,29.5+dy,.5,.5);
-  for(let k=0;k<8;k++)q('#8a949e',dx+3+k*5,21.5+dy,.5,.5);
-  q('#e8eef4',dx+50-rcl,12+dy,8,.5);q('#e8eef4',dx+50-rcl,17+dy,6,.5);
-  q('#22262c',dx+6,23+dy,3,.5);q('#22262c',dx+8.5,23.5+dy,2,.5);q('#22262c',dx+34,27.5+dy,4,.5);
-  q('#ff9a7a',dx+41.5,13+dy,.5,.5);q('#ffffff',dx+42,13+dy,.5,.5);
-  for(let k=0;k<5;k++){const cx=dx+8+k*10;q('#8a949e',cx-.5,38.5,.5,.5);}
+  if(fire){const mx=bx+40;disc(p,'#ff8a3a',mx+2,12+y,5);disc(p,'#ffd070',mx+2,12+y,3);disc(p,'#fff6d0',mx+1,12+y,1);p('#ffd070',mx+6,12+y,4,1);}
 }
 // ---- 新敌人 ----
 // 疾跑者（快速怪）：瘦长、前倾狂奔、黄眼
@@ -666,7 +635,7 @@ function initSPR(){SPR={};
   SPR.spitter=frames(52,52,6,6,23,50,drSpit,WALK_P,'walk',{mg:1});sprDone('spitter');
   SPR.brute=frames(70,58,6,6,30,52,drBrute,WALK_P,'walk',{hi:2,mg:1});sprDone('brute');
 }
-const TM=[.85,1.15,1.9],TS=[.95,1,1.05],MZ=[[15.5,12],[13.5,11.5],[15.5,12]].map(a=>[a[0]*SC,a[1]*SC]);
+const TM=[.85,1.15,1.9],TS=[.95,1,1.05],MZ=[[15.5,12],[13.5,11.5],[17.5,20]].map(a=>[a[0]*SC,a[1]*SC]);
 const ANIM={
   chick:{dur:.34,hit:.14,stride:7.5,br:3,sh:10},
   goose:{dur:.42,hit:.18,stride:7.5,br:2.5,sh:12},
@@ -1013,13 +982,13 @@ function initICON(){ICON={
 // ====== 数据 ======
 const UNIT={
   chick:{name:'拾荒营',cn:'拾荒者',cost:25,every:4.2,hp:6,dmg:1,range:18,spd:30,atk:.9,air:false,
-    desc:'1 级背着大包、扛扳手的银发拾荒者；2 级焊接铁盔、背钢板、挥狼牙棒的拾荒者；3 级「重锤老大」：红围巾、钢甲、头灯安全帽，大锤落地震伤周围一圈敌人。'},
+    desc:'1 级背着大包、扛扳手的银发拾荒者；2 级焊接铁盔、背钢板、挥狼牙棒的拾荒者；3 级「重锤老大」：重型圆盔、黄黑工装、红色背罐，抡黄纹大锤，落地震伤周围一圈敌人。'},
   goose:{name:'盾兵营',cn:'防暴盾兵',cost:55,every:8.5,hp:30,dmg:2.5,range:21,spd:11,atk:1.1,air:false,lock:'goose',
-    desc:'1 级灰盔青色护目镜、举大号防暴盾；2 级深蓝全覆盔、举黄纹重盾的防暴队员；3 级「电击盾兵」：科幻装甲 + 六角能量盾，受到伤害减半；电击警棍连锁电击 3 个敌人，并使其短暂减速。'},
+    desc:'1 级灰盔青色护目镜、举大号防暴盾；2 级深蓝全覆盔、举黄纹重盾的防暴队员；3 级「电击盾兵」：银白圆盔青色面罩、举晶体能量盾，受到伤害减半；电击警棍连锁电击 3 个敌人，并使其短暂减速。'},
   rabbit:{name:'枪手营',cn:'步枪手',cost:50,every:6,hp:5,dmg:1.6,range:140,spd:20,atk:1.4,air:true,ranged:true,lock:'rabbit',
-    desc:'1 级背着信号背包、端能量步枪的乱发青年；2 级戴绿光护目镜和防毒面具的迷彩步枪手；3 级「火力手」：背弹鼓的转管机枪，每次三连发，射程更远。唯一能打下腐鸦的兵种。'},
+    desc:'1 级背着信号背包、端能量步枪的乱发青年；2 级戴绿光护目镜和防毒面具的迷彩步枪手；3 级「火力手」：红色面罩、肩扛火箭筒，每次三连发，射程更远。唯一能打下腐鸦的兵种。'},
   cow:{name:'战车库',cn:'改装战车',cost:110,every:13,hp:60,dmg:6,range:27,spd:48,atk:1.5,air:false,knock:true,lock:'cow',
-    desc:'1 级装防滚架和车顶射灯的锈橙越野吉普；2 级橄榄绿轻型坦克；3 级「破城战车」：履带重装车，双联重炮齐射两发范围爆炸弹，车顶火箭巢、尖刺撞角把敌人撞得更远。'},
+    desc:'1 级装防滚架和车顶射灯的锈橙越野吉普；2 级橄榄绿轻型坦克；3 级「破城战车」：骷髅涂装的六轮重装甲车，长主炮连射两发范围爆炸弹，冲撞把敌人撞得更远。'},
 };
 const TYPES=['chick','goose','rabbit','cow'];
 const ENEMY={
@@ -1307,7 +1276,7 @@ function update(dt){
   for(const u of G.units){ if(u.dead)continue; const A=ANIM[u.kind];
     u.cd-=dt; u.rt-=dt; u.at+=dt; u.hf=Math.max(0,u.hf-dt); u.mv=false; if(u.muzzle)u.muzzle=Math.max(0,u.muzzle-dt);
     if(u.kind==='cow'&&Math.random()<dt*5&&G.parts.length<900)G.parts.push({x:u.x-20*u.face,y:u.y-29,vx:-12*u.face+rand(-4,4),vy:-18,life:.6,col:'#5a6068',g:0});
-    if(u.kind==='cow'&&u.tier===3){u.cn=(u.cn===undefined?1:u.cn)-dt;if(u.cn<=0){const tg=nearest(EB,u.x,u.y,190,groundOnly);if(tg){u.cn=2.4;const ox=u.x+36*u.face,oy=u.y-25;for(const [yo,dl] of [[0,0],[3.75,.12]])G.rk.push({x:ox,y:oy+yo,vx:u.face*150,vy:-50+yo*4,t:tg,tx:tg.x,ty:aimY(tg),dmg:u.dmg*.75,life:3,delay:dl});burst(ox,oy,'#fff0a0',7,70);burst(ox,oy+4,'#ff8a3a',5,50);if(!(u.atkT>=0)){u.atkT=0;u.hit=true;}}else u.cn=.5;}}
+    if(u.kind==='cow'&&u.tier===3){u.cn=(u.cn===undefined?1:u.cn)-dt;if(u.cn<=0){const tg=nearest(EB,u.x,u.y,190,groundOnly);if(tg){u.cn=2.4;const ox=u.x+48*u.face,oy=u.y-30;for(const [yo,dl] of [[0,0],[3.75,.12]])G.rk.push({x:ox,y:oy+yo,vx:u.face*150,vy:-50+yo*4,t:tg,tx:tg.x,ty:aimY(tg),dmg:u.dmg*.75,life:3,delay:dl});burst(ox,oy,'#fff0a0',7,70);burst(ox,oy+4,'#ff8a3a',5,50);if(!(u.atkT>=0)){u.atkT=0;u.hit=true;}}else u.cn=.5;}}
     if(G.cheer){halt(u);u.atkT=-1;if(u.chT===undefined)u.chT=-Math.random()*.35;u.chT+=dt;
       if(u.chT>0&&u.kind!=='cow'&&Math.random()<dt*1.6&&G.parts.length<900)G.parts.push({x:u.x+rand(-6,6),y:u.y-44*SC,vx:rand(-10,10),vy:-34,life:.7,col:['#ffd84a','#ff8a3a','#8ae0ff','#ffffff'][(Math.random()*4)|0],g:40});
       continue;}
