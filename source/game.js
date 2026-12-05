@@ -898,7 +898,7 @@ function initICON(){ICON={
 // ====== 数据 ======
 const UNIT={
   chick:{name:'拾荒营',cn:'拾荒者',cost:25,every:4.2,hp:6,dmg:1,range:18,spd:30,atk:.9,air:false,
-    desc:'1 级拿木棍的流民；2 级戴防毒面具的拾荒者；3 级「重锤老大」：红围巾、钢甲、头灯安全帽，大锤落地震伤周围一圈敌人。'},
+    desc:'1 级背着大包、扛扳手的银发拾荒者；2 级戴防毒面具的拾荒者；3 级「重锤老大」：红围巾、钢甲、头灯安全帽，大锤落地震伤周围一圈敌人。'},
   goose:{name:'盾兵营',cn:'防暴盾兵',cost:55,every:8.5,hp:30,dmg:2.5,range:21,spd:11,atk:1.1,air:false,lock:'goose',
     desc:'1 级木板盾；2 级防暴盾；3 级「电击盾兵」：科幻装甲 + 六角能量盾，受到伤害减半；电击警棍连锁电击 3 个敌人，并使其短暂减速。'},
   rabbit:{name:'枪手营',cn:'步枪手',cost:50,every:6,hp:5,dmg:1.6,range:140,spd:20,atk:1.4,air:true,ranged:true,lock:'rabbit',
@@ -1415,12 +1415,14 @@ const darkCache=new Map(),trimCache=new Map();
 const trimC=c=>{if(!trimCache.has(c))trimCache.set(c,trim(c));return trimCache.get(c);};
 const darkOf=c=>{if(!darkCache.has(c))darkCache.set(c,tint(c,'#05080a'));return darkCache.get(c);};
 const spdTag=v=>v>=45?'极快':v>=28?'快':v>=17?'中等':v>=10?'慢':'极慢';
+// 开发阶段：图鉴全部显示（正式发布前改为 false，恢复按解锁/遭遇收录）
+const DEV_CODEX_ALL=true;
 function codexEntries(){
-  if(codexTab==='unit')return TYPES.map(t=>{const u=UNIT[t],ok=unlocked(t),S1=SPR[t+'1'];const seq=[];for(let l=1;l<=3;l++){const SP=SPR[t+l];for(const f of SP.idle)seq.push(f.c);for(const f of SP.walk)seq.push(f.c);for(const f of SP.walk)seq.push(f.c);for(const f of SP.atk)seq.push(f.c);}
+  if(codexTab==='unit')return TYPES.map(t=>{const u=UNIT[t],ok=DEV_CODEX_ALL||unlocked(t),S1=SPR[t+'1'];const seq=[];for(let l=1;l<=3;l++){const SP=SPR[t+l];for(const f of SP.idle)seq.push(f.c);for(const f of SP.walk)seq.push(f.c);for(const f of SP.walk)seq.push(f.c);for(const f of SP.atk)seq.push(f.c);}
     const st3=a=>TM.map(m=>+(a*m).toFixed(1)).join('/');return{name:ok?u.cn:'？？？',
     desc:ok?u.desc:'在避难所升级「建筑」中解锁。',stats:ok?`1/2/3 级 生命 ${st3(u.hp)} · 攻击 ${st3(u.dmg)} · 移速 ${spdTag(u.spd)}${u.ranged?' · 远程':''}`:'',lock:!ok,
     seq,ax:S1.ax,ay:S1.ay,k:t==='cow'?.9:1.3,tl:16};});
-  if(codexTab==='enemy')return ELIST.map(t=>{const e=ENEMY[t],SP=SPR[t],ok=!!SAVE.seen[t];const seq=[];for(const a of [SP.idle,SP.idle,SP.walk,SP.walk,SP.atk])for(const f of a)seq.push(f.c);return{name:ok?e.name:'？？？',
+  if(codexTab==='enemy')return ELIST.map(t=>{const e=ENEMY[t],SP=SPR[t],ok=DEV_CODEX_ALL||!!SAVE.seen[t];const seq=[];for(const a of [SP.idle,SP.idle,SP.walk,SP.walk,SP.atk])for(const f of a)seq.push(f.c);return{name:ok?e.name:'？？？',
     desc:ok?e.desc:'尚未遭遇。',stats:ok?`生命 ${e.hp} · 攻击 ${e.dmg} · 移速 ${spdTag(e.spd)}${e.fly?' · 飞行':''}`:'',lock:!ok,flip:true,
     seq,ax:SP.ax,ay:SP.ay,k:t==='king'?.45:t==='beetle'||t==='brute'?1.05:1.3,fy:t==='crow'?-10:0};});
   if(codexTab==='tur')return TKS.map(k=>({name:TT[k].name,desc:TT[k].desc,stats:`造价 ${TT[k].cost} 起 · 射程 ${TT[k].range}`,seq:[0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,2,2].map(l=>TCOMP[k][l]),fit:true,tur:true}));
@@ -1443,7 +1445,7 @@ function drawCodexCard(e,x,y,w){
 }
 function drawCodexUI(){
   uDim();const c=uCard(1136,524);let y=c.y+34;uTitle('图鉴',c,y);y+=30;
-  const seen=ELIST.filter(t=>SAVE.seen[t]).length,un=TYPES.filter(unlocked).length;
+  const seen=ELIST.filter(t=>DEV_CODEX_ALL||SAVE.seen[t]).length,un=TYPES.filter(t=>DEV_CODEX_ALL||unlocked(t)).length;
   uText(`已收录：我方 ${un}/4 · 敌方 ${seen}/${ELIST.length} · 炮塔 4/4 · 营房 4/4`,c.x+c.w/2,y,UC.muted,16,'center');y+=18;
   uFont(18);const tws=CTABS.map(([id,nm])=>ctx.measureText(nm).width+34),tot=tws.reduce((a,b)=>a+b,0)+6*(CTABS.length-1);let tx=c.x+c.w/2-tot/2;
   CTABS.forEach(([id,nm],i)=>{uChip('c'+id,nm,tx,y,tws[i],30,()=>{codexTab=id;GUI.scrollY=0;GUI.codexFi=0;},id===codexTab,UC.gold,UC.muted,18);tx+=tws[i]+6;});
