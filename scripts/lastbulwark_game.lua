@@ -10004,23 +10004,23 @@ function drScav3(self, p, f, m, i)
                     _G,
                     "#101215",
                     cx - 5,
-                    __ADD(hy, 2),
+                    hy,
                     15,
-                    10
+                    15
                 )
                 p(
                     _G,
                     "#7c838b",
                     cx - 4,
-                    __ADD(hy, 3),
+                    __ADD(hy, 1),
                     13,
-                    8
+                    13
                 )
                 p(
                     _G,
                     "#a4abb2",
                     cx - 4,
-                    __ADD(hy, 3),
+                    __ADD(hy, 1),
                     13,
                     1
                 )
@@ -10028,7 +10028,7 @@ function drScav3(self, p, f, m, i)
                     _G,
                     "#585e66",
                     cx - 4,
-                    __ADD(hy, 10),
+                    __ADD(hy, 13),
                     13,
                     1
                 )
@@ -10036,9 +10036,9 @@ function drScav3(self, p, f, m, i)
                     _G,
                     "#585e66",
                     cx - 4,
-                    __ADD(hy, 3),
+                    __ADD(hy, 1),
                     1,
-                    8
+                    13
                 )
                 p(
                     _G,
@@ -10064,6 +10064,14 @@ function drScav3(self, p, f, m, i)
                     2,
                     1
                 )
+                p(
+                    _G,
+                    "#585e66",
+                    cx - 3,
+                    __ADD(hy, 8),
+                    12,
+                    1
+                )
                 do
                     local k = 0
                     while k < 4 do
@@ -10071,7 +10079,7 @@ function drScav3(self, p, f, m, i)
                             _G,
                             "#2a2e34",
                             __ADD(cx, k * 2),
-                            __ADD(hy, 8),
+                            __ADD(hy, 10),
                             1,
                             2
                         )
@@ -10082,7 +10090,7 @@ function drScav3(self, p, f, m, i)
                     _G,
                     "#c4cad0",
                     __ADD(cx, 7),
-                    __ADD(hy, 8),
+                    __ADD(hy, 3),
                     1,
                     1
                 )
@@ -10090,7 +10098,23 @@ function drScav3(self, p, f, m, i)
                     _G,
                     "#c4cad0",
                     cx - 3,
-                    __ADD(hy, 8),
+                    __ADD(hy, 3),
+                    1,
+                    1
+                )
+                p(
+                    _G,
+                    "#c4cad0",
+                    __ADD(cx, 7),
+                    __ADD(hy, 11),
+                    1,
+                    1
+                )
+                p(
+                    _G,
+                    "#c4cad0",
+                    cx - 3,
+                    __ADD(hy, 11),
                     1,
                     1
                 )
@@ -10474,6 +10498,22 @@ function drShield3(self, p, f, m, i)
                 p(
                     _G,
                     "#0c0f13",
+                    cx - 10,
+                    __ADD(ty, 9),
+                    21,
+                    1
+                )
+                p(
+                    _G,
+                    "#0c0f13",
+                    __ADD(cx, 7),
+                    ty,
+                    1,
+                    9
+                )
+                p(
+                    _G,
+                    "#0c0f13",
                     cx - 5,
                     ty,
                     11,
@@ -10481,7 +10521,7 @@ function drShield3(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    D2,
+                    W0,
                     cx - 4,
                     __ADD(ty, 1),
                     9,
@@ -10489,10 +10529,34 @@ function drShield3(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    W0,
+                    W1,
                     cx - 3,
                     __ADD(ty, 1),
-                    6,
+                    7,
+                    1
+                )
+                p(
+                    _G,
+                    "#0c0f13",
+                    cx - 4,
+                    __ADD(ty, 5),
+                    9,
+                    1
+                )
+                p(
+                    _G,
+                    D2,
+                    cx - 4,
+                    __ADD(ty, 8),
+                    4,
+                    1
+                )
+                p(
+                    _G,
+                    D2,
+                    __ADD(cx, 1),
+                    __ADD(ty, 8),
+                    4,
                     1
                 )
                 p(
@@ -10509,7 +10573,7 @@ function drShield3(self, p, f, m, i)
                     cx - 1,
                     __ADD(ty, 7),
                     3,
-                    2
+                    1
                 )
                 p(
                     _G,
@@ -10517,14 +10581,6 @@ function drShield3(self, p, f, m, i)
                     cx,
                     __ADD(ty, 7),
                     1,
-                    1
-                )
-                p(
-                    _G,
-                    D2,
-                    cx - 4,
-                    __ADD(ty, 9),
-                    9,
                     1
                 )
                 p(
@@ -10645,10 +10701,26 @@ function drShield3(self, p, f, m, i)
                 )
                 p(
                     _G,
+                    "#0c0f13",
+                    cx - 8,
+                    __ADD(hy, 14),
+                    17,
+                    1
+                )
+                p(
+                    _G,
                     W0,
                     cx - 6,
-                    __ADD(hy, 13),
-                    15,
+                    __ADD(hy, 1),
+                    1,
+                    8
+                )
+                p(
+                    _G,
+                    W0,
+                    cx - 7,
+                    hy - 1,
+                    12,
                     1
                 )
                 do
