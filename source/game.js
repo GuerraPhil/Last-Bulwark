@@ -125,9 +125,9 @@ function drScav2(p,f,m,i){// 参考图1：宽大焊接方盔+右前橙色观察�
       p(M1,cx-7,hy+1,15,12);p(M1,cx-6,hy,13,1);p(M1,cx-4,hy-1,9,1);p(M2,cx-4,hy-1,9,1);p(M2,cx-6,hy,3,1);p(M3,cx-3,hy-1,4,1);p(M0,cx-7,hy+2,2,11);p(M2,cx-4,hy+2,1,7);
       p(M0,cx-7,hy+9,15,1);p(M0,cx-2,hy+11,10,1);for(const rx of [cx-5,cx+6])p(M3,rx,hy+11,1,1);p(M3,cx-5,hy+4,1,1);
       // 右前橙色观察窗
-      p('#121418',cx+1,hy+1,8,7);p(OR0,cx+2,hy+2,6,5);p(OR,cx+2,hy+2,5,4);p(OR2,cx+2,hy+2,2,2);
+      p(M3,cx,hy+2,10,6);p('#c4cad0',cx,hy+2,10,1);p('#121418',cx+1,hy+3,8,4);p(OR,cx+2,hy+4,6,2);p(OR0,cx+2,hy+5,6,1);p(OR2,cx+2,hy+4,2,1);
       // 顶管
-      p(M0,cx,hy-3,2,3);p(M2,cx,hy-3,1,3);p(M0,cx-1,hy-4,4,1);},
+      },
     post:c=>{const sw=SWG(c),aF=c.m==='idle'?40+c.b*4:c.m==='walk'?40+c.sw*12:sw[0],wA=c.m==='idle'?-24+c.b*3:c.m==='walk'?-26+c.sw*8:sw[1],h=arm(p,c.cx+2,c.sh,aF,5,OL1,OL2,'#4a3a2a');
       // 横握狼牙棒：木柄 + 粗大钉头
       const w=weap(p,h,wA,5,'#6a4220','#9a7046',3),ex=w.x+w.ca*6,ey=w.y+w.sa*6;
@@ -179,7 +179,7 @@ function drShield2(p,f,m,i){// 参考图2：深蓝灰圆形全覆盔+顶部两�
       // 顶部两道黄色斜纹
       for(const ox of [0,4]){p(YL,cx+ox,hy-4,2,1);p(YL,cx+ox+1,hy-3,2,1);p(YL,cx+ox+2,hy-2,2,1);p(YL0,cx+ox+3,hy-1,1,1);}
       // 宽青色目镜
-      p('#9aaab8',cx-3,hy+2,14,7);p('#c8d4de',cx-3,hy+2,14,1);p('#0a0e12',cx-2,hy+3,12,5);p('#1e7a84',cx-1,hy+4,10,3);p(CY,cx,hy+4,8,2);p(CY2,cx+1,hy+4,3,1);
+      p('#9aaab8',cx-3,hy+2,14,7);p('#c8d4de',cx-2,hy+2,12,1);for(const [qx,qy] of [[cx-3,hy+2],[cx+10,hy+2],[cx-3,hy+8],[cx+10,hy+8]])p(A1,qx,qy,1,1);p('#0a0e12',cx-2,hy+3,12,5);p('#1e7a84',cx-1,hy+4,10,3);p(CY,cx,hy+4,8,2);p(CY2,cx+1,hy+4,3,1);
       p(A2,cx,hy+9,9,4);p(A0,cx,hy+12,9,1);p(A3,cx+1,hy+9,7,1);p(A0,cx-7,hy+14,15,1);
       // 左侧耳麦 + 天线
       disc(p,A0,cx-9,hy+6,5);disc(p,A2,cx-9,hy+6,4);disc(p,A1,cx-9,hy+6,2);p(YL,cx-10,hy+5,2,3);p(A3,cx-11,hy+3,3,1);p('#2a2628',cx-10,hy-10,1,12);p(A3,cx-11,hy-11,2,2);},

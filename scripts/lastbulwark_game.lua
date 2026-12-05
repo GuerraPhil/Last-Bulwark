@@ -3192,11 +3192,11 @@ function snapshot(self)
             do
                 local v = o[k]
                 if not (v == NULL) and type(v) == "table" then
-                    goto __continue1284
+                    goto __continue1286
                 end
                 c[k] = v
             end
-            ::__continue1284::
+            ::__continue1286::
         end
         c.atkT = -1
         c.hf = 0
@@ -5041,58 +5041,50 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    "#121418",
-                    __ADD(cx, 1),
-                    __ADD(hy, 1),
-                    8,
-                    7
+                    M3,
+                    cx,
+                    __ADD(hy, 2),
+                    10,
+                    6
                 )
                 p(
                     _G,
-                    OR0,
-                    __ADD(cx, 2),
+                    "#c4cad0",
+                    cx,
                     __ADD(hy, 2),
-                    6,
-                    5
+                    10,
+                    1
+                )
+                p(
+                    _G,
+                    "#121418",
+                    __ADD(cx, 1),
+                    __ADD(hy, 3),
+                    8,
+                    4
                 )
                 p(
                     _G,
                     OR,
                     __ADD(cx, 2),
-                    __ADD(hy, 2),
-                    5,
-                    4
+                    __ADD(hy, 4),
+                    6,
+                    2
+                )
+                p(
+                    _G,
+                    OR0,
+                    __ADD(cx, 2),
+                    __ADD(hy, 5),
+                    6,
+                    1
                 )
                 p(
                     _G,
                     OR2,
                     __ADD(cx, 2),
-                    __ADD(hy, 2),
+                    __ADD(hy, 4),
                     2,
-                    2
-                )
-                p(
-                    _G,
-                    M0,
-                    cx,
-                    hy - 3,
-                    2,
-                    3
-                )
-                p(
-                    _G,
-                    M2,
-                    cx,
-                    hy - 3,
-                    1,
-                    3
-                )
-                p(
-                    _G,
-                    M0,
-                    cx - 1,
-                    hy - 4,
-                    4,
                     1
                 )
             end,
@@ -6067,11 +6059,40 @@ function drShield2(self, p, f, m, i)
                 p(
                     _G,
                     "#c8d4de",
-                    cx - 3,
+                    cx - 2,
                     __ADD(hy, 2),
-                    14,
+                    12,
                     1
                 )
+                for ____, ____value in ipairs({
+                    {
+                        cx - 3,
+                        __ADD(hy, 2)
+                    },
+                    {
+                        __ADD(cx, 10),
+                        __ADD(hy, 2)
+                    },
+                    {
+                        cx - 3,
+                        __ADD(hy, 8)
+                    },
+                    {
+                        __ADD(cx, 10),
+                        __ADD(hy, 8)
+                    }
+                }) do
+                    local qx = ____value[1]
+                    local qy = ____value[2]
+                    p(
+                        _G,
+                        A1,
+                        qx,
+                        qy,
+                        1,
+                        1
+                    )
+                end
                 p(
                     _G,
                     "#0a0e12",
@@ -19602,7 +19623,7 @@ function splatC(self, C)
                             do
                                 local f = v(_G, X, Y) + (R0(_G) - 0.5) * 0.12
                                 if f <= 0 then
-                                    goto __continue641
+                                    goto __continue643
                                 end
                                 local ____p_144 = p
                                 local ____G_143 = _G
@@ -19620,7 +19641,7 @@ function splatC(self, C)
                                 end
                                 ____p_144(____G_143, ____temp_142, cx + X, cy + Y)
                             end
-                            ::__continue641::
+                            ::__continue643::
                             X = X + 1
                         end
                     end
@@ -20859,7 +20880,7 @@ function fill(self, B, list)
     for ____, e in ipairs(list) do
         do
             if __T(e.dead) then
-                goto __continue727
+                goto __continue729
             end
             local ____B_index_158 = B[clamp(
                 _G,
@@ -20874,7 +20895,7 @@ function fill(self, B, list)
             ) * BW + 1]
             ____B_index_158[#____B_index_158 + 1] = e
         end
-        ::__continue727::
+        ::__continue729::
     end
 end
 ---
@@ -20919,7 +20940,7 @@ function nearest(self, B, x, y, R, filter)
                     for ____, e in ipairs(B[cx + cy * BW + 1]) do
                         do
                             if __T(e.dead) or __T(filter) and not __T(filter(_G, e)) then
-                                goto __continue735
+                                goto __continue737
                             end
                             local dx = e.x - x
                             local dy = e.y - y
@@ -20929,7 +20950,7 @@ function nearest(self, B, x, y, R, filter)
                                 best = e
                             end
                         end
-                        ::__continue735::
+                        ::__continue737::
                     end
                     cx = cx + 1
                 end
@@ -21512,7 +21533,7 @@ function unitStrike(self, u)
             for ____, e in __TS__Iterator(G.enemies) do
                 do
                     if e == t or __T(e.dead) or __T(e.fly) then
-                        goto __continue834
+                        goto __continue836
                     end
                     if hyp(_G, e.x - t.x, e.y - t.y) < R2 then
                         hitEnemy(_G, e, u.dmg * mul)
@@ -21557,7 +21578,7 @@ function unitStrike(self, u)
                         end
                     end
                 end
-                ::__continue834::
+                ::__continue836::
             end
             if u.kind == "goose" then
                 if not __T(t.boss) then
@@ -21757,7 +21778,7 @@ function updTurrets(self, dt)
             do
                 local tu = G.tur[i + 1]
                 if not __T(tu) then
-                    goto __continue866
+                    goto __continue868
                 end
                 tu.cd = tu.cd - dt
                 tu.rec = math.max(0, tu.rec - dt)
@@ -21777,19 +21798,19 @@ function updTurrets(self, dt)
                     for ____, e in __TS__Iterator(G.enemies) do
                         do
                             if __T(e.dead) or k == "flame" and __T(e.fly) then
-                                goto __continue869
+                                goto __continue871
                             end
                             local dx = e.x - ox
                             local dy = aimY(_G, e) - sy
                             if dx < 0 or dx * dx + dy * dy > R * R then
-                                goto __continue869
+                                goto __continue871
                             end
                             if __LT(e.x, bx) then
                                 bx = e.x
                                 best = e
                             end
                         end
-                        ::__continue869::
+                        ::__continue871::
                     end
                     tu.tgt = best
                 end
@@ -21812,7 +21833,7 @@ function updTurrets(self, dt)
                                 for ____, e in __TS__Iterator(G.enemies) do
                                     do
                                         if __T(e.dead) or __TS__ArrayIncludes(hits, e) then
-                                            goto __continue878
+                                            goto __continue880
                                         end
                                         local dx = e.x - last.x
                                         local dy = e.y - last.y
@@ -21822,7 +21843,7 @@ function updTurrets(self, dt)
                                             nb = e
                                         end
                                     end
-                                    ::__continue878::
+                                    ::__continue880::
                                 end
                                 if not __T(nb) then
                                     break
@@ -21867,7 +21888,7 @@ function updTurrets(self, dt)
                             }
                         )
                     end
-                    goto __continue866
+                    goto __continue868
                 end
                 if __T(t) and not __T(t.dead) then
                     local want = clamp(
@@ -21918,7 +21939,7 @@ function updTurrets(self, dt)
                             for ____, e in __TS__Iterator(G.enemies) do
                                 do
                                     if __T(e.dead) or __T(e.fly) then
-                                        goto __continue890
+                                        goto __continue892
                                     end
                                     local dx = e.x - ox
                                     local dy = aimY(_G, e) - sy
@@ -21927,7 +21948,7 @@ function updTurrets(self, dt)
                                         hitEnemy(_G, e, dm)
                                     end
                                 end
-                                ::__continue890::
+                                ::__continue892::
                             end
                         end
                         local ____temp_204
@@ -22014,7 +22035,7 @@ function updTurrets(self, dt)
                     end
                 end
             end
-            ::__continue866::
+            ::__continue868::
             i = i + 1
         end
     end
@@ -22051,7 +22072,7 @@ function updRockets(self, dt)
             if __GT(r.delay, 0) then
                 r.delay = r.delay - dt
                 r.a = math.atan(r.vy, r.vx)
-                goto __continue906
+                goto __continue908
             end
             r.life = r.life - dt
             if __T(r.t) and not __T(r.t.dead) then
@@ -22094,7 +22115,7 @@ function updRockets(self, dt)
                 for ____, e in __TS__Iterator(G.enemies) do
                     do
                         if __T(e.dead) then
-                            goto __continue911
+                            goto __continue913
                         end
                         local dd = hyp(
                             _G,
@@ -22105,7 +22126,7 @@ function updRockets(self, dt)
                             hitEnemy(_G, e, r.dmg * (1 - dd / 76))
                         end
                     end
-                    ::__continue911::
+                    ::__continue913::
                 end
                 burst(
                     _G,
@@ -22133,7 +22154,7 @@ function updRockets(self, dt)
                 })
             end
         end
-        ::__continue906::
+        ::__continue908::
     end
     G.rk = __CM(
         G.rk,
@@ -22239,7 +22260,7 @@ function update(self, dt)
                     do
                         local b = G.grid[r + 1][c + 1]
                         if not __T(b) then
-                            goto __continue934
+                            goto __continue936
                         end
                         local d = UNIT[__IX(b.type)]
                         if __T(G.cheer) then
@@ -22248,7 +22269,7 @@ function update(self, dt)
                                 ____jo_211 = 0
                             end
                             b.pulse = math.max(0, ____jo_211 - dt)
-                            goto __continue934
+                            goto __continue936
                         end
                         b.timer = b.timer + dt
                         if __GE(b.timer, d.every) then
@@ -22269,7 +22290,7 @@ function update(self, dt)
                         end
                         b.pulse = math.max(0, ____jo_212 - dt)
                     end
-                    ::__continue934::
+                    ::__continue936::
                     c = c + 1
                 end
             end
@@ -22284,7 +22305,7 @@ function update(self, dt)
     for ____, u in __TS__Iterator(G.units) do
         do
             if __T(u.dead) then
-                goto __continue941
+                goto __continue943
             end
             local A = ANIM[__IX(u.kind)]
             u.cd = u.cd - dt
@@ -22401,7 +22422,7 @@ function update(self, dt)
                         }
                     )
                 end
-                goto __continue941
+                goto __continue943
             end
             if __GE(u.atkT, 0) then
                 halt(_G, u)
@@ -22413,7 +22434,7 @@ function update(self, dt)
                 if __GE(u.atkT, A.dur) then
                     u.atkT = -1
                 end
-                goto __continue941
+                goto __continue943
             end
             if __LE(u.rt, 0) or not __T(u.tgt) or __T(u.tgt.dead) then
                 u.rt = 0.3
@@ -22495,17 +22516,17 @@ function update(self, dt)
             end
             if __GT(u.x, W + 30) then
                 u.dead = true
-                goto __continue941
+                goto __continue943
             end
             u.y = clamp(_G, u.y, FIELD_T + 24, FIELD_B - 6)
         end
-        ::__continue941::
+        ::__continue943::
     end
     local sf = __GT(G.slow, 0) and 0.4 or 1
     for ____, e in __TS__Iterator(G.enemies) do
         do
             if __T(e.dead) then
-                goto __continue967
+                goto __continue969
             end
             local A = ANIM[__IX(e.kind)]
             e.cd = e.cd - dt
@@ -22522,7 +22543,7 @@ function update(self, dt)
                 if __GE(e.atkT, A.dur) then
                     e.atkT = -1
                 end
-                goto __continue967
+                goto __continue969
             end
             if __GT(e.slowT, 0) then
                 e.slowT = e.slowT - dt
@@ -22547,7 +22568,7 @@ function update(self, dt)
                         startAtk(_G, e, "fence")
                     end
                 end
-                goto __continue967
+                goto __continue969
             end
             e.rt = e.rt - dt
             if __LE(e.rt, 0) or not __T(e.tgt) or __T(e.tgt.dead) then
@@ -22612,7 +22633,7 @@ function update(self, dt)
             end
             e.y = clamp(_G, e.y, FIELD_T + 24, FIELD_B - 6)
         end
-        ::__continue967::
+        ::__continue969::
     end
     updTurrets(_G, dt)
     updRockets(_G, dt)
@@ -22620,12 +22641,12 @@ function update(self, dt)
         do
             if __GT(p.delay, 0) then
                 p.delay = p.delay - dt
-                goto __continue986
+                goto __continue988
             end
             local t = p.t
             if __T(t.dead) then
                 p.dead = true
-                goto __continue986
+                goto __continue988
             end
             local dx = t.x - p.x
             local dy = aimY(_G, t) - p.y
@@ -22648,7 +22669,7 @@ function update(self, dt)
                 p.a = math.atan(dy, dx)
             end
         end
-        ::__continue986::
+        ::__continue988::
     end
     for ____, q in __TS__Iterator(G.parts) do
         q.x = q.x + q.vx * dt
@@ -23964,7 +23985,7 @@ function kit(self, g, R)
                                 8,
                                 3
                             )
-                            goto __continue1390
+                            goto __continue1392
                         end
                         px(
                             _G,
@@ -23997,7 +24018,7 @@ function kit(self, g, R)
                             2
                         )
                     end
-                    ::__continue1390::
+                    ::__continue1392::
                 end
                 if __T(burnt) then
                     px(
@@ -25323,17 +25344,17 @@ function kit(self, g, R)
                             while xx < w - 3 do
                                 do
                                     if __T(__MOD(xx + yy, 6)) and __T(__MOD(xx - yy + 300, 6)) then
-                                        goto __continue1458
+                                        goto __continue1460
                                     end
                                     if hyp(
                                         _G,
                                         __ADD(x, xx) - hx,
                                         (__ADD(y, yy) - hy) * 1.3
                                     ) < 7 then
-                                        goto __continue1458
+                                        goto __continue1460
                                     end
                                     if torn and xx > w * 0.75 and yy < 18 then
-                                        goto __continue1458
+                                        goto __continue1460
                                     end
                                     px(
                                         _G,
@@ -25347,7 +25368,7 @@ function kit(self, g, R)
                                         1
                                     )
                                 end
-                                ::__continue1458::
+                                ::__continue1460::
                                 xx = xx + 1
                             end
                         end
@@ -26513,7 +26534,7 @@ function paintBG(self)
                 while x < WF do
                     do
                         if R(_G) < 0.15 then
-                            goto __continue1543
+                            goto __continue1545
                         end
                         do
                             local kk = 0
@@ -26523,7 +26544,7 @@ function paintBG(self)
                                     while j < 4 do
                                         do
                                             if R(_G) < 0.18 then
-                                                goto __continue1548
+                                                goto __continue1550
                                             end
                                             px(
                                                 _G,
@@ -26534,7 +26555,7 @@ function paintBG(self)
                                                 1
                                             )
                                         end
-                                        ::__continue1548::
+                                        ::__continue1550::
                                         j = j + 1
                                     end
                                 end
@@ -26542,7 +26563,7 @@ function paintBG(self)
                             end
                         end
                     end
-                    ::__continue1543::
+                    ::__continue1545::
                     x = x + 56
                 end
             end
@@ -27522,7 +27543,7 @@ function paintBG(self)
             do
                 local ly = __MOD(y - FT, LN)
                 if ly < LN * 0.14 or ly > LN * 0.88 then
-                    goto __continue1649
+                    goto __continue1651
                 end
                 px(
                     _G,
@@ -27557,7 +27578,7 @@ function paintBG(self)
                     2
                 )
             end
-            ::__continue1649::
+            ::__continue1651::
             y = y + 24
         end
     end
@@ -28799,7 +28820,7 @@ function drawBossWarn(self)
             do
                 local al = (0.32 - k * 0.05) * a * (0.45 + 0.55 * bl)
                 if al <= 0 then
-                    goto __continue1773
+                    goto __continue1775
                 end
                 ctx.fillStyle = ("rgba(255,30,20," .. __TS__NumberToFixed(al, 3)) .. ")"
                 local d = k * 7
@@ -28808,7 +28829,7 @@ function drawBossWarn(self)
                 ctx:fillRect(d, 0, 7, H)
                 ctx:fillRect(W - d - 7, 0, 7, H)
             end
-            ::__continue1773::
+            ::__continue1775::
             k = k + 1
         end
     end
@@ -29612,7 +29633,7 @@ function draw(self)
                 local y = laneY(_G, i)
                 if __T(tu) then
                     drawTurret(_G, i, tu, tt)
-                    goto __continue1829
+                    goto __continue1831
                 end
                 if __LT(
                     turCount(_G),
@@ -29667,7 +29688,7 @@ function draw(self)
                     )
                 end
             end
-            ::__continue1829::
+            ::__continue1831::
             i = i + 1
         end
     end
@@ -29910,7 +29931,7 @@ function draw(self)
     for ____, e in __TS__Iterator(G.enemies) do
         do
             if not __T(e.fly) then
-                goto __continue1861
+                goto __continue1863
             end
             P(
                 _G,
@@ -29922,12 +29943,12 @@ function draw(self)
             )
             drawEnt(_G, e, -27 * SC)
         end
-        ::__continue1861::
+        ::__continue1863::
     end
     for ____, p in __TS__Iterator(G.proj) do
         do
             if __GT(p.delay, 0) then
-                goto __continue1864
+                goto __continue1866
             end
             local ____jo_413 = p.a
             if not __T(____jo_413) then
@@ -29999,7 +30020,7 @@ function draw(self)
                 )
             end
         end
-        ::__continue1864::
+        ::__continue1866::
     end
     for ____, a in __TS__Iterator(G.ep) do
         P(
@@ -30161,7 +30182,7 @@ function draw(self)
     for ____, q in __TS__Iterator(G.parts) do
         do
             if __T(q.fire) then
-                goto __continue1879
+                goto __continue1881
             end
             local ____temp_418
             if q.g == 0 then
@@ -30192,7 +30213,7 @@ function draw(self)
                 )
             end
         end
-        ::__continue1879::
+        ::__continue1881::
     end
     for ____, g in __TS__Iterator(G.rings) do
         local k = 1 - g.life / g.max
