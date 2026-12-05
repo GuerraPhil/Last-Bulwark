@@ -103,32 +103,37 @@ function drScav1(p,f,m,i){// 参考图：银发、耳机天线、黑面罩、橙
       // 开口扳手头：底座 + 两根叉齿
       p('#c8862a',w.x-2,w.y-2,4,4);p('#ecb262',w.x-2,w.y-2,2,1);
       for(let k=1;k<=4;k++)for(const sd of [-1,1])p(k===4?OR0:'#c8862a',w.x+w.ca*k+w.nx*sd*2-1,w.y+w.sa*k+w.ny*sd*2-1,2,2);p(SK,h.x-1.5,h.y-1.5,3,3);}});}
-function drScav2(p,f,m,i){// 参考图1：焊接方盔+橙色观察窗、顶管、棕围巾、橄榄夹克+橙色内衬、大护肩、背负铁板的背架、钉头狼牙棒
-  const M0='#2e3238',M1='#50565e',M2='#727a84',M3='#9aa2ac',OL0='#3a3e26',OL1='#555a36',OL2='#70784a',OR='#e2902a',OR2='#ffc060',BR='#6a4a2c',BR0='#4a321c';
-  hum(p,f,m,i,{ca:OL1,cs:'#3a2e22',lb:['#34362a','#26281e','#3a3028','#221a14'],lf:['#42452e','#323424','#4a3e32','#2a2018'],
+function drScav2(p,f,m,i){// 参考图1：宽大焊接方盔+右前橙色观察窗+顶管、棕色厚围脖、橄榄夹克+橙色胸甲、左侧浅灰圆护肩、背后橙棕背架+两侧竖立铁板、横握钉头狼牙棒
+  const M0='#2c3036',M1='#4e545c',M2='#6e767e',M3='#949ca4',OL0='#3a3e26',OL1='#565c38',OL2='#727a4c',OR='#e2902a',OR0='#a8641a',OR2='#ffc060',BR='#6e4c2e',BR0='#4a321c',BR2='#8e6a44',PD='#a8a498',PD2='#cac6ba';
+  hum(p,f,m,i,{ca:OL1,cs:'#4a3a2a',lb:['#363a28','#282a1e','#4a3a28','#2a1e14'],lf:['#44482e','#343824','#5a4632','#33251a'],
     pre:c=>{const cx=c.cx,ty=c.ty;
-      // 背架 + 两块竖起的铁板
-      p('#5a3e24',cx-11,ty-2,6,12);p('#8a5e34',cx-10,ty-1,4,10);
-      p(M0,cx-14,ty-8,6,12);p(M1,cx-13,ty-7,4,10);p(M2,cx-13,ty-7,4,1);p(M0,cx-12,ty-4,1,1);p(M0,cx-12,ty+1,1,1);
-      arm(p,cx-2,c.sh,BKA(c),5,OL0,OL0,'#3a2e22');},
-    body:c=>{const cx=c.cx,ty=c.ty;torsoBase(p,c,OL0,OL1,OL2);p(OR,cx-2,ty+2,6,6);p('#b06a1a',cx-2,ty+6,6,2);p(OR2,cx-1,ty+2,2,1);
-      p(BR,cx-6,ty-1,13,3);p(BR0,cx-6,ty+1,13,1);p(BR,cx+1,ty+2,3,3);
-      // 大护肩
-      p(M1,cx-8,ty,6,5);p(M2,cx-8,ty,6,1);p(M3,cx-7,ty,2,1);p(M0,cx-8,ty+4,6,1);
-      p('#3a2a1c',cx-6,ty+8,13,2);p('#2a2420',cx-5,35,11,1);},
+      // 背架 + 两块竖立铁板（左后、右后）
+      p('#7a4e26',cx-12,ty-2,7,12);p('#a06a34',cx-11,ty-1,5,10);p('#7a4e26',cx-11,ty+4,5,1);
+      p(M0,cx-14,ty-7,6,10);p(M1,cx-13,ty-6,4,8);p(M2,cx-13,ty-6,4,1);p(M0,cx-12,ty-3,1,1);
+      p(M0,cx+6,ty-8,6,10);p(M1,cx+7,ty-7,4,8);p(M2,cx+7,ty-7,4,1);p(M0,cx+8,ty-4,1,1);
+      arm(p,cx-2,c.sh,BKA(c),5,OL0,OL0,'#4a3a2a');},
+    body:c=>{const cx=c.cx,ty=c.ty;p(OL1,cx-7,ty,15,c.th);p(OL0,cx-7,ty,2,c.th);p(OL2,cx+5,ty+2,2,c.th-4);
+      p(OR,cx-3,ty+2,8,6);p(OR0,cx-3,ty+6,8,2);p(OR2,cx-2,ty+2,3,1);p(OR0,cx+1,ty+3,1,3);
+      p(BR0,cx-6,ty+8,13,2);p('#c8a040',cx,ty+8,2,2);
+      // 棕色厚围脖
+      p(BR,cx-7,ty-2,15,3);p(BR2,cx-6,ty-2,11,1);p(BR0,cx-7,ty,15,1);p(BR,cx+3,ty+1,4,2);p(BR0,cx+3,ty+2,4,1);
+      // 左侧浅灰圆护肩
+      disc(p,'#5e5a50',cx-7,ty+2,4);disc(p,PD,cx-7,ty+2,3);p(PD2,cx-9,ty,3,2);p('#7e7a70',cx-8,ty+4,3,1);
+      p('#2a2420',cx-6,35,13,1);},
     head:c=>{const hy=c.hy,cx=c.cx;
-      // 焊接方盔
-      p(M1,cx-7,hy-1,15,15);p(M2,cx-6,hy-1,13,1);p(M3,cx-5,hy-1,5,1);p(M0,cx-7,hy+3,2,11);p(M0,cx-7,hy+8,15,1);
-      p('#14161a',cx+1,hy+2,7,6);p('#8a4a12',cx+2,hy+3,5,4);p(OR,cx+2,hy+3,4,3);p(OR2,cx+2,hy+3,2,1);
-      p(M0,cx-3,hy+10,10,1);for(const rx of [cx-5,cx+6])p(M3,rx,hy+11,1,1);
+      // 宽大焊接方盔
+      p(M1,cx-7,hy-1,15,14);p(M2,cx-6,hy-1,13,1);p(M3,cx-5,hy-1,6,1);p(M0,cx-7,hy+2,2,11);p(M2,cx-4,hy+2,1,7);
+      p(M0,cx-7,hy+9,15,1);p(M0,cx-2,hy+11,10,1);for(const rx of [cx-5,cx+6])p(M3,rx,hy+11,1,1);p(M3,cx-5,hy+4,1,1);
+      // 右前橙色观察窗
+      p('#121418',cx+1,hy+1,8,7);p(OR0,cx+2,hy+2,6,5);p(OR,cx+2,hy+2,5,4);p(OR2,cx+2,hy+2,2,2);
       // 顶管
-      p(M0,cx-2,hy-5,3,4);p(M2,cx-2,hy-5,1,4);p(M0,cx-3,hy-6,5,1);},
-    post:c=>{const sw=SWG(c),aF=c.m==='idle'?40+c.b*4:c.m==='walk'?40+c.sw*12:sw[0],wA=c.m==='idle'?-12+c.b*3:c.m==='walk'?-14+c.sw*8:sw[1],h=arm(p,c.cx+2,c.sh,aF,5,OL1,OL2,'#3a2e22');
-      // 狼牙棒：木柄 + 灰色钉头
-      const w=weap(p,h,wA,7,'#5a3a1a','#8a6a42',2),ex=w.x+w.ca*6,ey=w.y+w.sa*6;
-      ln(p,M1,w.x,w.y,ex,ey,5);ln(p,M2,w.x-w.nx,w.y-w.ny,ex-w.nx,ey-w.ny,1);
-      for(let k=0;k<=6;k+=2)for(const sd of [-1,1])p(M3,w.x+w.ca*k+w.nx*sd*4-1,w.y+w.sa*k+w.ny*sd*4-1,2,2);
-      p(M3,ex+w.ca*3-1,ey+w.sa*3-1,2,2);p('#3a2e22',h.x-1.5,h.y-1.5,4,4);}});}
+      p(M0,cx-1,hy-6,4,6);p(M2,cx,hy-6,1,6);p(M0,cx-2,hy-7,6,2);p(M3,cx-1,hy-7,3,1);},
+    post:c=>{const sw=SWG(c),aF=c.m==='idle'?40+c.b*4:c.m==='walk'?40+c.sw*12:sw[0],wA=c.m==='idle'?-24+c.b*3:c.m==='walk'?-26+c.sw*8:sw[1],h=arm(p,c.cx+2,c.sh,aF,5,OL1,OL2,'#4a3a2a');
+      // 横握狼牙棒：木柄 + 粗大钉头
+      const w=weap(p,h,wA,5,'#6a4220','#9a7046',3),ex=w.x+w.ca*6,ey=w.y+w.sa*6;
+      ln(p,M1,w.x,w.y,ex,ey,6);ln(p,M2,w.x-w.nx*1.5,w.y-w.ny*1.5,ex-w.nx*1.5,ey-w.ny*1.5,1);ln(p,M0,w.x+w.nx*2,w.y+w.ny*2,ex+w.nx*2,ey+w.ny*2,1);
+      for(const [k,sd,o] of [[1,-1,4],[3.5,-1,4],[6,-1,4],[2,1,4],[4.5,1,4]])p(PD2,w.x+w.ca*k+w.nx*sd*o-1,w.y+w.sa*k+w.ny*sd*o-1,2,2);
+      p(PD2,ex+w.ca*3-1,ey+w.sa*3-1,2,2);p(PD2,ex+w.ca*2+w.nx*3-1,ey+w.sa*2+w.ny*3-1,2,2);p('#4a3a2a',h.x-1.5,h.y-1.5,4,4);}});}
 // ---- 盾兵营 ----
 function drShield1(p,f,m,i){// 参考图：灰头盔+青色护目镜、天线、棕发、红围巾、浅灰护甲+橙色肩饰、棕色背带包、大号灰色防暴盾
   const SK='#f2c6a4',SK2='#c8987a',HM0='#30343c',HM1='#565c66',HM2='#7c848e',V0='#1e5a66',V1='#4ad8e8',V2='#c0f8ff',HR='#5a3a26',
@@ -159,27 +164,31 @@ function drShield1(p,f,m,i){// 参考图：灰头盔+青色护目镜、天线、
       p('#7e848c',sx+1,sy+1,sw-2,sh-2);p('#a6acb4',sx+1,sy+1,2,sh-3);p('#5a6068',sx+sw-3,sy+2,2,sh-3);p('#c4c8ce',sx+2,sy+2,3,1);
       p(OR,sx+3,sy+13,7,2);p(OR,sx+2,sy+sh-5,8,2);p('#b06c18',sx+3,sy+14,7,1);
       for(const [rx,ry] of [[sx+6,sy+4],[sx+3,sy+9],[sx+8,sy+18]])p('#3e434a',rx,ry,1,1);}});}
-function drShield2(p,f,m,i){// 参考图2：深蓝灰全覆盔+黄色条纹+青色目镜缝、天线、耳麦、深色护甲、深色大盾+黄色斜纹+青色灯板
-  const A0='#1c2128',A1='#2e3640',A2='#46505c',A3='#66727e',YL='#e8b830',YL0='#a87e1a',CY='#46e0e8',CY2='#c0faff';
+function drShield2(p,f,m,i){// 参考图2：深蓝灰圆形全覆盔+顶部两道黄色斜纹+宽青色目镜、左侧耳麦黄灯、天线、厚重深色护甲、深色大盾（右上青灯、宽黄色斜纹）
+  const A0='#161b22',A1='#28303a',A2='#3c4652',A3='#5a6672',YL='#e8b830',YL0='#a87e1a',CY='#46e0e8',CY2='#c0faff';
   const sp=m==='atk'?[-1,3,2,1][i]:0,late=m==='atk'&&(i===1||i===2);
-  const baton=c=>{const [aB,wA]=SHA(c),h=arm(p,c.cx-3,c.sh,aB,5,A1,A1,'#1c1a18');weap(p,h,wA,10,'#1c2026','#454a52',2);p('#1c1a18',h.x-1.5,h.y-1.5,4,4);};
-  hum(p,f,m,i,{ca:A1,cs:'#1c1a18',lb:['#262c34','#1a1e24','#16181c','#0a0b0c'],lf:['#343c46','#262c34','#1c1f22','#0c0d0e'],
+  const baton=c=>{const [aB,wA]=SHA(c),h=arm(p,c.cx-3,c.sh,aB,5,A1,A1,'#d08a5a');weap(p,h,wA,9,'#1c2026','#454a52',2);p('#d08a5a',h.x-1.5,h.y-1.5,3,3);};
+  hum(p,f,m,i,{ca:A1,cs:'#d08a5a',lb:['#262c34','#1a1e24','#1a1e24','#0a0b0c'],lf:['#343c46','#262c34','#262c34','#0c0d0e'],
     pre:c=>{if(!late)baton(c);},
-    body:c=>{const cx=c.cx,ty=c.ty;p(A1,cx-6,ty,13,c.th);p(A0,cx-6,ty,2,c.th);p(A2,cx-3,ty+1,8,4);p(A3,cx-2,ty+1,6,1);p(A0,cx-3,ty+5,8,1);p(A2,cx-3,ty+7,7,2);
-      p(A2,cx-8,ty,5,5);p(A3,cx-8,ty,5,1);p(YL,cx-7,ty+2,3,1);p('#141820',cx-6,35,13,2);p(YL,cx-1,35,2,2);},
+    body:c=>{const cx=c.cx,ty=c.ty;p(A1,cx-8,ty-1,16,c.th+1);p(A0,cx-8,ty-1,2,c.th+1);p(A2,cx-4,ty,9,4);p(A3,cx-3,ty,6,1);p(A0,cx-4,ty+4,9,1);
+      p(A2,cx-4,ty+6,8,3);p(A3,cx-4,ty+6,8,1);p(A2,cx-9,ty,5,6);p(A3,cx-9,ty,5,1);p(A0,cx-9,ty+3,5,1);p('#7a828c',cx-6,ty+7,3,2);
+      p('#10141a',cx-7,35,14,2);},
     head:c=>{const hy=c.hy,cx=c.cx;
-      p(A1,cx-8,hy-2,17,16);p(A1,cx-6,hy-4,13,2);p(A2,cx-5,hy-4,8,2);p(A3,cx-3,hy-4,3,1);p(A0,cx-8,hy+3,2,11);
-      // 黄色条纹
-      p(YL,cx+1,hy-3,2,3);p(YL,cx+3,hy-2,2,2);p(YL0,cx+1,hy,2,1);
-      // 青色目镜缝
-      p('#0e1216',cx-1,hy+4,10,4);p('#1e7a84',cx,hy+5,8,2);p(CY,cx+1,hy+5,6,1);p(CY2,cx+2,hy+5,2,1);
-      p(A2,cx,hy+9,8,4);p(A0,cx,hy+12,8,1);p(A0,cx-6,hy+14,13,1);
-      // 耳麦 + 天线
-      p(A0,cx-10,hy+3,4,6);p(A2,cx-9,hy+4,2,4);p(YL,cx-9,hy+5,1,2);p('#2a2628',cx-9,hy-8,1,11);p(A3,cx-10,hy-9,2,2);},
-    post:c=>{const cx=c.cx,b=c.b;ln(p,A1,cx+2,c.sh,cx+5+sp,c.sh+3,3);const sx=cx+6+sp,sy=19+b,sw=13,sh=25;
-      p('#0e1216',sx,sy+1,sw,sh-2);p('#0e1216',sx+1,sy,sw-2,sh);p(A1,sx+1,sy+1,sw-2,sh-2);p(A2,sx+1,sy+1,2,sh-3);p(A0,sx+sw-3,sy+2,2,sh-3);
-      p('#0e1216',sx+5,sy+3,6,3);p(CY,sx+6,sy+4,4,1);p(CY2,sx+6,sy+4,1,1);
-      for(let k=0;k<9;k++)p(k<8?YL:YL0,sx+3+k*.9,sy+sh-6-k*1.1,2,2);
+      // 圆形全覆盔
+      p(A1,cx-8,hy-3,17,17);p(A1,cx-6,hy-5,13,2);p(A1,cx-9,hy,1,11);p(A1,cx+9,hy,1,10);p(A2,cx-5,hy-5,8,2);p(A3,cx-3,hy-5,4,1);p(A2,cx-7,hy-3,3,2);p(A0,cx-8,hy+4,2,10);
+      // 顶部两道黄色斜纹
+      for(const ox of [0,4]){p(YL,cx+ox,hy-4,2,1);p(YL,cx+ox+1,hy-3,2,1);p(YL,cx+ox+2,hy-2,2,1);p(YL0,cx+ox+3,hy-1,1,1);}
+      // 宽青色目镜
+      p('#0a0e12',cx-2,hy+3,12,5);p('#1e7a84',cx-1,hy+4,10,3);p(CY,cx,hy+4,8,2);p(CY2,cx+1,hy+4,3,1);
+      p(A2,cx,hy+9,9,4);p(A0,cx,hy+12,9,1);p(A3,cx+1,hy+9,7,1);p(A0,cx-7,hy+14,15,1);
+      // 左侧耳麦 + 天线
+      p(A0,cx-11,hy+2,5,7);p(A2,cx-10,hy+3,3,5);p(YL,cx-10,hy+4,2,2);p('#2a2628',cx-10,hy-10,1,12);p(A3,cx-11,hy-11,2,2);},
+    post:c=>{const cx=c.cx,b=c.b;ln(p,A1,cx+2,c.sh,cx+5+sp,c.sh+3,3);const sx=cx+5+sp,sy=17+b,sw=14,sh=27;
+      // 深色大盾：圆角、右上青灯、宽黄色斜纹
+      p('#0a0e12',sx,sy+2,sw,sh-3);p('#0a0e12',sx+1,sy,sw-2,sh);p('#0a0e12',sx+2,sy-1,sw-4,1);
+      p(A1,sx+1,sy+1,sw-2,sh-2);p(A2,sx+1,sy+1,2,sh-3);p(A0,sx+sw-3,sy+2,2,sh-4);p(A3,sx+3,sy+1,5,1);
+      p('#0a0e12',sx+7,sy+3,6,3);p(CY,sx+8,sy+4,4,1);p(CY2,sx+8,sy+4,1,1);
+      for(let k=0;k<10;k++)p(k<9?YL:YL0,sx+2+k,sy+sh-6-k,3,3);
       if(late)baton(c);}});}
 // ---- 枪手营 ----
 function drGun1(p,f,m,i){// 参考图：深棕蓬乱头发、坚毅眼神、黑面罩、深橄榄夹克、背负带青色屏幕的大背包+天线、带青色能量条的步枪
@@ -209,29 +218,29 @@ function drGun1(p,f,m,i){// 参考图：深棕蓬乱头发、坚毅眼神、黑�
       p('#2a2e34',gx+1,ry-1,5,3);p('#3a3e46',gx+5,ry-2,10,4);p('#565c66',gx+5,ry-2,10,1);p(CY,gx+7,ry-1,6,1);
       p('#2a2e34',gx+9,ry+2,3,4);p('#2a2e34',gx+15,ry-1,6,2);p('#4a5058',gx+15,ry-1,6,1);p(CY,gx+19,ry-1,2,2);p(CY2,gx+20,ry-1,1,1);
       p(SK,gx+7,ry,3,3);}});}
-function drGun2(p,f,m,i){// 参考图3：橄榄军盔、绿色发光护目镜、双滤罐防毒面具、深色迷彩装、背包、天线、绿光步枪
-  const OL0='#2e3424',OL1='#48523a',OL2='#66704e',D0='#1e2224',D1='#30363a',D2='#484f52',GN='#4ae08a',GN2='#c8ffd8',rc=m==='atk'?[-3,-2,-1,0][i]:0;
-  hum(p,f,m,i,{ca:D1,cs:'#2a2e30',lb:['#262a26','#1a1d1a','#191715','#0c0b0a'],lf:['#343a32','#262a24','#2c2824','#141211'],
+function drGun2(p,f,m,i){// 参考图3：橄榄军盔+深色箍带、大号绿色发光护目镜、三滤罐防毒面具、左侧耳罩、天线、深绿迷彩装、大背包、绿光长枪
+  const OL0='#2e3424',OL1='#4c563a',OL2='#6a7450',D0='#1c2022',D1='#2e3436',D2='#464e50',GN='#5af09a',GN0='#1e8a4e',GN2='#d8ffe4',rc=m==='atk'?[-3,-2,-1,0][i]:0;
+  hum(p,f,m,i,{ca:D1,cs:'#c48a6a',lb:['#283026','#1c221a','#22261e','#101210'],lf:['#36402e','#283024','#2c3226','#141612'],
     pre:c=>{const cx=c.cx,ty=c.ty;c.ry=29+c.b+(c.m==='walk'&&c.sw!==0?1:0);
-      p('#1a1e1c',cx-13,ty-5,9,15);p(OL1,cx-12,ty-4,7,13);p(OL2,cx-12,ty-4,7,1);p(D1,cx-12,ty+2,7,2);p(OL0,cx-10,ty-2,3,2);
-      p('#2a2628',cx-10,ty-18,1,13);p(D2,cx-11,ty-19,2,2);
+      p('#14181a',cx-14,ty-6,10,17);p(D1,cx-13,ty-5,8,15);p(D2,cx-13,ty-5,8,1);p(OL1,cx-12,ty-2,5,4);p(OL0,cx-12,ty+3,6,2);p(D0,cx-13,ty+6,8,1);
+      p('#2a2628',cx-11,ty-20,1,15);p(D2,cx-12,ty-21,2,2);
       ln(p,D0,cx-2,c.sh,cx+1+rc,c.ry+3,3);},
-    body:c=>{const cx=c.cx,ty=c.ty;torsoBase(p,c,D0,D1,D2);p(OL1,cx-4,ty+2,3,2);p(OL1,cx+2,ty+6,3,2);p(OL0,cx+1,ty+1,2,2);
-      p(D2,cx-3,ty+4,3,3);p(D2,cx+1,ty+4,3,3);p('#5e6668',cx-3,ty+4,3,1);p('#5e6668',cx+1,ty+4,3,1);p('#2a2420',cx-5,35,11,2);},
+    body:c=>{const cx=c.cx,ty=c.ty;torsoBase(p,c,OL0,OL1,OL2);p(D1,cx-5,ty+1,4,3);p(D1,cx+1,ty+5,4,3);p(D0,cx+3,ty+1,2,2);p(D1,cx-4,ty+6,3,2);p('#7a5a3a',cx-2,ty+7,2,2);
+      p(D2,cx-2,ty+3,3,3);p(D2,cx+2,ty+3,3,3);p('#5e6668',cx-2,ty+3,3,1);p('#5e6668',cx+2,ty+3,3,1);p('#2a2420',cx-5,35,11,2);},
     head:c=>{const hy=c.hy,cx=c.cx;
       // 防毒面具 + 双滤罐
-      p(D1,cx-6,hy+6,14,9);p(D0,cx-6,hy+6,2,9);
-      disc(p,'#14181a',cx+1,hy+12,3);disc(p,D2,cx+1,hy+12,2);p('#14181a',cx+1,hy+12,1,1);
-      disc(p,'#14181a',cx+7,hy+12,3);disc(p,D2,cx+7,hy+12,2);p('#14181a',cx+7,hy+12,1,1);
-      // 军盔
-      p(OL1,cx-8,hy-2,17,8);p(OL1,cx-6,hy-4,13,2);p(OL2,cx-5,hy-4,8,2);p(OL2,cx-7,hy-2,3,1);p(OL0,cx-8,hy+5,17,1);p(OL0,cx-8,hy+2,2,3);
-      // 绿色护目镜
-      p('#0e1412',cx-1,hy+3,11,5);p('#1e7a4a',cx,hy+4,9,3);p(GN,cx+1,hy+4,7,2);p(GN2,cx+2,hy+4,2,1);
-      p(D0,cx-9,hy+3,3,6);p(D2,cx-8,hy+4,1,4);},
+      p(D1,cx-6,hy+7,15,8);p(D0,cx-6,hy+7,2,8);p(D2,cx-3,hy+8,10,1);
+      for(const fx of [cx+1,cx+7]){disc(p,'#101416',fx,hy+12,3);disc(p,'#4e6656',fx,hy+12,2);disc(p,'#1e3a28',fx,hy+12,1);}p('#101416',cx+3,hy+14,3,1);
+      // 大圆军盔 + 深色箍带
+      p(OL1,cx-9,hy-3,19,11);p(OL1,cx-7,hy-5,15,2);p(OL1,cx-5,hy-6,11,1);p(OL2,cx-5,hy-6,8,2);p(OL2,cx-8,hy-3,4,2);p(OL0,cx-9,hy+1,19,2);p(OL0,cx-9,hy-2,2,10);
+      // 宽绿色护目镜
+      p('#0a100c',cx-3,hy+2,13,6);p(GN0,cx-2,hy+3,11,4);p(GN,cx-1,hy+3,9,3);p(GN2,cx,hy+3,3,1);p(GN2,cx,hy+4,1,1);
+      // 大耳罩
+      disc(p,D0,cx-9,hy+6,4);disc(p,D2,cx-9,hy+6,3);disc(p,D1,cx-9,hy+6,1);},
     post:c=>{const cx=c.cx,ry=c.ry,gx=cx+rc;
-      p('#22262a',gx-3,ry-1,13,4);p('#40464c',gx-3,ry-1,13,1);p(GN,gx,ry,8,1);p('#1c2026',gx+2,ry+3,3,3);
-      p('#22262a',gx+10,ry-1,7,3);p('#40464c',gx+10,ry-1,7,1);p(GN,gx+15,ry,2,1);p(GN2,gx+16,ry,1,1);p('#1c2026',gx+1,ry-3,6,2);p(GN,gx+5,ry-3,1,1);
-      ln(p,D1,cx+2,c.sh,gx+9,ry+2,3);p('#2a2e30',gx+8,ry+1,4,3);}});}
+      p('#20262a',gx-4,ry-1,14,5);p('#3c444a',gx-4,ry-1,14,1);p(GN,gx-1,ry+1,9,1);p(GN2,gx,ry+1,2,1);p('#1a1e22',gx+2,ry+4,3,3);
+      p('#20262a',gx+10,ry,9,3);p('#3c444a',gx+10,ry,9,1);p('#14181a',gx+18,ry-1,2,5);p(GN,gx+18,ry+1,1,1);p('#1a1e22',gx+1,ry-3,6,2);p(GN,gx+5,ry-3,1,1);
+      ln(p,D1,cx+2,c.sh,gx+9,ry+2,3);p('#c48a6a',gx+8,ry+1,3,3);}});}
 // ---- 战车库 ----
 function wheel(p,cx,cy,r,ph){
   disc(p,'#15181c',cx,cy,r);disc(p,'#2a2e34',cx,cy,r-2);
@@ -269,26 +278,28 @@ function drCar1(p,f,m,i){// 参考图：锈橙色越野吉普、灰色防滚架�
   p(T0,dx+46,29+y,7,3);p(T1,dx+46,29+y,7,1);p(T0,dx+19,31+y,15,2);p(T1,dx+19,31+y,15,1);
   wheelX(p,dx+12,35,8,ph);wheelX(p,dx+40,35,8,ph);
 }
-function drCar2(p,f,m,i){// 参考图4：橄榄绿坦克、炮塔+长炮管、观察窗、天线、黄黑警示履带裙板、负重轮、车头铲板
-  const {dx,dy,ph}=carMove(m,i),G0='#2e3420',G1='#4e5836',G2='#6a7648',G3='#8a9862',T0='#16181c',T1='#2a2e34',T2='#4a5058',YL='#e2a62a',rcl=m==='atk'?[0,3,2,0][i]:0,y=dy;
-  // 天线
-  p('#2a2628',dx+9,-4+y,1,14);p('#d8822a',dx+8,-6+y,3,3);
-  // 炮塔
-  p(G1,dx+11,6+y,20,10);p(G1,dx+13,4+y,15,2);p(G2,dx+13,4+y,15,1);p(G3,dx+15,4+y,6,1);p(G0,dx+11,14+y,20,2);p(G0,dx+11,7+y,2,8);
-  p('#14181a',dx+20,7+y,6,4);p('#5a8a9a',dx+21,8+y,4,2);p('#c8e8f0',dx+21,8+y,1,1);
-  p(T1,dx+8,8+y,5,6);p('#d8822a',dx+9,10+y,2,2);
-  // 炮管（攻击后坐）
-  const bx=dx+31-rcl;p(T1,bx-2,8+y,4,6);p('#d8822a',bx-2,9+y,2,4);p(T2,bx+2,9+y,14,4);p('#6a727c',bx+2,9+y,14,1);p(T0,bx+15,8+y,4,6);p(T2,bx+16,9+y,2,4);
+function drCar2(p,f,m,i){// 参考图4：卡其橄榄色坦克、大圆炮塔+蓝色观察窗、粗炮管+橙色炮箍、尾部天线、车体小徽标、车头灰色铲灯、黄黑斜纹履带裙板
+  const {dx,dy,ph}=carMove(m,i),G0='#46482a',G1='#6e7042',G2='#8c8e58',G3='#acae76',T0='#16181c',T1='#2a2e34',T2='#4a5058',T3='#6a727c',YL='#e2a62a',rcl=m==='atk'?[0,3,2,0][i]:0,y=dy;
+  // 尾部天线
+  p('#2a2628',dx+8,-6+y,1,18);p(T3,dx+7,-8+y,3,3);
+  // 大圆炮塔
+  p(G1,dx+10,5+y,23,11);p(G1,dx+11,3+y,20,2);p(G1,dx+13,2+y,16,1);p(G1,dx+16,1+y,10,1);p(G1,dx+33,7+y,2,8);p(G2,dx+13,2+y,18,1);p(G3,dx+16,1+y,8,1);p(G2,dx+11,4+y,3,6);
+  p(G0,dx+10,14+y,24,2);p(G0,dx+10,6+y,2,8);
+  p('#101418',dx+21,5+y,7,4);p('#6a9ab0',dx+22,6+y,5,2);p('#e0f4fa',dx+22,6+y,2,1);
+  p(T1,dx+7,7+y,5,7);p('#d8822a',dx+8,9+y,3,3);p(T2,dx+8,8+y,3,1);
+  // 粗炮管 + 橙色炮箍（攻击后坐）
+  const bx=dx+33-rcl;p(T1,bx-1,6+y,4,8);p('#d8822a',bx,7+y,2,6);p('#f2b060',bx,7+y,1,2);
+  p(T2,bx+3,7+y,15,6);p(T3,bx+3,7+y,15,1);p(T1,bx+3,12+y,15,1);p(T0,bx+17,6+y,5,8);p(T2,bx+18,7+y,3,6);p(T0,bx+19,9+y,2,2);
   // 车体
-  p(G1,dx+3,16+y,45,8);p(G2,dx+4,16+y,43,2);p(G3,dx+6,16+y,12,1);p(G0,dx+3,22+y,45,2);
-  p(G0,dx+8,18+y,8,3);p('#c8a040',dx+10,19+y,4,1);p('#d8822a',dx+44,17+y,3,2);
-  // 车头铲板
-  p(T1,dx+46,22+y,6,9);p('#8a929a',dx+47,23+y,4,7);p('#b8c0c8',dx+47,23+y,1,7);p(T1,dx+47,26+y,4,1);
-  // 履带 + 负重轮 + 黄黑警示裙板
-  p(T0,dx+2,24+y,46,14);p(T1,dx+3,25+y,44,12);
-  for(let k=0;k<23;k++){const xx=dx+3+((k*2+ph)%46);p(T0,xx,25+y,1,1);p(T0,xx,36+y,1,1);}
-  for(const wx of [10,20,30,40]){disc(p,T0,dx+wx,31+y,4);disc(p,T2,dx+wx,31+y,3);disc(p,'#6a727c',dx+wx,31+y,1);}
-  for(let k=0;k<4;k++){const xx=dx+14+k*5;for(let r=0;r<5;r++)p(YL,xx+4-r,27+y+r,3,1);}
+  p(G1,dx+3,16+y,46,9);p(G2,dx+4,16+y,44,2);p(G3,dx+6,16+y,14,1);p(G0,dx+3,23+y,46,2);p(G1,dx+48,18+y,3,6);
+  p(G0,dx+9,18+y,8,4);p(G2,dx+10,19+y,6,2);p('#c8a040',dx+12,19+y,2,2);
+  // 车头灰色铲灯
+  p(T1,dx+47,20+y,6,11);p('#9aa2aa',dx+48,21+y,4,9);p('#c8d0d6',dx+48,21+y,1,9);p(T2,dx+48,25+y,4,1);p('#fff0b0',dx+50,22+y,2,2);
+  // 履带 + 负重轮 + 黄黑斜纹裙板
+  disc(p,T0,dx+7,32+y,7);disc(p,T0,dx+43,32+y,7);p(T0,dx+7,25+y,36,15);disc(p,T1,dx+7,32+y,6);disc(p,T1,dx+43,32+y,6);p(T1,dx+7,26+y,36,13);
+  for(let k=0;k<24;k++){const xx=dx+3+((k*2+ph)%44);p('#3a3e46',xx,26+y,1,1);p('#3a3e46',xx,37+y,1,1);}
+  for(const wx of [9,18,27,36,44]){disc(p,T0,dx+wx,32+y,4);disc(p,T2,dx+wx,32+y,3);disc(p,T3,dx+wx,32+y,1);}
+  for(let k=0;k<4;k++){const xx=dx+12+k*5;for(let r=0;r<6;r++)p(k%2?'#c88a1a':YL,xx+5-r,27+y+r,3,1);}
 }
 // ---- 敌人 ----
 function drZomb(p,f,m,i){const S0='#33452c',S1='#56704a',S2='#7a9668',S3='#a6c290',T0='#281f2a',T1='#463848',T2='#645266';

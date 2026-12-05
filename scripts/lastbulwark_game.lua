@@ -3192,11 +3192,11 @@ function snapshot(self)
             do
                 local v = o[k]
                 if not (v == NULL) and type(v) == "table" then
-                    goto __continue1281
+                    goto __continue1283
                 end
                 c[k] = v
             end
-            ::__continue1281::
+            ::__continue1283::
         end
         c.atkT = -1
         c.hf = 0
@@ -4642,17 +4642,21 @@ function drScav1(self, p, f, m, i)
     )
 end
 function drScav2(self, p, f, m, i)
-    local M0 = "#2e3238"
-    local M1 = "#50565e"
-    local M2 = "#727a84"
-    local M3 = "#9aa2ac"
+    local M0 = "#2c3036"
+    local M1 = "#4e545c"
+    local M2 = "#6e767e"
+    local M3 = "#949ca4"
     local OL0 = "#3a3e26"
-    local OL1 = "#555a36"
-    local OL2 = "#70784a"
+    local OL1 = "#565c38"
+    local OL2 = "#727a4c"
     local OR = "#e2902a"
+    local OR0 = "#a8641a"
     local OR2 = "#ffc060"
-    local BR = "#6a4a2c"
+    local BR = "#6e4c2e"
     local BR0 = "#4a321c"
+    local BR2 = "#8e6a44"
+    local PD = "#a8a498"
+    local PD2 = "#cac6ba"
     hum(
         _G,
         p,
@@ -4661,49 +4665,57 @@ function drScav2(self, p, f, m, i)
         i,
         {
             ca = OL1,
-            cs = "#3a2e22",
-            lb = {"#34362a", "#26281e", "#3a3028", "#221a14"},
-            lf = {"#42452e", "#323424", "#4a3e32", "#2a2018"},
+            cs = "#4a3a2a",
+            lb = {"#363a28", "#282a1e", "#4a3a28", "#2a1e14"},
+            lf = {"#44482e", "#343824", "#5a4632", "#33251a"},
             pre = function(____, c)
                 local cx = c.cx
                 local ty = c.ty
                 p(
                     _G,
-                    "#5a3e24",
-                    cx - 11,
+                    "#7a4e26",
+                    cx - 12,
                     ty - 2,
-                    6,
+                    7,
                     12
                 )
                 p(
                     _G,
-                    "#8a5e34",
-                    cx - 10,
+                    "#a06a34",
+                    cx - 11,
                     ty - 1,
-                    4,
+                    5,
                     10
+                )
+                p(
+                    _G,
+                    "#7a4e26",
+                    cx - 11,
+                    __ADD(ty, 4),
+                    5,
+                    1
                 )
                 p(
                     _G,
                     M0,
                     cx - 14,
-                    ty - 8,
+                    ty - 7,
                     6,
-                    12
+                    10
                 )
                 p(
                     _G,
                     M1,
                     cx - 13,
-                    ty - 7,
+                    ty - 6,
                     4,
-                    10
+                    8
                 )
                 p(
                     _G,
                     M2,
                     cx - 13,
-                    ty - 7,
+                    ty - 6,
                     4,
                     1
                 )
@@ -4711,15 +4723,39 @@ function drScav2(self, p, f, m, i)
                     _G,
                     M0,
                     cx - 12,
-                    ty - 4,
+                    ty - 3,
                     1,
                     1
                 )
                 p(
                     _G,
                     M0,
-                    cx - 12,
-                    __ADD(ty, 1),
+                    __ADD(cx, 6),
+                    ty - 8,
+                    6,
+                    10
+                )
+                p(
+                    _G,
+                    M1,
+                    __ADD(cx, 7),
+                    ty - 7,
+                    4,
+                    8
+                )
+                p(
+                    _G,
+                    M2,
+                    __ADD(cx, 7),
+                    ty - 7,
+                    4,
+                    1
+                )
+                p(
+                    _G,
+                    M0,
+                    __ADD(cx, 8),
+                    ty - 4,
                     1,
                     1
                 )
@@ -4732,103 +4768,71 @@ function drScav2(self, p, f, m, i)
                     5,
                     OL0,
                     OL0,
-                    "#3a2e22"
+                    "#4a3a2a"
                 )
             end,
             body = function(____, c)
                 local cx = c.cx
                 local ty = c.ty
-                torsoBase(
+                p(
                     _G,
-                    p,
-                    c,
-                    OL0,
                     OL1,
-                    OL2
+                    cx - 7,
+                    ty,
+                    15,
+                    c.th
+                )
+                p(
+                    _G,
+                    OL0,
+                    cx - 7,
+                    ty,
+                    2,
+                    c.th
+                )
+                p(
+                    _G,
+                    OL2,
+                    __ADD(cx, 5),
+                    __ADD(ty, 2),
+                    2,
+                    c.th - 4
                 )
                 p(
                     _G,
                     OR,
-                    cx - 2,
+                    cx - 3,
                     __ADD(ty, 2),
-                    6,
+                    8,
                     6
                 )
                 p(
                     _G,
-                    "#b06a1a",
-                    cx - 2,
+                    OR0,
+                    cx - 3,
                     __ADD(ty, 6),
-                    6,
+                    8,
                     2
                 )
                 p(
                     _G,
                     OR2,
-                    cx - 1,
+                    cx - 2,
                     __ADD(ty, 2),
-                    2,
+                    3,
                     1
                 )
                 p(
                     _G,
-                    BR,
-                    cx - 6,
-                    ty - 1,
-                    13,
+                    OR0,
+                    __ADD(cx, 1),
+                    __ADD(ty, 3),
+                    1,
                     3
                 )
                 p(
                     _G,
                     BR0,
-                    cx - 6,
-                    __ADD(ty, 1),
-                    13,
-                    1
-                )
-                p(
-                    _G,
-                    BR,
-                    __ADD(cx, 1),
-                    __ADD(ty, 2),
-                    3,
-                    3
-                )
-                p(
-                    _G,
-                    M1,
-                    cx - 8,
-                    ty,
-                    6,
-                    5
-                )
-                p(
-                    _G,
-                    M2,
-                    cx - 8,
-                    ty,
-                    6,
-                    1
-                )
-                p(
-                    _G,
-                    M3,
-                    cx - 7,
-                    ty,
-                    2,
-                    1
-                )
-                p(
-                    _G,
-                    M0,
-                    cx - 8,
-                    __ADD(ty, 4),
-                    6,
-                    1
-                )
-                p(
-                    _G,
-                    "#3a2a1c",
                     cx - 6,
                     __ADD(ty, 8),
                     13,
@@ -4836,10 +4840,90 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    "#2a2420",
-                    cx - 5,
-                    35,
+                    "#c8a040",
+                    cx,
+                    __ADD(ty, 8),
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    BR,
+                    cx - 7,
+                    ty - 2,
+                    15,
+                    3
+                )
+                p(
+                    _G,
+                    BR2,
+                    cx - 6,
+                    ty - 2,
                     11,
+                    1
+                )
+                p(
+                    _G,
+                    BR0,
+                    cx - 7,
+                    ty,
+                    15,
+                    1
+                )
+                p(
+                    _G,
+                    BR,
+                    __ADD(cx, 3),
+                    __ADD(ty, 1),
+                    4,
+                    2
+                )
+                p(
+                    _G,
+                    BR0,
+                    __ADD(cx, 3),
+                    __ADD(ty, 2),
+                    4,
+                    1
+                )
+                disc(
+                    _G,
+                    p,
+                    "#5e5a50",
+                    cx - 7,
+                    __ADD(ty, 2),
+                    4
+                )
+                disc(
+                    _G,
+                    p,
+                    PD,
+                    cx - 7,
+                    __ADD(ty, 2),
+                    3
+                )
+                p(
+                    _G,
+                    PD2,
+                    cx - 9,
+                    ty,
+                    3,
+                    2
+                )
+                p(
+                    _G,
+                    "#7e7a70",
+                    cx - 8,
+                    __ADD(ty, 4),
+                    3,
+                    1
+                )
+                p(
+                    _G,
+                    "#2a2420",
+                    cx - 6,
+                    35,
+                    13,
                     1
                 )
             end,
@@ -4852,7 +4936,7 @@ function drScav2(self, p, f, m, i)
                     cx - 7,
                     hy - 1,
                     15,
-                    15
+                    14
                 )
                 p(
                     _G,
@@ -4867,62 +4951,38 @@ function drScav2(self, p, f, m, i)
                     M3,
                     cx - 5,
                     hy - 1,
-                    5,
+                    6,
                     1
                 )
                 p(
                     _G,
                     M0,
                     cx - 7,
-                    __ADD(hy, 3),
+                    __ADD(hy, 2),
                     2,
                     11
                 )
                 p(
                     _G,
+                    M2,
+                    cx - 4,
+                    __ADD(hy, 2),
+                    1,
+                    7
+                )
+                p(
+                    _G,
                     M0,
                     cx - 7,
-                    __ADD(hy, 8),
+                    __ADD(hy, 9),
                     15,
                     1
                 )
                 p(
                     _G,
-                    "#14161a",
-                    __ADD(cx, 1),
-                    __ADD(hy, 2),
-                    7,
-                    6
-                )
-                p(
-                    _G,
-                    "#8a4a12",
-                    __ADD(cx, 2),
-                    __ADD(hy, 3),
-                    5,
-                    4
-                )
-                p(
-                    _G,
-                    OR,
-                    __ADD(cx, 2),
-                    __ADD(hy, 3),
-                    4,
-                    3
-                )
-                p(
-                    _G,
-                    OR2,
-                    __ADD(cx, 2),
-                    __ADD(hy, 3),
-                    2,
-                    1
-                )
-                p(
-                    _G,
                     M0,
-                    cx - 3,
-                    __ADD(hy, 10),
+                    cx - 2,
+                    __ADD(hy, 11),
                     10,
                     1
                 )
@@ -4941,26 +5001,74 @@ function drScav2(self, p, f, m, i)
                 end
                 p(
                     _G,
-                    M0,
-                    cx - 2,
-                    hy - 5,
-                    3,
+                    M3,
+                    cx - 5,
+                    __ADD(hy, 4),
+                    1,
+                    1
+                )
+                p(
+                    _G,
+                    "#121418",
+                    __ADD(cx, 1),
+                    __ADD(hy, 1),
+                    8,
+                    7
+                )
+                p(
+                    _G,
+                    OR0,
+                    __ADD(cx, 2),
+                    __ADD(hy, 2),
+                    6,
+                    5
+                )
+                p(
+                    _G,
+                    OR,
+                    __ADD(cx, 2),
+                    __ADD(hy, 2),
+                    5,
                     4
+                )
+                p(
+                    _G,
+                    OR2,
+                    __ADD(cx, 2),
+                    __ADD(hy, 2),
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    M0,
+                    cx - 1,
+                    hy - 6,
+                    4,
+                    6
                 )
                 p(
                     _G,
                     M2,
-                    cx - 2,
-                    hy - 5,
+                    cx,
+                    hy - 6,
                     1,
-                    4
+                    6
                 )
                 p(
                     _G,
                     M0,
-                    cx - 3,
-                    hy - 6,
-                    5,
+                    cx - 2,
+                    hy - 7,
+                    6,
+                    2
+                )
+                p(
+                    _G,
+                    M3,
+                    cx - 1,
+                    hy - 7,
+                    3,
                     1
                 )
             end,
@@ -4981,11 +5089,11 @@ function drScav2(self, p, f, m, i)
                 local aF = ____temp_32
                 local ____temp_34
                 if c.m == "idle" then
-                    ____temp_34 = -12 + c.b * 3
+                    ____temp_34 = -24 + c.b * 3
                 else
                     local ____temp_33
                     if c.m == "walk" then
-                        ____temp_33 = -14 + c.sw * 8
+                        ____temp_33 = -26 + c.sw * 8
                     else
                         ____temp_33 = sw[2]
                     end
@@ -5001,17 +5109,17 @@ function drScav2(self, p, f, m, i)
                     5,
                     OL1,
                     OL2,
-                    "#3a2e22"
+                    "#4a3a2a"
                 )
                 local w = weap(
                     _G,
                     p,
                     h,
                     wA,
-                    7,
-                    "#5a3a1a",
-                    "#8a6a42",
-                    2
+                    5,
+                    "#6a4220",
+                    "#9a7046",
+                    3
                 )
                 local ex = __ADD(w.x, w.ca * 6)
                 local ey = __ADD(w.y, w.sa * 6)
@@ -5023,43 +5131,56 @@ function drScav2(self, p, f, m, i)
                     w.y,
                     ex,
                     ey,
-                    5
+                    6
                 )
                 ln(
                     _G,
                     p,
                     M2,
-                    w.x - w.nx,
-                    w.y - w.ny,
-                    ex - w.nx,
-                    ey - w.ny,
+                    w.x - w.nx * 1.5,
+                    w.y - w.ny * 1.5,
+                    ex - w.nx * 1.5,
+                    ey - w.ny * 1.5,
                     1
                 )
-                do
-                    local k = 0
-                    while k <= 6 do
-                        for ____, sd in ipairs({-1, 1}) do
-                            p(
-                                _G,
-                                M3,
-                                __ADD(
-                                    __ADD(w.x, w.ca * k),
-                                    w.nx * sd * 4
-                                ) - 1,
-                                __ADD(
-                                    __ADD(w.y, w.sa * k),
-                                    w.ny * sd * 4
-                                ) - 1,
-                                2,
-                                2
-                            )
-                        end
-                        k = k + 2
-                    end
+                ln(
+                    _G,
+                    p,
+                    M0,
+                    __ADD(w.x, w.nx * 2),
+                    __ADD(w.y, w.ny * 2),
+                    __ADD(ex, w.nx * 2),
+                    __ADD(ey, w.ny * 2),
+                    1
+                )
+                for ____, ____value in ipairs({
+                    {1, -1, 4},
+                    {3.5, -1, 4},
+                    {6, -1, 4},
+                    {2, 1, 4},
+                    {4.5, 1, 4}
+                }) do
+                    local k = ____value[1]
+                    local sd = ____value[2]
+                    local o = ____value[3]
+                    p(
+                        _G,
+                        PD2,
+                        __ADD(
+                            __ADD(w.x, w.ca * k),
+                            w.nx * sd * o
+                        ) - 1,
+                        __ADD(
+                            __ADD(w.y, w.sa * k),
+                            w.ny * sd * o
+                        ) - 1,
+                        2,
+                        2
+                    )
                 end
                 p(
                     _G,
-                    M3,
+                    PD2,
                     __ADD(ex, w.ca * 3) - 1,
                     __ADD(ey, w.sa * 3) - 1,
                     2,
@@ -5067,7 +5188,21 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    "#3a2e22",
+                    PD2,
+                    __ADD(
+                        __ADD(ex, w.ca * 2),
+                        w.nx * 3
+                    ) - 1,
+                    __ADD(
+                        __ADD(ey, w.sa * 2),
+                        w.ny * 3
+                    ) - 1,
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    "#4a3a2a",
                     h.x - 1.5,
                     h.y - 1.5,
                     4,
@@ -5611,10 +5746,10 @@ function drShield1(self, p, f, m, i)
     )
 end
 function drShield2(self, p, f, m, i)
-    local A0 = "#1c2128"
-    local A1 = "#2e3640"
-    local A2 = "#46505c"
-    local A3 = "#66727e"
+    local A0 = "#161b22"
+    local A1 = "#28303a"
+    local A2 = "#3c4652"
+    local A3 = "#5a6672"
     local YL = "#e8b830"
     local YL0 = "#a87e1a"
     local CY = "#46e0e8"
@@ -5650,25 +5785,25 @@ function drShield2(self, p, f, m, i)
             5,
             A1,
             A1,
-            "#1c1a18"
+            "#d08a5a"
         )
         weap(
             _G,
             p,
             h,
             wA,
-            10,
+            9,
             "#1c2026",
             "#454a52",
             2
         )
         p(
             _G,
-            "#1c1a18",
+            "#d08a5a",
             h.x - 1.5,
             h.y - 1.5,
-            4,
-            4
+            3,
+            3
         )
     end
     hum(
@@ -5679,9 +5814,9 @@ function drShield2(self, p, f, m, i)
         i,
         {
             ca = A1,
-            cs = "#1c1a18",
-            lb = {"#262c34", "#1a1e24", "#16181c", "#0a0b0c"},
-            lf = {"#343c46", "#262c34", "#1c1f22", "#0c0d0e"},
+            cs = "#d08a5a",
+            lb = {"#262c34", "#1a1e24", "#1a1e24", "#0a0b0c"},
+            lf = {"#343c46", "#262c34", "#262c34", "#0c0d0e"},
             pre = function(____, c)
                 if not late then
                     baton(_G, c)
@@ -5693,89 +5828,97 @@ function drShield2(self, p, f, m, i)
                 p(
                     _G,
                     A1,
-                    cx - 6,
-                    ty,
-                    13,
-                    c.th
+                    cx - 8,
+                    ty - 1,
+                    16,
+                    __ADD(c.th, 1)
                 )
                 p(
                     _G,
                     A0,
-                    cx - 6,
-                    ty,
+                    cx - 8,
+                    ty - 1,
                     2,
-                    c.th
+                    __ADD(c.th, 1)
                 )
                 p(
                     _G,
                     A2,
-                    cx - 3,
-                    __ADD(ty, 1),
-                    8,
+                    cx - 4,
+                    ty,
+                    9,
                     4
                 )
                 p(
                     _G,
                     A3,
-                    cx - 2,
-                    __ADD(ty, 1),
+                    cx - 3,
+                    ty,
                     6,
                     1
                 )
                 p(
                     _G,
                     A0,
-                    cx - 3,
-                    __ADD(ty, 5),
+                    cx - 4,
+                    __ADD(ty, 4),
+                    9,
+                    1
+                )
+                p(
+                    _G,
+                    A2,
+                    cx - 4,
+                    __ADD(ty, 6),
+                    8,
+                    3
+                )
+                p(
+                    _G,
+                    A3,
+                    cx - 4,
+                    __ADD(ty, 6),
                     8,
                     1
                 )
                 p(
                     _G,
                     A2,
-                    cx - 3,
-                    __ADD(ty, 7),
-                    7,
-                    2
-                )
-                p(
-                    _G,
-                    A2,
-                    cx - 8,
+                    cx - 9,
                     ty,
                     5,
-                    5
+                    6
                 )
                 p(
                     _G,
                     A3,
-                    cx - 8,
+                    cx - 9,
                     ty,
                     5,
                     1
                 )
                 p(
                     _G,
-                    YL,
-                    cx - 7,
-                    __ADD(ty, 2),
-                    3,
+                    A0,
+                    cx - 9,
+                    __ADD(ty, 3),
+                    5,
                     1
                 )
                 p(
                     _G,
-                    "#141820",
+                    "#7a828c",
                     cx - 6,
-                    35,
-                    13,
+                    __ADD(ty, 7),
+                    3,
                     2
                 )
                 p(
                     _G,
-                    YL,
-                    cx - 1,
+                    "#10141a",
+                    cx - 7,
                     35,
-                    2,
+                    14,
                     2
                 )
             end,
@@ -5786,23 +5929,39 @@ function drShield2(self, p, f, m, i)
                     _G,
                     A1,
                     cx - 8,
-                    hy - 2,
+                    hy - 3,
                     17,
-                    16
+                    17
                 )
                 p(
                     _G,
                     A1,
                     cx - 6,
-                    hy - 4,
+                    hy - 5,
                     13,
                     2
                 )
                 p(
                     _G,
+                    A1,
+                    cx - 9,
+                    hy,
+                    1,
+                    11
+                )
+                p(
+                    _G,
+                    A1,
+                    __ADD(cx, 9),
+                    hy,
+                    1,
+                    10
+                )
+                p(
+                    _G,
                     A2,
                     cx - 5,
-                    hy - 4,
+                    hy - 5,
                     8,
                     2
                 )
@@ -5810,72 +5969,99 @@ function drShield2(self, p, f, m, i)
                     _G,
                     A3,
                     cx - 3,
-                    hy - 4,
-                    3,
+                    hy - 5,
+                    4,
                     1
+                )
+                p(
+                    _G,
+                    A2,
+                    cx - 7,
+                    hy - 3,
+                    3,
+                    2
                 )
                 p(
                     _G,
                     A0,
                     cx - 8,
-                    __ADD(hy, 3),
-                    2,
-                    11
-                )
-                p(
-                    _G,
-                    YL,
-                    __ADD(cx, 1),
-                    hy - 3,
-                    2,
-                    3
-                )
-                p(
-                    _G,
-                    YL,
-                    __ADD(cx, 3),
-                    hy - 2,
-                    2,
-                    2
-                )
-                p(
-                    _G,
-                    YL0,
-                    __ADD(cx, 1),
-                    hy,
-                    2,
-                    1
-                )
-                p(
-                    _G,
-                    "#0e1216",
-                    cx - 1,
                     __ADD(hy, 4),
-                    10,
-                    4
+                    2,
+                    10
+                )
+                for ____, ox in ipairs({0, 4}) do
+                    p(
+                        _G,
+                        YL,
+                        __ADD(cx, ox),
+                        hy - 4,
+                        2,
+                        1
+                    )
+                    p(
+                        _G,
+                        YL,
+                        __ADD(
+                            __ADD(cx, ox),
+                            1
+                        ),
+                        hy - 3,
+                        2,
+                        1
+                    )
+                    p(
+                        _G,
+                        YL,
+                        __ADD(
+                            __ADD(cx, ox),
+                            2
+                        ),
+                        hy - 2,
+                        2,
+                        1
+                    )
+                    p(
+                        _G,
+                        YL0,
+                        __ADD(
+                            __ADD(cx, ox),
+                            3
+                        ),
+                        hy - 1,
+                        1,
+                        1
+                    )
+                end
+                p(
+                    _G,
+                    "#0a0e12",
+                    cx - 2,
+                    __ADD(hy, 3),
+                    12,
+                    5
                 )
                 p(
                     _G,
                     "#1e7a84",
+                    cx - 1,
+                    __ADD(hy, 4),
+                    10,
+                    3
+                )
+                p(
+                    _G,
+                    CY,
                     cx,
-                    __ADD(hy, 5),
+                    __ADD(hy, 4),
                     8,
                     2
                 )
                 p(
                     _G,
-                    CY,
-                    __ADD(cx, 1),
-                    __ADD(hy, 5),
-                    6,
-                    1
-                )
-                p(
-                    _G,
                     CY2,
-                    __ADD(cx, 2),
-                    __ADD(hy, 5),
-                    2,
+                    __ADD(cx, 1),
+                    __ADD(hy, 4),
+                    3,
                     1
                 )
                 p(
@@ -5883,7 +6069,7 @@ function drShield2(self, p, f, m, i)
                     A2,
                     cx,
                     __ADD(hy, 9),
-                    8,
+                    9,
                     4
                 )
                 p(
@@ -5891,54 +6077,62 @@ function drShield2(self, p, f, m, i)
                     A0,
                     cx,
                     __ADD(hy, 12),
-                    8,
+                    9,
+                    1
+                )
+                p(
+                    _G,
+                    A3,
+                    __ADD(cx, 1),
+                    __ADD(hy, 9),
+                    7,
                     1
                 )
                 p(
                     _G,
                     A0,
-                    cx - 6,
+                    cx - 7,
                     __ADD(hy, 14),
-                    13,
+                    15,
                     1
                 )
                 p(
                     _G,
                     A0,
-                    cx - 10,
-                    __ADD(hy, 3),
-                    4,
-                    6
+                    cx - 11,
+                    __ADD(hy, 2),
+                    5,
+                    7
                 )
                 p(
                     _G,
                     A2,
-                    cx - 9,
-                    __ADD(hy, 4),
-                    2,
-                    4
+                    cx - 10,
+                    __ADD(hy, 3),
+                    3,
+                    5
                 )
                 p(
                     _G,
                     YL,
-                    cx - 9,
-                    __ADD(hy, 5),
-                    1,
+                    cx - 10,
+                    __ADD(hy, 4),
+                    2,
                     2
                 )
                 p(
                     _G,
                     "#2a2628",
-                    cx - 9,
-                    hy - 8,
+                    cx - 10,
+                    hy - 10,
                     1,
-                    11
+                    12
                 )
                 p(
                     _G,
                     A3,
-                    cx - 10,
-                    hy - 9,
+                    cx - 11,
+                    hy - 11,
                     2,
                     2
                 )
@@ -5960,27 +6154,35 @@ function drShield2(self, p, f, m, i)
                     3
                 )
                 local sx = __ADD(
-                    __ADD(cx, 6),
+                    __ADD(cx, 5),
                     sp
                 )
-                local sy = __ADD(19, b)
-                local sw = 13
-                local sh = 25
+                local sy = __ADD(17, b)
+                local sw = 14
+                local sh = 27
                 p(
                     _G,
-                    "#0e1216",
+                    "#0a0e12",
                     sx,
-                    __ADD(sy, 1),
+                    __ADD(sy, 2),
                     sw,
-                    sh - 2
+                    sh - 3
                 )
                 p(
                     _G,
-                    "#0e1216",
+                    "#0a0e12",
                     __ADD(sx, 1),
                     sy,
                     sw - 2,
                     sh
+                )
+                p(
+                    _G,
+                    "#0a0e12",
+                    __ADD(sx, 2),
+                    sy - 1,
+                    sw - 4,
+                    1
                 )
                 p(
                     _G,
@@ -6004,12 +6206,20 @@ function drShield2(self, p, f, m, i)
                     __ADD(sx, sw) - 3,
                     __ADD(sy, 2),
                     2,
-                    sh - 3
+                    sh - 4
                 )
                 p(
                     _G,
-                    "#0e1216",
-                    __ADD(sx, 5),
+                    A3,
+                    __ADD(sx, 3),
+                    __ADD(sy, 1),
+                    5,
+                    1
+                )
+                p(
+                    _G,
+                    "#0a0e12",
+                    __ADD(sx, 7),
                     __ADD(sy, 3),
                     6,
                     3
@@ -6017,7 +6227,7 @@ function drShield2(self, p, f, m, i)
                 p(
                     _G,
                     CY,
-                    __ADD(sx, 6),
+                    __ADD(sx, 8),
                     __ADD(sy, 4),
                     4,
                     1
@@ -6025,24 +6235,24 @@ function drShield2(self, p, f, m, i)
                 p(
                     _G,
                     CY2,
-                    __ADD(sx, 6),
+                    __ADD(sx, 8),
                     __ADD(sy, 4),
                     1,
                     1
                 )
                 do
                     local k = 0
-                    while k < 9 do
+                    while k < 10 do
                         p(
                             _G,
-                            k < 8 and YL or YL0,
+                            k < 9 and YL or YL0,
                             __ADD(
-                                __ADD(sx, 3),
-                                k * 0.9
+                                __ADD(sx, 2),
+                                k
                             ),
-                            __ADD(sy, sh) - 6 - k * 1.1,
-                            2,
-                            2
+                            __ADD(sy, sh) - 6 - k,
+                            3,
+                            3
                         )
                         k = k + 1
                     end
@@ -6632,13 +6842,14 @@ function drGun1(self, p, f, m, i)
 end
 function drGun2(self, p, f, m, i)
     local OL0 = "#2e3424"
-    local OL1 = "#48523a"
-    local OL2 = "#66704e"
-    local D0 = "#1e2224"
-    local D1 = "#30363a"
-    local D2 = "#484f52"
-    local GN = "#4ae08a"
-    local GN2 = "#c8ffd8"
+    local OL1 = "#4c563a"
+    local OL2 = "#6a7450"
+    local D0 = "#1c2022"
+    local D1 = "#2e3436"
+    local D2 = "#464e50"
+    local GN = "#5af09a"
+    local GN0 = "#1e8a4e"
+    local GN2 = "#d8ffe4"
     local ____temp_40
     if m == "atk" then
         ____temp_40 = ({-3, -2, -1, 0})[__IX(i)]
@@ -6654,9 +6865,9 @@ function drGun2(self, p, f, m, i)
         i,
         {
             ca = D1,
-            cs = "#2a2e30",
-            lb = {"#262a26", "#1a1d1a", "#191715", "#0c0b0a"},
-            lf = {"#343a32", "#262a24", "#2c2824", "#141211"},
+            cs = "#c48a6a",
+            lb = {"#283026", "#1c221a", "#22261e", "#101210"},
+            lf = {"#36402e", "#283024", "#2c3226", "#141612"},
             pre = function(____, c)
                 local cx = c.cx
                 local ty = c.ty
@@ -6666,57 +6877,65 @@ function drGun2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    "#1a1e1c",
+                    "#14181a",
+                    cx - 14,
+                    ty - 6,
+                    10,
+                    17
+                )
+                p(
+                    _G,
+                    D1,
                     cx - 13,
                     ty - 5,
-                    9,
+                    8,
                     15
+                )
+                p(
+                    _G,
+                    D2,
+                    cx - 13,
+                    ty - 5,
+                    8,
+                    1
                 )
                 p(
                     _G,
                     OL1,
                     cx - 12,
-                    ty - 4,
-                    7,
-                    13
-                )
-                p(
-                    _G,
-                    OL2,
-                    cx - 12,
-                    ty - 4,
-                    7,
-                    1
-                )
-                p(
-                    _G,
-                    D1,
-                    cx - 12,
-                    __ADD(ty, 2),
-                    7,
-                    2
+                    ty - 2,
+                    5,
+                    4
                 )
                 p(
                     _G,
                     OL0,
-                    cx - 10,
-                    ty - 2,
-                    3,
+                    cx - 12,
+                    __ADD(ty, 3),
+                    6,
                     2
                 )
                 p(
                     _G,
+                    D0,
+                    cx - 13,
+                    __ADD(ty, 6),
+                    8,
+                    1
+                )
+                p(
+                    _G,
                     "#2a2628",
-                    cx - 10,
-                    ty - 18,
+                    cx - 11,
+                    ty - 20,
                     1,
-                    13
+                    15
                 )
                 p(
                     _G,
                     D2,
-                    cx - 11,
-                    ty - 19,
+                    cx - 12,
+                    ty - 21,
                     2,
                     2
                 )
@@ -6741,63 +6960,79 @@ function drGun2(self, p, f, m, i)
                     _G,
                     p,
                     c,
-                    D0,
-                    D1,
-                    D2
-                )
-                p(
-                    _G,
-                    OL1,
-                    cx - 4,
-                    __ADD(ty, 2),
-                    3,
-                    2
-                )
-                p(
-                    _G,
-                    OL1,
-                    __ADD(cx, 2),
-                    __ADD(ty, 6),
-                    3,
-                    2
-                )
-                p(
-                    _G,
                     OL0,
+                    OL1,
+                    OL2
+                )
+                p(
+                    _G,
+                    D1,
+                    cx - 5,
+                    __ADD(ty, 1),
+                    4,
+                    3
+                )
+                p(
+                    _G,
+                    D1,
                     __ADD(cx, 1),
+                    __ADD(ty, 5),
+                    4,
+                    3
+                )
+                p(
+                    _G,
+                    D0,
+                    __ADD(cx, 3),
                     __ADD(ty, 1),
                     2,
                     2
                 )
                 p(
                     _G,
+                    D1,
+                    cx - 4,
+                    __ADD(ty, 6),
+                    3,
+                    2
+                )
+                p(
+                    _G,
+                    "#7a5a3a",
+                    cx - 2,
+                    __ADD(ty, 7),
+                    2,
+                    2
+                )
+                p(
+                    _G,
                     D2,
-                    cx - 3,
-                    __ADD(ty, 4),
+                    cx - 2,
+                    __ADD(ty, 3),
                     3,
                     3
                 )
                 p(
                     _G,
                     D2,
-                    __ADD(cx, 1),
-                    __ADD(ty, 4),
+                    __ADD(cx, 2),
+                    __ADD(ty, 3),
                     3,
                     3
                 )
                 p(
                     _G,
                     "#5e6668",
-                    cx - 3,
-                    __ADD(ty, 4),
+                    cx - 2,
+                    __ADD(ty, 3),
                     3,
                     1
                 )
                 p(
                     _G,
                     "#5e6668",
-                    __ADD(cx, 1),
-                    __ADD(ty, 4),
+                    __ADD(cx, 2),
+                    __ADD(ty, 3),
                     3,
                     1
                 )
@@ -6817,161 +7052,182 @@ function drGun2(self, p, f, m, i)
                     _G,
                     D1,
                     cx - 6,
-                    __ADD(hy, 6),
-                    14,
-                    9
+                    __ADD(hy, 7),
+                    15,
+                    8
                 )
                 p(
                     _G,
                     D0,
                     cx - 6,
-                    __ADD(hy, 6),
+                    __ADD(hy, 7),
                     2,
-                    9
-                )
-                disc(
-                    _G,
-                    p,
-                    "#14181a",
-                    __ADD(cx, 1),
-                    __ADD(hy, 12),
-                    3
-                )
-                disc(
-                    _G,
-                    p,
-                    D2,
-                    __ADD(cx, 1),
-                    __ADD(hy, 12),
-                    2
-                )
-                p(
-                    _G,
-                    "#14181a",
-                    __ADD(cx, 1),
-                    __ADD(hy, 12),
-                    1,
-                    1
-                )
-                disc(
-                    _G,
-                    p,
-                    "#14181a",
-                    __ADD(cx, 7),
-                    __ADD(hy, 12),
-                    3
-                )
-                disc(
-                    _G,
-                    p,
-                    D2,
-                    __ADD(cx, 7),
-                    __ADD(hy, 12),
-                    2
-                )
-                p(
-                    _G,
-                    "#14181a",
-                    __ADD(cx, 7),
-                    __ADD(hy, 12),
-                    1,
-                    1
-                )
-                p(
-                    _G,
-                    OL1,
-                    cx - 8,
-                    hy - 2,
-                    17,
                     8
                 )
                 p(
                     _G,
+                    D2,
+                    cx - 3,
+                    __ADD(hy, 8),
+                    10,
+                    1
+                )
+                for ____, fx in ipairs({
+                    __ADD(cx, 1),
+                    __ADD(cx, 7)
+                }) do
+                    disc(
+                        _G,
+                        p,
+                        "#101416",
+                        fx,
+                        __ADD(hy, 12),
+                        3
+                    )
+                    disc(
+                        _G,
+                        p,
+                        "#4e6656",
+                        fx,
+                        __ADD(hy, 12),
+                        2
+                    )
+                    disc(
+                        _G,
+                        p,
+                        "#1e3a28",
+                        fx,
+                        __ADD(hy, 12),
+                        1
+                    )
+                end
+                p(
+                    _G,
+                    "#101416",
+                    __ADD(cx, 3),
+                    __ADD(hy, 14),
+                    3,
+                    1
+                )
+                p(
+                    _G,
                     OL1,
-                    cx - 6,
-                    hy - 4,
-                    13,
+                    cx - 9,
+                    hy - 3,
+                    19,
+                    11
+                )
+                p(
+                    _G,
+                    OL1,
+                    cx - 7,
+                    hy - 5,
+                    15,
                     2
+                )
+                p(
+                    _G,
+                    OL1,
+                    cx - 5,
+                    hy - 6,
+                    11,
+                    1
                 )
                 p(
                     _G,
                     OL2,
                     cx - 5,
-                    hy - 4,
+                    hy - 6,
                     8,
                     2
                 )
                 p(
                     _G,
                     OL2,
-                    cx - 7,
+                    cx - 8,
+                    hy - 3,
+                    4,
+                    2
+                )
+                p(
+                    _G,
+                    OL0,
+                    cx - 9,
+                    __ADD(hy, 1),
+                    19,
+                    2
+                )
+                p(
+                    _G,
+                    OL0,
+                    cx - 9,
                     hy - 2,
-                    3,
-                    1
-                )
-                p(
-                    _G,
-                    OL0,
-                    cx - 8,
-                    __ADD(hy, 5),
-                    17,
-                    1
-                )
-                p(
-                    _G,
-                    OL0,
-                    cx - 8,
-                    __ADD(hy, 2),
                     2,
-                    3
+                    10
                 )
                 p(
                     _G,
-                    "#0e1412",
-                    cx - 1,
+                    "#0a100c",
+                    cx - 3,
+                    __ADD(hy, 2),
+                    13,
+                    6
+                )
+                p(
+                    _G,
+                    GN0,
+                    cx - 2,
                     __ADD(hy, 3),
                     11,
-                    5
+                    4
                 )
                 p(
                     _G,
-                    "#1e7a4a",
-                    cx,
-                    __ADD(hy, 4),
+                    GN,
+                    cx - 1,
+                    __ADD(hy, 3),
                     9,
                     3
                 )
                 p(
                     _G,
-                    GN,
-                    __ADD(cx, 1),
-                    __ADD(hy, 4),
-                    7,
-                    2
-                )
-                p(
-                    _G,
                     GN2,
-                    __ADD(cx, 2),
-                    __ADD(hy, 4),
-                    2,
+                    cx,
+                    __ADD(hy, 3),
+                    3,
                     1
                 )
                 p(
                     _G,
-                    D0,
-                    cx - 9,
-                    __ADD(hy, 3),
-                    3,
-                    6
-                )
-                p(
-                    _G,
-                    D2,
-                    cx - 8,
+                    GN2,
+                    cx,
                     __ADD(hy, 4),
                     1,
+                    1
+                )
+                disc(
+                    _G,
+                    p,
+                    D0,
+                    cx - 9,
+                    __ADD(hy, 6),
                     4
+                )
+                disc(
+                    _G,
+                    p,
+                    D2,
+                    cx - 9,
+                    __ADD(hy, 6),
+                    3
+                )
+                disc(
+                    _G,
+                    p,
+                    D1,
+                    cx - 9,
+                    __ADD(hy, 6),
+                    1
                 )
             end,
             post = function(____, c)
@@ -6980,71 +7236,79 @@ function drGun2(self, p, f, m, i)
                 local gx = __ADD(cx, rc)
                 p(
                     _G,
-                    "#22262a",
-                    gx - 3,
+                    "#20262a",
+                    gx - 4,
                     ry - 1,
-                    13,
-                    4
+                    14,
+                    5
                 )
                 p(
                     _G,
-                    "#40464c",
-                    gx - 3,
+                    "#3c444a",
+                    gx - 4,
                     ry - 1,
-                    13,
+                    14,
                     1
                 )
                 p(
                     _G,
                     GN,
-                    gx,
-                    ry,
-                    8,
-                    1
-                )
-                p(
-                    _G,
-                    "#1c2026",
-                    __ADD(gx, 2),
-                    __ADD(ry, 3),
-                    3,
-                    3
-                )
-                p(
-                    _G,
-                    "#22262a",
-                    __ADD(gx, 10),
-                    ry - 1,
-                    7,
-                    3
-                )
-                p(
-                    _G,
-                    "#40464c",
-                    __ADD(gx, 10),
-                    ry - 1,
-                    7,
-                    1
-                )
-                p(
-                    _G,
-                    GN,
-                    __ADD(gx, 15),
-                    ry,
-                    2,
+                    gx - 1,
+                    __ADD(ry, 1),
+                    9,
                     1
                 )
                 p(
                     _G,
                     GN2,
-                    __ADD(gx, 16),
+                    gx,
+                    __ADD(ry, 1),
+                    2,
+                    1
+                )
+                p(
+                    _G,
+                    "#1a1e22",
+                    __ADD(gx, 2),
+                    __ADD(ry, 4),
+                    3,
+                    3
+                )
+                p(
+                    _G,
+                    "#20262a",
+                    __ADD(gx, 10),
                     ry,
+                    9,
+                    3
+                )
+                p(
+                    _G,
+                    "#3c444a",
+                    __ADD(gx, 10),
+                    ry,
+                    9,
+                    1
+                )
+                p(
+                    _G,
+                    "#14181a",
+                    __ADD(gx, 18),
+                    ry - 1,
+                    2,
+                    5
+                )
+                p(
+                    _G,
+                    GN,
+                    __ADD(gx, 18),
+                    __ADD(ry, 1),
                     1,
                     1
                 )
                 p(
                     _G,
-                    "#1c2026",
+                    "#1a1e22",
                     __ADD(gx, 1),
                     ry - 3,
                     6,
@@ -7070,10 +7334,10 @@ function drGun2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    "#2a2e30",
+                    "#c48a6a",
                     __ADD(gx, 8),
                     __ADD(ry, 1),
-                    4,
+                    3,
                     3
                 )
             end
@@ -7658,13 +7922,14 @@ function drCar2(self, p, f, m, i)
     local dx = ____carMove_result_47.dx
     local dy = ____carMove_result_47.dy
     local ph = ____carMove_result_47.ph
-    local G0 = "#2e3420"
-    local G1 = "#4e5836"
-    local G2 = "#6a7648"
-    local G3 = "#8a9862"
+    local G0 = "#46482a"
+    local G1 = "#6e7042"
+    local G2 = "#8c8e58"
+    local G3 = "#acae76"
     local T0 = "#16181c"
     local T1 = "#2a2e34"
     local T2 = "#4a5058"
+    local T3 = "#6a727c"
     local YL = "#e2a62a"
     local ____temp_48
     if m == "atk" then
@@ -7677,170 +7942,234 @@ function drCar2(self, p, f, m, i)
     p(
         _G,
         "#2a2628",
-        dx + 9,
-        -4 + y,
+        dx + 8,
+        -6 + y,
         1,
-        14
+        18
     )
     p(
         _G,
-        "#d8822a",
-        dx + 8,
-        -6 + y,
+        T3,
+        dx + 7,
+        -8 + y,
         3,
         3
     )
     p(
         _G,
         G1,
+        dx + 10,
+        5 + y,
+        23,
+        11
+    )
+    p(
+        _G,
+        G1,
         dx + 11,
-        6 + y,
+        3 + y,
         20,
-        10
+        2
     )
     p(
         _G,
         G1,
         dx + 13,
-        4 + y,
-        15,
-        2
-    )
-    p(
-        _G,
-        G2,
-        dx + 13,
-        4 + y,
-        15,
+        2 + y,
+        16,
         1
     )
     p(
         _G,
-        G3,
-        dx + 15,
-        4 + y,
-        6,
+        G1,
+        dx + 16,
+        1 + y,
+        10,
         1
     )
     p(
         _G,
-        G0,
-        dx + 11,
-        14 + y,
-        20,
-        2
-    )
-    p(
-        _G,
-        G0,
-        dx + 11,
+        G1,
+        dx + 33,
         7 + y,
         2,
         8
     )
     p(
         _G,
-        "#14181a",
-        dx + 20,
-        7 + y,
-        6,
-        4
+        G2,
+        dx + 13,
+        2 + y,
+        18,
+        1
     )
     p(
         _G,
-        "#5a8a9a",
-        dx + 21,
-        8 + y,
-        4,
+        G3,
+        dx + 16,
+        1 + y,
+        8,
+        1
+    )
+    p(
+        _G,
+        G2,
+        dx + 11,
+        4 + y,
+        3,
+        6
+    )
+    p(
+        _G,
+        G0,
+        dx + 10,
+        14 + y,
+        24,
         2
     )
     p(
         _G,
-        "#c8e8f0",
+        G0,
+        dx + 10,
+        6 + y,
+        2,
+        8
+    )
+    p(
+        _G,
+        "#101418",
         dx + 21,
-        8 + y,
-        1,
+        5 + y,
+        7,
+        4
+    )
+    p(
+        _G,
+        "#6a9ab0",
+        dx + 22,
+        6 + y,
+        5,
+        2
+    )
+    p(
+        _G,
+        "#e0f4fa",
+        dx + 22,
+        6 + y,
+        2,
         1
     )
     p(
         _G,
         T1,
-        dx + 8,
-        8 + y,
+        dx + 7,
+        7 + y,
         5,
-        6
+        7
     )
     p(
         _G,
         "#d8822a",
-        dx + 9,
-        10 + y,
-        2,
-        2
-    )
-    local bx = dx + 31 - rcl
-    p(
-        _G,
-        T1,
-        bx - 2,
-        8 + y,
-        4,
-        6
-    )
-    p(
-        _G,
-        "#d8822a",
-        bx - 2,
+        dx + 8,
         9 + y,
-        2,
-        4
+        3,
+        3
     )
     p(
         _G,
         T2,
-        bx + 2,
-        9 + y,
-        14,
-        4
+        dx + 8,
+        8 + y,
+        3,
+        1
+    )
+    local bx = dx + 33 - rcl
+    p(
+        _G,
+        T1,
+        bx - 1,
+        6 + y,
+        4,
+        8
     )
     p(
         _G,
-        "#6a727c",
-        bx + 2,
-        9 + y,
-        14,
+        "#d8822a",
+        bx,
+        7 + y,
+        2,
+        6
+    )
+    p(
+        _G,
+        "#f2b060",
+        bx,
+        7 + y,
+        1,
+        2
+    )
+    p(
+        _G,
+        T2,
+        bx + 3,
+        7 + y,
+        15,
+        6
+    )
+    p(
+        _G,
+        T3,
+        bx + 3,
+        7 + y,
+        15,
+        1
+    )
+    p(
+        _G,
+        T1,
+        bx + 3,
+        12 + y,
+        15,
         1
     )
     p(
         _G,
         T0,
-        bx + 15,
-        8 + y,
-        4,
-        6
+        bx + 17,
+        6 + y,
+        5,
+        8
     )
     p(
         _G,
         T2,
-        bx + 16,
+        bx + 18,
+        7 + y,
+        3,
+        6
+    )
+    p(
+        _G,
+        T0,
+        bx + 19,
         9 + y,
         2,
-        4
+        2
     )
     p(
         _G,
         G1,
         dx + 3,
         16 + y,
-        45,
-        8
+        46,
+        9
     )
     p(
         _G,
         G2,
         dx + 4,
         16 + y,
-        43,
+        44,
         2
     )
     p(
@@ -7848,122 +8177,176 @@ function drCar2(self, p, f, m, i)
         G3,
         dx + 6,
         16 + y,
-        12,
+        14,
         1
     )
     p(
         _G,
         G0,
         dx + 3,
-        22 + y,
-        45,
+        23 + y,
+        46,
         2
     )
     p(
         _G,
+        G1,
+        dx + 48,
+        18 + y,
+        3,
+        6
+    )
+    p(
+        _G,
         G0,
-        dx + 8,
+        dx + 9,
         18 + y,
         8,
-        3
+        4
+    )
+    p(
+        _G,
+        G2,
+        dx + 10,
+        19 + y,
+        6,
+        2
     )
     p(
         _G,
         "#c8a040",
-        dx + 10,
+        dx + 12,
         19 + y,
-        4,
-        1
-    )
-    p(
-        _G,
-        "#d8822a",
-        dx + 44,
-        17 + y,
-        3,
+        2,
         2
     )
     p(
         _G,
         T1,
-        dx + 46,
-        22 + y,
+        dx + 47,
+        20 + y,
         6,
+        11
+    )
+    p(
+        _G,
+        "#9aa2aa",
+        dx + 48,
+        21 + y,
+        4,
         9
     )
     p(
         _G,
-        "#8a929a",
-        dx + 47,
-        23 + y,
-        4,
-        7
-    )
-    p(
-        _G,
-        "#b8c0c8",
-        dx + 47,
-        23 + y,
+        "#c8d0d6",
+        dx + 48,
+        21 + y,
         1,
-        7
+        9
     )
     p(
         _G,
-        T1,
-        dx + 47,
-        26 + y,
+        T2,
+        dx + 48,
+        25 + y,
         4,
         1
     )
     p(
         _G,
+        "#fff0b0",
+        dx + 50,
+        22 + y,
+        2,
+        2
+    )
+    disc(
+        _G,
+        p,
         T0,
-        dx + 2,
-        24 + y,
-        46,
-        14
+        dx + 7,
+        32 + y,
+        7
+    )
+    disc(
+        _G,
+        p,
+        T0,
+        dx + 43,
+        32 + y,
+        7
+    )
+    p(
+        _G,
+        T0,
+        dx + 7,
+        25 + y,
+        36,
+        15
+    )
+    disc(
+        _G,
+        p,
+        T1,
+        dx + 7,
+        32 + y,
+        6
+    )
+    disc(
+        _G,
+        p,
+        T1,
+        dx + 43,
+        32 + y,
+        6
     )
     p(
         _G,
         T1,
-        dx + 3,
-        25 + y,
-        44,
-        12
+        dx + 7,
+        26 + y,
+        36,
+        13
     )
     do
         local k = 0
-        while k < 23 do
+        while k < 24 do
             local xx = dx + 3 + __MOD(
                 __ADD(k * 2, ph),
-                46
+                44
             )
             p(
                 _G,
-                T0,
+                "#3a3e46",
                 xx,
-                25 + y,
+                26 + y,
                 1,
                 1
             )
             p(
                 _G,
-                T0,
+                "#3a3e46",
                 xx,
-                36 + y,
+                37 + y,
                 1,
                 1
             )
             k = k + 1
         end
     end
-    for ____, wx in ipairs({10, 20, 30, 40}) do
+    for ____, wx in ipairs({
+        9,
+        18,
+        27,
+        36,
+        44
+    }) do
         disc(
             _G,
             p,
             T0,
             dx + wx,
-            31 + y,
+            32 + y,
             4
         )
         disc(
@@ -7971,29 +8354,29 @@ function drCar2(self, p, f, m, i)
             p,
             T2,
             dx + wx,
-            31 + y,
+            32 + y,
             3
         )
         disc(
             _G,
             p,
-            "#6a727c",
+            T3,
             dx + wx,
-            31 + y,
+            32 + y,
             1
         )
     end
     do
         local k = 0
         while k < 4 do
-            local xx = dx + 14 + k * 5
+            local xx = dx + 12 + k * 5
             do
                 local r = 0
-                while r < 5 do
+                while r < 6 do
                     p(
                         _G,
-                        YL,
-                        xx + 4 - r,
+                        __T(__MOD(k, 2)) and "#c88a1a" or YL,
+                        xx + 5 - r,
                         27 + y + r,
                         3,
                         1
@@ -19057,7 +19440,7 @@ function splatC(self, C)
                             do
                                 local f = v(_G, X, Y) + (R0(_G) - 0.5) * 0.12
                                 if f <= 0 then
-                                    goto __continue638
+                                    goto __continue640
                                 end
                                 local ____p_144 = p
                                 local ____G_143 = _G
@@ -19075,7 +19458,7 @@ function splatC(self, C)
                                 end
                                 ____p_144(____G_143, ____temp_142, cx + X, cy + Y)
                             end
-                            ::__continue638::
+                            ::__continue640::
                             X = X + 1
                         end
                     end
@@ -20314,7 +20697,7 @@ function fill(self, B, list)
     for ____, e in ipairs(list) do
         do
             if __T(e.dead) then
-                goto __continue724
+                goto __continue726
             end
             local ____B_index_158 = B[clamp(
                 _G,
@@ -20329,7 +20712,7 @@ function fill(self, B, list)
             ) * BW + 1]
             ____B_index_158[#____B_index_158 + 1] = e
         end
-        ::__continue724::
+        ::__continue726::
     end
 end
 ---
@@ -20374,7 +20757,7 @@ function nearest(self, B, x, y, R, filter)
                     for ____, e in ipairs(B[cx + cy * BW + 1]) do
                         do
                             if __T(e.dead) or __T(filter) and not __T(filter(_G, e)) then
-                                goto __continue732
+                                goto __continue734
                             end
                             local dx = e.x - x
                             local dy = e.y - y
@@ -20384,7 +20767,7 @@ function nearest(self, B, x, y, R, filter)
                                 best = e
                             end
                         end
-                        ::__continue732::
+                        ::__continue734::
                     end
                     cx = cx + 1
                 end
@@ -20967,7 +21350,7 @@ function unitStrike(self, u)
             for ____, e in __TS__Iterator(G.enemies) do
                 do
                     if e == t or __T(e.dead) or __T(e.fly) then
-                        goto __continue831
+                        goto __continue833
                     end
                     if hyp(_G, e.x - t.x, e.y - t.y) < R2 then
                         hitEnemy(_G, e, u.dmg * mul)
@@ -21012,7 +21395,7 @@ function unitStrike(self, u)
                         end
                     end
                 end
-                ::__continue831::
+                ::__continue833::
             end
             if u.kind == "goose" then
                 if not __T(t.boss) then
@@ -21212,7 +21595,7 @@ function updTurrets(self, dt)
             do
                 local tu = G.tur[i + 1]
                 if not __T(tu) then
-                    goto __continue863
+                    goto __continue865
                 end
                 tu.cd = tu.cd - dt
                 tu.rec = math.max(0, tu.rec - dt)
@@ -21232,19 +21615,19 @@ function updTurrets(self, dt)
                     for ____, e in __TS__Iterator(G.enemies) do
                         do
                             if __T(e.dead) or k == "flame" and __T(e.fly) then
-                                goto __continue866
+                                goto __continue868
                             end
                             local dx = e.x - ox
                             local dy = aimY(_G, e) - sy
                             if dx < 0 or dx * dx + dy * dy > R * R then
-                                goto __continue866
+                                goto __continue868
                             end
                             if __LT(e.x, bx) then
                                 bx = e.x
                                 best = e
                             end
                         end
-                        ::__continue866::
+                        ::__continue868::
                     end
                     tu.tgt = best
                 end
@@ -21267,7 +21650,7 @@ function updTurrets(self, dt)
                                 for ____, e in __TS__Iterator(G.enemies) do
                                     do
                                         if __T(e.dead) or __TS__ArrayIncludes(hits, e) then
-                                            goto __continue875
+                                            goto __continue877
                                         end
                                         local dx = e.x - last.x
                                         local dy = e.y - last.y
@@ -21277,7 +21660,7 @@ function updTurrets(self, dt)
                                             nb = e
                                         end
                                     end
-                                    ::__continue875::
+                                    ::__continue877::
                                 end
                                 if not __T(nb) then
                                     break
@@ -21322,7 +21705,7 @@ function updTurrets(self, dt)
                             }
                         )
                     end
-                    goto __continue863
+                    goto __continue865
                 end
                 if __T(t) and not __T(t.dead) then
                     local want = clamp(
@@ -21373,7 +21756,7 @@ function updTurrets(self, dt)
                             for ____, e in __TS__Iterator(G.enemies) do
                                 do
                                     if __T(e.dead) or __T(e.fly) then
-                                        goto __continue887
+                                        goto __continue889
                                     end
                                     local dx = e.x - ox
                                     local dy = aimY(_G, e) - sy
@@ -21382,7 +21765,7 @@ function updTurrets(self, dt)
                                         hitEnemy(_G, e, dm)
                                     end
                                 end
-                                ::__continue887::
+                                ::__continue889::
                             end
                         end
                         local ____temp_204
@@ -21469,7 +21852,7 @@ function updTurrets(self, dt)
                     end
                 end
             end
-            ::__continue863::
+            ::__continue865::
             i = i + 1
         end
     end
@@ -21506,7 +21889,7 @@ function updRockets(self, dt)
             if __GT(r.delay, 0) then
                 r.delay = r.delay - dt
                 r.a = math.atan(r.vy, r.vx)
-                goto __continue903
+                goto __continue905
             end
             r.life = r.life - dt
             if __T(r.t) and not __T(r.t.dead) then
@@ -21549,7 +21932,7 @@ function updRockets(self, dt)
                 for ____, e in __TS__Iterator(G.enemies) do
                     do
                         if __T(e.dead) then
-                            goto __continue908
+                            goto __continue910
                         end
                         local dd = hyp(
                             _G,
@@ -21560,7 +21943,7 @@ function updRockets(self, dt)
                             hitEnemy(_G, e, r.dmg * (1 - dd / 76))
                         end
                     end
-                    ::__continue908::
+                    ::__continue910::
                 end
                 burst(
                     _G,
@@ -21588,7 +21971,7 @@ function updRockets(self, dt)
                 })
             end
         end
-        ::__continue903::
+        ::__continue905::
     end
     G.rk = __CM(
         G.rk,
@@ -21694,7 +22077,7 @@ function update(self, dt)
                     do
                         local b = G.grid[r + 1][c + 1]
                         if not __T(b) then
-                            goto __continue931
+                            goto __continue933
                         end
                         local d = UNIT[__IX(b.type)]
                         if __T(G.cheer) then
@@ -21703,7 +22086,7 @@ function update(self, dt)
                                 ____jo_211 = 0
                             end
                             b.pulse = math.max(0, ____jo_211 - dt)
-                            goto __continue931
+                            goto __continue933
                         end
                         b.timer = b.timer + dt
                         if __GE(b.timer, d.every) then
@@ -21724,7 +22107,7 @@ function update(self, dt)
                         end
                         b.pulse = math.max(0, ____jo_212 - dt)
                     end
-                    ::__continue931::
+                    ::__continue933::
                     c = c + 1
                 end
             end
@@ -21739,7 +22122,7 @@ function update(self, dt)
     for ____, u in __TS__Iterator(G.units) do
         do
             if __T(u.dead) then
-                goto __continue938
+                goto __continue940
             end
             local A = ANIM[__IX(u.kind)]
             u.cd = u.cd - dt
@@ -21856,7 +22239,7 @@ function update(self, dt)
                         }
                     )
                 end
-                goto __continue938
+                goto __continue940
             end
             if __GE(u.atkT, 0) then
                 halt(_G, u)
@@ -21868,7 +22251,7 @@ function update(self, dt)
                 if __GE(u.atkT, A.dur) then
                     u.atkT = -1
                 end
-                goto __continue938
+                goto __continue940
             end
             if __LE(u.rt, 0) or not __T(u.tgt) or __T(u.tgt.dead) then
                 u.rt = 0.3
@@ -21950,17 +22333,17 @@ function update(self, dt)
             end
             if __GT(u.x, W + 30) then
                 u.dead = true
-                goto __continue938
+                goto __continue940
             end
             u.y = clamp(_G, u.y, FIELD_T + 24, FIELD_B - 6)
         end
-        ::__continue938::
+        ::__continue940::
     end
     local sf = __GT(G.slow, 0) and 0.4 or 1
     for ____, e in __TS__Iterator(G.enemies) do
         do
             if __T(e.dead) then
-                goto __continue964
+                goto __continue966
             end
             local A = ANIM[__IX(e.kind)]
             e.cd = e.cd - dt
@@ -21977,7 +22360,7 @@ function update(self, dt)
                 if __GE(e.atkT, A.dur) then
                     e.atkT = -1
                 end
-                goto __continue964
+                goto __continue966
             end
             if __GT(e.slowT, 0) then
                 e.slowT = e.slowT - dt
@@ -22002,7 +22385,7 @@ function update(self, dt)
                         startAtk(_G, e, "fence")
                     end
                 end
-                goto __continue964
+                goto __continue966
             end
             e.rt = e.rt - dt
             if __LE(e.rt, 0) or not __T(e.tgt) or __T(e.tgt.dead) then
@@ -22067,7 +22450,7 @@ function update(self, dt)
             end
             e.y = clamp(_G, e.y, FIELD_T + 24, FIELD_B - 6)
         end
-        ::__continue964::
+        ::__continue966::
     end
     updTurrets(_G, dt)
     updRockets(_G, dt)
@@ -22075,12 +22458,12 @@ function update(self, dt)
         do
             if __GT(p.delay, 0) then
                 p.delay = p.delay - dt
-                goto __continue983
+                goto __continue985
             end
             local t = p.t
             if __T(t.dead) then
                 p.dead = true
-                goto __continue983
+                goto __continue985
             end
             local dx = t.x - p.x
             local dy = aimY(_G, t) - p.y
@@ -22103,7 +22486,7 @@ function update(self, dt)
                 p.a = math.atan(dy, dx)
             end
         end
-        ::__continue983::
+        ::__continue985::
     end
     for ____, q in __TS__Iterator(G.parts) do
         q.x = q.x + q.vx * dt
@@ -23419,7 +23802,7 @@ function kit(self, g, R)
                                 8,
                                 3
                             )
-                            goto __continue1387
+                            goto __continue1389
                         end
                         px(
                             _G,
@@ -23452,7 +23835,7 @@ function kit(self, g, R)
                             2
                         )
                     end
-                    ::__continue1387::
+                    ::__continue1389::
                 end
                 if __T(burnt) then
                     px(
@@ -24778,17 +25161,17 @@ function kit(self, g, R)
                             while xx < w - 3 do
                                 do
                                     if __T(__MOD(xx + yy, 6)) and __T(__MOD(xx - yy + 300, 6)) then
-                                        goto __continue1455
+                                        goto __continue1457
                                     end
                                     if hyp(
                                         _G,
                                         __ADD(x, xx) - hx,
                                         (__ADD(y, yy) - hy) * 1.3
                                     ) < 7 then
-                                        goto __continue1455
+                                        goto __continue1457
                                     end
                                     if torn and xx > w * 0.75 and yy < 18 then
-                                        goto __continue1455
+                                        goto __continue1457
                                     end
                                     px(
                                         _G,
@@ -24802,7 +25185,7 @@ function kit(self, g, R)
                                         1
                                     )
                                 end
-                                ::__continue1455::
+                                ::__continue1457::
                                 xx = xx + 1
                             end
                         end
@@ -25968,7 +26351,7 @@ function paintBG(self)
                 while x < WF do
                     do
                         if R(_G) < 0.15 then
-                            goto __continue1540
+                            goto __continue1542
                         end
                         do
                             local kk = 0
@@ -25978,7 +26361,7 @@ function paintBG(self)
                                     while j < 4 do
                                         do
                                             if R(_G) < 0.18 then
-                                                goto __continue1545
+                                                goto __continue1547
                                             end
                                             px(
                                                 _G,
@@ -25989,7 +26372,7 @@ function paintBG(self)
                                                 1
                                             )
                                         end
-                                        ::__continue1545::
+                                        ::__continue1547::
                                         j = j + 1
                                     end
                                 end
@@ -25997,7 +26380,7 @@ function paintBG(self)
                             end
                         end
                     end
-                    ::__continue1540::
+                    ::__continue1542::
                     x = x + 56
                 end
             end
@@ -26977,7 +27360,7 @@ function paintBG(self)
             do
                 local ly = __MOD(y - FT, LN)
                 if ly < LN * 0.14 or ly > LN * 0.88 then
-                    goto __continue1646
+                    goto __continue1648
                 end
                 px(
                     _G,
@@ -27012,7 +27395,7 @@ function paintBG(self)
                     2
                 )
             end
-            ::__continue1646::
+            ::__continue1648::
             y = y + 24
         end
     end
@@ -28254,7 +28637,7 @@ function drawBossWarn(self)
             do
                 local al = (0.32 - k * 0.05) * a * (0.45 + 0.55 * bl)
                 if al <= 0 then
-                    goto __continue1770
+                    goto __continue1772
                 end
                 ctx.fillStyle = ("rgba(255,30,20," .. __TS__NumberToFixed(al, 3)) .. ")"
                 local d = k * 7
@@ -28263,7 +28646,7 @@ function drawBossWarn(self)
                 ctx:fillRect(d, 0, 7, H)
                 ctx:fillRect(W - d - 7, 0, 7, H)
             end
-            ::__continue1770::
+            ::__continue1772::
             k = k + 1
         end
     end
@@ -29067,7 +29450,7 @@ function draw(self)
                 local y = laneY(_G, i)
                 if __T(tu) then
                     drawTurret(_G, i, tu, tt)
-                    goto __continue1826
+                    goto __continue1828
                 end
                 if __LT(
                     turCount(_G),
@@ -29122,7 +29505,7 @@ function draw(self)
                     )
                 end
             end
-            ::__continue1826::
+            ::__continue1828::
             i = i + 1
         end
     end
@@ -29365,7 +29748,7 @@ function draw(self)
     for ____, e in __TS__Iterator(G.enemies) do
         do
             if not __T(e.fly) then
-                goto __continue1858
+                goto __continue1860
             end
             P(
                 _G,
@@ -29377,12 +29760,12 @@ function draw(self)
             )
             drawEnt(_G, e, -27 * SC)
         end
-        ::__continue1858::
+        ::__continue1860::
     end
     for ____, p in __TS__Iterator(G.proj) do
         do
             if __GT(p.delay, 0) then
-                goto __continue1861
+                goto __continue1863
             end
             local ____jo_413 = p.a
             if not __T(____jo_413) then
@@ -29454,7 +29837,7 @@ function draw(self)
                 )
             end
         end
-        ::__continue1861::
+        ::__continue1863::
     end
     for ____, a in __TS__Iterator(G.ep) do
         P(
@@ -29616,7 +29999,7 @@ function draw(self)
     for ____, q in __TS__Iterator(G.parts) do
         do
             if __T(q.fire) then
-                goto __continue1876
+                goto __continue1878
             end
             local ____temp_418
             if q.g == 0 then
@@ -29647,7 +30030,7 @@ function draw(self)
                 )
             end
         end
-        ::__continue1876::
+        ::__continue1878::
     end
     for ____, g in __TS__Iterator(G.rings) do
         local k = 1 - g.life / g.max
