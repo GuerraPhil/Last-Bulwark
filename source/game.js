@@ -384,7 +384,7 @@ function drScav3(p,f,m,i){// 参考图1：灰色重型圆盔+两颗黄灯、黑�
       p('#101215',cx,hy+5,8,2);p(YL,cx+1,hy+5,6,1);p(YL2,cx+2,hy+5,2,1);p('#585e66',cx-3,hy+8,12,1);
       for(let k=0;k<4;k++)p('#2a2e34',cx+k*2,hy+10,1,2);p('#c4cad0',cx+7,hy+3,1,1);p('#c4cad0',cx-3,hy+3,1,1);p('#c4cad0',cx+7,hy+11,1,1);p('#c4cad0',cx-3,hy+11,1,1);
       // 左侧耳麦 + 黄灯
-      p('#101215',cx-9,hy-4,3,6);p(M2,cx-8,hy-4,1,5);p('#101215',cx-14,hy+1,11,11);p('#101215',cx-13,hy,9,13);p('#3a3e44',cx-13,hy+1,9,11);p('#3a3e44',cx-12,hy+1,7,1);p(M1,cx-12,hy+2,7,9);p(M2,cx-12,hy+2,7,1);for(const [qx,qy] of [[cx-13,hy+1],[cx-5,hy+1],[cx-13,hy+11],[cx-5,hy+11]])p('#101215',qx,qy,1,1);p(YL0,cx-11,hy+4,5,5);p(YL,cx-10,hy+5,3,3);p(YL2,cx-10,hy+5,1,1);},
+      p('#101215',cx-9,hy-4,3,7);p(M2,cx-8,hy-4,1,6);p('#101215',cx-12,hy+3,8,8);p('#101215',cx-11,hy+2,6,10);p('#3a3e44',cx-11,hy+3,6,8);p(M1,cx-10,hy+4,4,6);p(M2,cx-10,hy+4,4,1);for(const [qx,qy] of [[cx-11,hy+3],[cx-6,hy+3],[cx-11,hy+10],[cx-6,hy+10]])p('#101215',qx,qy,1,1);p(YL0,cx-10,hy+6,3,3);p(YL,cx-9,hy+6,1,2);p(YL2,cx-9,hy+6,1,1);},
     post:c=>{const [aF,wA]=SWG3(c),h=arm(p,c.cx+2,c.sh,aF,5,D1,M1,'#1c1a18');const w=weap(p,h,wA,11,'#3a2a1a','#6a5038',3);
       // 大圆柱锤头：灰色 + 两道黄纹
       ln(p,'#121418',w.x-w.nx*6,w.y-w.ny*6,w.x+w.nx*6,w.y+w.ny*6,11);ln(p,'#4e545c',w.x-w.nx*5,w.y-w.ny*5,w.x+w.nx*5,w.y+w.ny*5,9);

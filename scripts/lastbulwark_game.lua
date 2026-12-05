@@ -10124,7 +10124,7 @@ function drScav3(self, p, f, m, i)
                     cx - 9,
                     hy - 4,
                     3,
-                    6
+                    7
                 )
                 p(
                     _G,
@@ -10132,72 +10132,64 @@ function drScav3(self, p, f, m, i)
                     cx - 8,
                     hy - 4,
                     1,
-                    5
+                    6
                 )
                 p(
                     _G,
                     "#101215",
-                    cx - 14,
-                    __ADD(hy, 1),
-                    11,
-                    11
-                )
-                p(
-                    _G,
-                    "#101215",
-                    cx - 13,
-                    hy,
-                    9,
-                    13
-                )
-                p(
-                    _G,
-                    "#3a3e44",
-                    cx - 13,
-                    __ADD(hy, 1),
-                    9,
-                    11
-                )
-                p(
-                    _G,
-                    "#3a3e44",
                     cx - 12,
-                    __ADD(hy, 1),
-                    7,
-                    1
+                    __ADD(hy, 3),
+                    8,
+                    8
+                )
+                p(
+                    _G,
+                    "#101215",
+                    cx - 11,
+                    __ADD(hy, 2),
+                    6,
+                    10
+                )
+                p(
+                    _G,
+                    "#3a3e44",
+                    cx - 11,
+                    __ADD(hy, 3),
+                    6,
+                    8
                 )
                 p(
                     _G,
                     M1,
-                    cx - 12,
-                    __ADD(hy, 2),
-                    7,
-                    9
+                    cx - 10,
+                    __ADD(hy, 4),
+                    4,
+                    6
                 )
                 p(
                     _G,
                     M2,
-                    cx - 12,
-                    __ADD(hy, 2),
-                    7,
+                    cx - 10,
+                    __ADD(hy, 4),
+                    4,
                     1
                 )
                 for ____, ____value in ipairs({
                     {
-                        cx - 13,
-                        __ADD(hy, 1)
+                        cx - 11,
+                        __ADD(hy, 3)
                     },
                     {
-                        cx - 5,
-                        __ADD(hy, 1)
+                        cx - 6,
+                        __ADD(hy, 3)
                     },
                     {
-                        cx - 13,
-                        __ADD(hy, 11)
+                        cx - 11,
+                        __ADD(hy, 10)
                     },
                     {
-                        cx - 5,
-                        __ADD(hy, 11)
+                        cx - 6,
+                        __ADD(hy, 10)
                     }
                 }) do
                     local qx = ____value[1]
@@ -10214,24 +10206,24 @@ function drScav3(self, p, f, m, i)
                 p(
                     _G,
                     YL0,
-                    cx - 11,
-                    __ADD(hy, 4),
-                    5,
-                    5
-                )
-                p(
-                    _G,
-                    YL,
                     cx - 10,
-                    __ADD(hy, 5),
+                    __ADD(hy, 6),
                     3,
                     3
                 )
                 p(
                     _G,
+                    YL,
+                    cx - 9,
+                    __ADD(hy, 6),
+                    1,
+                    2
+                )
+                p(
+                    _G,
                     YL2,
-                    cx - 10,
-                    __ADD(hy, 5),
+                    cx - 9,
+                    __ADD(hy, 6),
                     1,
                     1
                 )
