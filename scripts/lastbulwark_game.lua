@@ -5261,35 +5261,51 @@ function drShield1(self, p, f, m, i)
                     _G,
                     "#1a1418",
                     __ADD(cx, 1),
-                    __ADD(hy, 8),
+                    __ADD(hy, 9),
                     2,
-                    3
+                    2
                 )
                 p(
                     _G,
                     "#1a1418",
                     __ADD(cx, 5),
-                    __ADD(hy, 8),
+                    __ADD(hy, 9),
                     2,
-                    3
+                    2
                 )
                 p(
                     _G,
-                    "#ec948a",
-                    __ADD(cx, 5),
+                    RD,
+                    cx - 4,
                     __ADD(hy, 11),
-                    2,
+                    11,
+                    5
+                )
+                p(
+                    _G,
+                    "#c4503a",
+                    cx - 2,
+                    __ADD(hy, 11),
+                    7,
                     1
                 )
                 p(
                     _G,
-                    "#ec948a",
-                    cx,
-                    __ADD(hy, 11),
+                    RD0,
+                    cx - 4,
+                    __ADD(hy, 14),
+                    11,
+                    1
+                )
+                p(
+                    _G,
+                    RD0,
+                    cx - 3,
+                    __ADD(hy, 12),
                     1,
-                    1
+                    2
                 )
-                local hg = __ADD(hy, 2)
+                local hg = __ADD(hy, 4)
                 p(
                     _G,
                     HM1,

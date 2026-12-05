@@ -129,9 +129,11 @@ function drShield1(p,f,m,i){// 参考图：灰头盔+青色护目镜、天线、
     head:c=>{const hy=c.hy,cx=c.cx;
       p(SK,cx-4,hy+5,11,9);p(SK,cx-3,hy+14,9,1);p(SK2,cx-4,hy+10,2,4);
       p(HR,cx-6,hy+5,4,6);p(HR,cx-3,hy+5,3,2);p(HR,cx+2,hy+5,2,1);p('#3e2618',cx-6,hy+9,2,2);
-      p('#1a1418',cx+1,hy+8,2,3);p('#1a1418',cx+5,hy+8,2,3);p('#ec948a',cx+5,hy+11,2,1);p('#ec948a',cx,hy+11,1,1);
+      p('#1a1418',cx+1,hy+9,2,2);p('#1a1418',cx+5,hy+9,2,2);
+      // 红围巾拉高到鼻梁：半蒙面
+      p(RD,cx-4,hy+11,11,5);p('#c4503a',cx-2,hy+11,7,1);p(RD0,cx-4,hy+14,11,1);p(RD0,cx-3,hy+12,1,2);
       // 头盔 + 护目镜
-      const hg=hy+2;// 头盔压低
+      const hg=hy+4;// 头盔压低
       p(HM1,cx-9,hg-3,18,8);p(HM1,cx-7,hg-5,14,2);p(HM1,cx-9,hg+5,4,5);p(HM0,cx-9,hg+8,4,2);p(HM2,cx-5,hg-5,8,2);p(HM2,cx-7,hg-3,2,2);p(HM0,cx-9,hg+2,2,3);
       p(HM0,cx-3,hg,13,5);p(V0,cx-2,hg+1,11,3);p(V1,cx-1,hg+1,9,2);p(V2,cx,hg+1,3,1);
       p('#2a2628',cx-9,hg-10,1,8);p('#3a3a42',cx-10,hg-11,2,2);},
