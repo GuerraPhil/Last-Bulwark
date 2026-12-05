@@ -131,15 +131,15 @@ function drShield1(p,f,m,i){// 参考图：灰头盔+青色护目镜、天线、
       p(HR,cx-6,hy+5,4,6);p(HR,cx-3,hy+5,3,2);p(HR,cx+2,hy+5,2,1);p('#3e2618',cx-6,hy+9,2,2);
       p('#1a1418',cx+1,hy+8,2,3);p('#1a1418',cx+5,hy+8,2,3);p('#ec948a',cx+5,hy+11,2,1);p('#ec948a',cx,hy+11,1,1);
       // 头盔 + 护目镜
-      p(HM1,cx-8,hy-2,16,7);p(HM1,cx-6,hy-3,12,1);p(HM1,cx-8,hy+5,3,4);p(HM0,cx-8,hy+7,3,2);p(HM2,cx-5,hy-3,7,2);p(HM0,cx-7,hy+3,2,3);p(HM2,cx-6,hy-1,2,1);
-      p(HM0,cx-3,hy,12,5);p(V0,cx-2,hy+1,10,3);p(V1,cx-1,hy+1,8,2);p(V2,cx,hy+1,3,1);
-      p('#2a2628',cx-8,hy-8,1,8);p('#3a3a42',cx-9,hy-9,2,2);},
-    post:c=>{const cx=c.cx,b=c.b;ln(p,A1,cx+2,c.sh,cx+5+sp,c.sh+3,3);const sx=cx+6+sp,sy=22+b,sw=11,sh=20;
+      p(HM1,cx-9,hy-3,18,8);p(HM1,cx-7,hy-5,14,2);p(HM1,cx-9,hy+5,4,5);p(HM0,cx-9,hy+8,4,2);p(HM2,cx-5,hy-5,8,2);p(HM2,cx-7,hy-3,2,2);p(HM0,cx-9,hy+2,2,3);
+      p(HM0,cx-3,hy,13,5);p(V0,cx-2,hy+1,11,3);p(V1,cx-1,hy+1,9,2);p(V2,cx,hy+1,3,1);
+      p('#2a2628',cx-9,hy-10,1,8);p('#3a3a42',cx-10,hy-11,2,2);},
+    post:c=>{const cx=c.cx,b=c.b;ln(p,A1,cx+2,c.sh,cx+5+sp,c.sh+3,3);const sx=cx+6+sp,sy=21+b,sw=13,sh=23;
       // 大号防暴盾：圆角灰色面板 + 高光 + 铆钉 + 橙色警示条
       p('#20242a',sx,sy+1,sw,sh-2);p('#20242a',sx+1,sy,sw-2,sh);
       p('#7e848c',sx+1,sy+1,sw-2,sh-2);p('#a6acb4',sx+1,sy+1,2,sh-3);p('#5a6068',sx+sw-3,sy+2,2,sh-3);p('#c4c8ce',sx+2,sy+2,3,1);
-      p(OR,sx+3,sy+12,5,2);p(OR,sx+2,sy+sh-5,6,2);p('#b06c18',sx+3,sy+13,5,1);
-      for(const [rx,ry] of [[sx+5,sy+4],[sx+2,sy+8],[sx+6,sy+17]])p('#3e434a',rx,ry,1,1);}});}
+      p(OR,sx+3,sy+13,7,2);p(OR,sx+2,sy+sh-5,8,2);p('#b06c18',sx+3,sy+14,7,1);
+      for(const [rx,ry] of [[sx+6,sy+4],[sx+3,sy+9],[sx+8,sy+18]])p('#3e434a',rx,ry,1,1);}});}
 function drShield2(p,f,m,i){const A0='#25292f',A1='#3e444c',A2='#626a74',A3='#9aa2ac',N0='#14202c',N1='#24384c',N2='#3a5672';
   const sp=m==='atk'?[-1,3,2,1][i]:0,late=m==='atk'&&(i===1||i===2);
   const baton=c=>{const [aB,wA]=SHA(c),h=arm(p,c.cx-3,c.sh,aB,5,A1,A1,'#1c1a18');weap(p,h,wA,10,'#1c2026','#454a52',2);p('#1c1a18',h.x-1.5,h.y-1.5,4,4);};

@@ -5292,65 +5292,65 @@ function drShield1(self, p, f, m, i)
                 p(
                     _G,
                     HM1,
-                    cx - 8,
-                    hy - 2,
-                    16,
-                    7
-                )
-                p(
-                    _G,
-                    HM1,
-                    cx - 6,
+                    cx - 9,
                     hy - 3,
-                    12,
-                    1
+                    18,
+                    8
                 )
                 p(
                     _G,
                     HM1,
-                    cx - 8,
+                    cx - 7,
+                    hy - 5,
+                    14,
+                    2
+                )
+                p(
+                    _G,
+                    HM1,
+                    cx - 9,
                     __ADD(hy, 5),
-                    3,
-                    4
+                    4,
+                    5
                 )
                 p(
                     _G,
                     HM0,
-                    cx - 8,
-                    __ADD(hy, 7),
-                    3,
+                    cx - 9,
+                    __ADD(hy, 8),
+                    4,
                     2
                 )
                 p(
                     _G,
                     HM2,
                     cx - 5,
+                    hy - 5,
+                    8,
+                    2
+                )
+                p(
+                    _G,
+                    HM2,
+                    cx - 7,
                     hy - 3,
-                    7,
+                    2,
                     2
                 )
                 p(
                     _G,
                     HM0,
-                    cx - 7,
-                    __ADD(hy, 3),
+                    cx - 9,
+                    __ADD(hy, 2),
                     2,
                     3
-                )
-                p(
-                    _G,
-                    HM2,
-                    cx - 6,
-                    hy - 1,
-                    2,
-                    1
                 )
                 p(
                     _G,
                     HM0,
                     cx - 3,
                     hy,
-                    12,
+                    13,
                     5
                 )
                 p(
@@ -5358,7 +5358,7 @@ function drShield1(self, p, f, m, i)
                     V0,
                     cx - 2,
                     __ADD(hy, 1),
-                    10,
+                    11,
                     3
                 )
                 p(
@@ -5366,7 +5366,7 @@ function drShield1(self, p, f, m, i)
                     V1,
                     cx - 1,
                     __ADD(hy, 1),
-                    8,
+                    9,
                     2
                 )
                 p(
@@ -5380,16 +5380,16 @@ function drShield1(self, p, f, m, i)
                 p(
                     _G,
                     "#2a2628",
-                    cx - 8,
-                    hy - 8,
+                    cx - 9,
+                    hy - 10,
                     1,
                     8
                 )
                 p(
                     _G,
                     "#3a3a42",
-                    cx - 9,
-                    hy - 9,
+                    cx - 10,
+                    hy - 11,
                     2,
                     2
                 )
@@ -5414,9 +5414,9 @@ function drShield1(self, p, f, m, i)
                     __ADD(cx, 6),
                     sp
                 )
-                local sy = __ADD(22, b)
-                local sw = 11
-                local sh = 20
+                local sy = __ADD(21, b)
+                local sw = 13
+                local sh = 23
                 p(
                     _G,
                     "#20242a",
@@ -5469,8 +5469,8 @@ function drShield1(self, p, f, m, i)
                     _G,
                     OR,
                     __ADD(sx, 3),
-                    __ADD(sy, 12),
-                    5,
+                    __ADD(sy, 13),
+                    7,
                     2
                 )
                 p(
@@ -5478,29 +5478,29 @@ function drShield1(self, p, f, m, i)
                     OR,
                     __ADD(sx, 2),
                     __ADD(sy, sh) - 5,
-                    6,
+                    8,
                     2
                 )
                 p(
                     _G,
                     "#b06c18",
                     __ADD(sx, 3),
-                    __ADD(sy, 13),
-                    5,
+                    __ADD(sy, 14),
+                    7,
                     1
                 )
                 for ____, ____value in ipairs({
                     {
-                        __ADD(sx, 5),
+                        __ADD(sx, 6),
                         __ADD(sy, 4)
                     },
                     {
-                        __ADD(sx, 2),
-                        __ADD(sy, 8)
+                        __ADD(sx, 3),
+                        __ADD(sy, 9)
                     },
                     {
-                        __ADD(sx, 6),
-                        __ADD(sy, 17)
+                        __ADD(sx, 8),
+                        __ADD(sy, 18)
                     }
                 }) do
                     local rx = ____value[1]
