@@ -73,15 +73,36 @@ function torsoBase(p,c,C0,C1,C2){p(C1,c.cx-5,c.ty,11,c.th);p(C1,c.cx-6,c.ty+2,13
 function weap(p,h,deg,len,c0,c1,t=2){const a=deg*D2R,ca=Math.cos(a),sa=Math.sin(a);ln(p,c0,h.x-ca*2,h.y-sa*2,h.x+ca*len,h.y+sa*len,t);ln(p,c1,h.x-ca,h.y-sa,h.x+ca*(len-1),h.y+sa*(len-1),1);return{x:h.x+ca*len,y:h.y+sa*len,ca,sa,nx:-sa,ny:ca};}
 const faceEye=(p,x,y)=>{p('#1c1410',x,y,2,3);p('#ffffff',x,y,1,1);};
 // ---- 拾荒营 ----
-function drScav1(p,f,m,i){const SK='#d0a080',SK2='#a07050',HR='#4a2e1a',S0='#4a3e2e',S1='#7a6a4e',S2='#9a8a66';
-  hum(p,f,m,i,{ca:S1,cs:SK,lb:['#3a3428','#2a251c','#4a2e18','#2a1a0e'],lf:['#5a5040','#463e30','#6a4428','#3a2414'],
-    pre:c=>{arm(p,c.cx-2,c.sh,BKA(c),5,S0,S0,SK2);p('#5a4a32',c.cx-9,c.ty+3,4,6);p('#7a6a4a',c.cx-9,c.ty+3,4,1);ln(p,'#5a4a32',c.cx-7,c.ty+3,c.cx+3,c.ty,1);},
-    body:c=>{torsoBase(p,c,S0,S1,S2);p('#5a6a7a',c.cx-2,c.ty+4,3,3);p('#3a4a5a',c.cx-2,c.ty+4,1,3);p(S0,c.cx+1,c.ty+7,2,2);p('#8a7a5a',c.cx-5,35,11,1);for(let x=c.cx-6;x<c.cx+7;x+=3)p(S0,x,36,1,1);},
-    head:c=>{const hy=c.hy,cx=c.cx;p(SK,cx-6,hy+3,13,11);p(SK,cx-5,hy+2,11,1);p(SK,cx-5,hy+14,11,1);p(SK2,cx-6,hy+9,2,5);
-      p(HR,cx-7,hy,14,5);p(HR,cx-5,hy-1,10,1);p(HR,cx-7,hy+4,3,6);p(HR,cx-3,hy-2,2,1);p(HR,cx+2,hy-2,2,1);p('#6a4628',cx-4,hy,6,1);
-      p('#8a3a2a',cx-7,hy+4,14,2);p('#b05040',cx-3,hy+4,6,1);p('#8a3a2a',cx-9,hy+5,3,2);
-      faceEye(p,cx+3,hy+7);p('#e08a7a',cx+5,hy+10,2,1);p('#7a4a3a',cx+3,hy+12,2,1);p('#8a6a4a',cx-1,hy+10,2,1);},
-    post:c=>{const [aF,wA]=SWG(c),h=arm(p,c.cx+2,c.sh,aF,5,S1,S2,SK);weap(p,h,wA,11,'#5a3a1a','#8a6a42',2);p(SK,h.x-1.5,h.y-1.5,3,3);}});}
+function drScav1(p,f,m,i){// 参考图：银发、耳机天线、黑面罩、橙围巾、深灰夹克、大背包、橙色扳手
+  const SK='#f0c6a4',SK2='#c8987a',H0='#7a7484',H1='#b6b0c0',H2='#d6d2de',H3='#f2f0f6',J0='#262a30',J1='#3a4048',J2='#525a64',OR='#e2992a',OR0='#a8681a',MK='#2c2c32';
+  hum(p,f,m,i,{ca:J1,cs:SK,lb:['#2a2e36','#1e2128','#3a3028','#221a14'],lf:['#363b44','#2a2e36','#4a3e32','#2a2018'],
+    pre:c=>{const cx=c.cx,ty=c.ty;arm(p,cx-2,c.sh,BKA(c),5,J0,J0,SK2);
+      // 大背包 + 底部铺盖卷
+      p('#3a3a3c',cx-13,ty-4,9,13);p('#4e4c4a',cx-12,ty-3,7,11);p('#5e5c58',cx-12,ty-3,7,1);p('#2e2e30',cx-9,ty-1,1,7);p('#6a6660',cx-11,ty+1,3,2);
+      p('#5a3e28',cx-14,ty+8,10,4);p('#7a5638',cx-14,ty+8,10,1);p('#3e2a1a',cx-10,ty+8,1,4);},
+    body:c=>{const cx=c.cx,ty=c.ty;torsoBase(p,c,J0,J1,J2);p(J0,cx+1,ty+3,1,c.th-4);p('#6a727c',cx+2,ty+5,3,3);p(J0,cx+2,ty+7,3,1);
+      p(OR,cx-6,ty-1,13,3);p(OR0,cx-6,ty+1,13,1);p(OR,cx+2,ty+2,3,3);p(OR0,cx+2,ty+4,3,1);
+      p('#1e2126',cx-5,35,11,1);p('#2e323a',cx-6,36,13,1);},
+    head:c=>{const hy=c.hy,cx=c.cx;
+      // 脸 + 面罩
+      p(SK,cx-4,hy+4,11,10);p(SK,cx-3,hy+14,9,1);p(SK2,cx-4,hy+9,2,4);
+      p(MK,cx-2,hy+11,9,4);p('#40404a',cx-1,hy+11,7,1);
+      p('#1a1418',cx,hy+7,2,3);p('#1a1418',cx+5,hy+7,2,3);p('#e8968c',cx+5,hy+10,2,1);p('#e8968c',cx-1,hy+10,1,1);
+      // 蓬松银发：头顶、刘海、两侧翘发
+      p(H1,cx-7,hy-2,15,1);p(H1,cx-8,hy-1,17,5);p(H1,cx-6,hy-3,12,1);p(H1,cx-4,hy-4,3,1);p(H1,cx+2,hy-4,3,1);
+      p(H1,cx+9,hy,2,2);p(H1,cx+9,hy+3,2,2);p(H1,cx+8,hy+5,2,2);
+      p(H1,cx-8,hy+4,4,8);p(H0,cx-8,hy+9,2,4);
+      p(H1,cx-4,hy+4,12,1);p(H1,cx-3,hy+5,2,1);p(H1,cx+1,hy+5,1,1);p(H1,cx+3,hy+5,2,2);p(H1,cx+7,hy+5,1,2);
+      p(H2,cx-5,hy-2,9,2);p(H3,cx-3,hy-2,3,1);p(H2,cx+3,hy+1,5,1);p(H2,cx+9,hy+3,1,1);p(H0,cx-6,hy+3,2,1);
+      // 耳机 + 细天线
+      p('#2a2628',cx-7,hy-3,9,2);p('#2a2628',cx-9,hy-1,2,5);
+      p('#2a2a30',cx-10,hy+4,6,7);p('#44444c',cx-9,hy+5,4,5);p(OR,cx-8,hy+7,2,2);
+      p('#2a2628',cx-11,hy-2,1,7);p('#3a3a42',cx-12,hy-4,2,2);},
+    post:c=>{const sw=SWG(c),aF=c.m==='idle'?50+c.b*4:c.m==='walk'?45+c.sw*14:sw[0],wA=c.m==='idle'?-38+c.b*3:c.m==='walk'?-42+c.sw*8:sw[1],h=arm(p,c.cx+2,c.sh,aF,5,J1,J2,SK);p(OR,c.cx+1,c.sh+1,3,2);
+      const w=weap(p,h,wA,13,'#4a4e56','#7a808a',2);
+      // 开口扳手头：底座 + 两根叉齿
+      p('#c8862a',w.x-2,w.y-2,4,4);p('#ecb262',w.x-2,w.y-2,2,1);
+      for(let k=1;k<=4;k++)for(const sd of [-1,1])p(k===4?OR0:'#c8862a',w.x+w.ca*k+w.nx*sd*2-1,w.y+w.sa*k+w.ny*sd*2-1,2,2);p(SK,h.x-1.5,h.y-1.5,3,3);}});}
 function drScav2(p,f,m,i){const J0='#5e2810',J1='#a4501f',J2='#d0733a',J3='#f2a868',H0='#262b31',H1='#3f464f',H2='#5f6872',H3='#8a939d';
   hum(p,f,m,i,{ca:J1,cs:'#2e2a26',lb:['#28241c','#1a1712','#191715','#0c0b0a'],lf:['#4a4234','#38312a','#2c2824','#141211'],
     pre:c=>{const cx=c.cx;arm(p,cx-2,c.sh,BKA(c),5,J0,J0,'#241f1a');p('#2e2016',cx-11,c.ty-1,6,11);p('#5a3e2a',cx-10,c.ty,5,9);p('#7a5638',cx-10,c.ty,1,8);p('#b08a5a',cx-8,c.ty+4,2,2);p('#46586a',cx-12,c.ty-4,7,4);p('#6a7e92',cx-12,c.ty-4,7,1);},
@@ -505,24 +526,11 @@ function frames(w,h,ox,oy,ax,ay,draw,walk=WALK_P,walkMode='walk',opt){
   return{ax,ay,idle:IDLE_P.map((f,i)=>F(f,'idle',i)),walk:walk.map((f,i)=>F(f,walkMode,i)),atk:[0,1,2,3].map(i=>F(ATK_P,'atk',i)),cheer:opt&&opt.ch?CHEER_P.map((f,i)=>F(f,'cheer',i)):null};
 }
 let SPR=null;
-const REF_SCAV1={"w":68,"h":72,"pal":["#2c1f32","#211429","#927f82","#352c3e","#b1a1a4","#efc7ad","#c1b0b3","#dfd0d1","#d18d79","#784e44","#6d5a5c","#7b686a","#635e69","#d7c8ca","#e8dbda","#9f8e94","#1c1124","#e9a596","#b0724e","#493743","#cdbdbf","#3b3647","#513135","#fdd8b7","#1f1327","#312537","#614245","#8d5f4f","#3c2836","#f3e9e5","#3c3140","#7e7279","#443e4d","#5b4e57","#24172c","#e99e4c","#271b2f","#261c28","#555460","#4d4754"],"d":["......................lVVVVlll......................................",".....................lBBiiBBBil.....................................","..................llliThnTeDDBillllll...............................",".................likZghKhVeZDiBYYYBiill.............................","...............llBTKKKgADgCUUGGGGGGGfYillll.........................","..............lQYehLKheAMEUHHHHHHHHNGCmiYYil........................",".............linKLLhDAfUNHHHHHHHHHHHNUNUUEBBllll....................","............lYAKLLKTDLGHHHHHHHHHHHHHHNUHHEMkkkkil...................","...........liTLLLhenEHHHHHHHHHHHHHHHHHNUHHHHHGCQl...................","...........lAnLLKeePUHHHHHHHHHHHHHHHHHNUUHHUUEDYl...................","..........lAfnLLDAfNHHHHHHHOOHHHHHHHHHHHHNHHHPPiil..................",".........lkhmnLLAMEHHHHHHHHOOHHHHHHHHHHHHUHHHUGgVQl.................",".........liMMhKhZGUHHHHHHddddHHHHHHHHHHHHGGHHHHNEQl.................","........lkDhmhhgVGUHHNNHHOOdOOOHHHHHHHHHHUUHOOHNGAl.................","........lAPmgggAhGGHNGUHHHHHHdOHHHHHHHHHHHUHHOONNMil................","........lgPhennZMGGNUGUHHHHHNHHHHHHHHHHHHUGHHHHNNELil...............",".lll....lhPhgmheMGGGGUHHHHHHNHHHHHNHHHHHHEEHHHHUNNNAl...............","liZl....lnPhVnneMGGGGNHHHHHNHHHHHNNHHHHHHPPNNHHUNNUil...............","lkel....lnPmkVgknEEEEHHHHHNGHHHHNEUHHHHHHffEGNNUUNUeil..............",".lkl...lZhMgADDkAfPPEHHHHHUGNNNUUPEHHHHNUCCPPUUGGUNPfklll...........","..l...lYLfAgnnnVgkgPGHHHHHUEUUUUGfPHHHHUGIILfGGGGGGUEeeBl...........","..lC.lAhPMgfCPEMhADfGNHHNNGEUUUPCCPUNHNPPIIbLEGGGEEEEEEYl...........","..lC.igfeVMMfCEUUgVDCUNNNUGEEEECCIIGUNECPXXIICCEEPCLMZil............","..l..lkDAnMnnMCEUMnkfUHHNUEPPPPPRRRGGEEIIXXIIffEEPPnDll.............","..l...lYZMngnnnfUCMkmUNHUGPCCacIXXRCCPRXXXXIRTDPPPPAl...............","..l....lDMnbISnMUCMkhUNHUGPfCTTCKFUCPRXXXRhIRVDPPPPkl...............",".lil...lDMgSjSVnEfmihGNHUECJSFXKkCXXXXXXFBBFFZiPPPPkl...............",".lll...lDMgSjSVgEfmAMGNNUGCabXXKkCXXXXXXFBiFXkYPPPPkl...............","...ll..lAnmnngVgfmnZmEUNGEGRIXXKiCXXXXXXFBiFFkYPEMfBl...............","...ll..lYVmngVeffmgihEUHGEGXXXXKiCXXXXXXFBBFFkiPGZYll...............","...ll...lkDnmMMMMVDiCEGHUEUFFXXKiCXXXXXXFBBFXAkGUAl.................","...ll...lBknMMMmnDkTCEGNUEGFRXXKiCXXXXXXFBkFXAYGUZl.................","....lll..lYBZDDDkAbCPEEUGEFRRFXFFXXXXXXXXFFRRABGNel......lllllll....","....lAl...lBkZZZkibSPEEUGERRRRXXXXXXXXXXXXXRRiYUNDl.....lYikiBikl...",".....lAllliBQnMmnDiAhfPEGEfZZZDeTeeeeDZeEXXRTBYGCil....lAfGHHNUDkl..","....liiQYYQQQYYYeZiYgfPEGEfkZeDcccccZZZkAIFTkkifnl....lBcGGHHGECAil.","...liZTDegeeZZiaJJJJaeeePEChhKKLLLLLLLLKhnhkkPDAl....liJjIIGEffhDBl.",".llYBeTeVgVVeAYWbbbbJaciMPChhKLfffffffLLKggiQ.lll....YijjjjEKKacAl..",".liKKKKLCCCLnTQBJJbbSSSSJeegnhhKKLLLLLLhhgVil......liAbjjjjWWSEE....",".liKKKLfffCLhniiJJbbSSSSbJagnhhKKLLLLKKhgVeYl......liaSjjjjWWjE.....",".lihhhnmghfLgVDklcWcWaJbSjjjjTTnnnhhnnnVeSJBl......lYJbSSSJcjjjSl...",".lihmmmmVnfLVVDABiBYiAWJSjjjjjbTnnnnngggabal.......lkWbSSSJcjjSJWll.",".likAgggVemmnVDABiDVgVAZeWWSSjjjSbTDcjjSJkl.......licLLSSbbalWWjjWl.","...YiVVnVemhgeDiBkgnnnDTTccSSjjjjjScbjjJaYl......lYQcLLSSbbbWlbjjWl.","...lAmmDVgngeekYknfCmmnAJSJAAeajjjjjjaWAeBBl.....lAbbSbKbbbbbSSjSWl.","...lAmmmnnmgeDYigmPGmmnDJIbZDeeJSjjjSBckTiBl...llBASSSKhKJJbbSSSSll.","...lkggMMMmneZYgfEGCmmneaSKenmmYATSbADnnTkDYl..liJSEPKhZkkkTMbbacBl.","..lYiggnmmMneAknPECmmmnZaSKnKLKAVZbJADnaeiVil..llbSEChhiBlkeMbbcAl..",".lBBkVnnVggViYDgmmmmmmViTKagKjjDPCfEPTShkVVkillkLPPhhYiil.lkkklil...",".lYAeeeDDegVBBenmmmmmmVBTaTnKjjDPGEGPehTYDDiBikLfPfmhYYll..lllll....",".lYhhhmmgnnDQkggnmnnnnAQeeZmKjjAfGGECgmAkiZaZeKffmnkkil.............",".lBhhgmnTnnDBAggnnhhnVABeAgmKjjkfGGEfggkAkaABKKfMnniYll.............",".lBhTeLfngTZYAgnIjjjjjbiZVgnKjjkMfPCmVVAZBBLPMMnniiBl...............",".lBhDZhKgVeZBAnmjjjjjjjWAVnnKjjkMMMMmVVAZkgEEMMgeBell...............",".lYAZnmMneeZBDmmSSSJaaJWAegnmLLBVgVeZVVBYLfPLDZAiBl.................",".lYBehhhhngDBDmmKJceTWkYDVnnmMMiAZDZkVVBYffMhAcIIBl.................","..liTLbbbbKTBAnnDAaRRRKiehKKKMmDmPPLTVemMMMAASIRIYl.................","...lTbbbbbKakBDDZbRXXXIiZghLLMmZLEECaVeMfngYWIIRJkl.................","...lcJbbbbaTeZBYSIFXFRCiDgnMMMmZMCCKeVgMMDZaSIIaAl..................","...llJbbbbaaTciBIRFXXIWBennmmMmkeVDkBDgMhiibIIIll...................","...liZaaaaaaTecAlaIIIcAcDDDDDZDVgVVDZYAheiiZWal.....................","....lBTaaaaaTTecBiabaQAeVeVeDDDnnngVDiZhZBYllll.....................",".....liAZZTTTTTZiBikAZDgnmmnnVVDVVVVVDegDQl.........................","......llYiTTTeciiBBAeVgmmmmmniiYAZDVVVVVVBl.........................","........lBAAkiYllDiDggmmmmmnDBBBDDVVVVVVZil.........................",".........llllll..liVggmMMMmViQYBDeVVVVVDYl..........................","................lYenhhneVnViBlmYiZeeeeeBl...........................","................lYenhhKneAiBl.liBZeeTnTil...........................","................lihKLPPELiBl...lYZnnKKKhBl..........................","................lBhhLCCCKil....lkZTThhhnYl..........................","................lYBBiBYYBil.....liYYYBYBBl..........................","................llllllkAAAl.....llllllllll.........................."],"fx":28,"legY":60,"mid":24};
-// 参考图还原的精灵：调色板 + 逐行字符数据（'.' 为透明），每个美术像素 = 2 个画布像素
-function refFrames(R,sc){const P=4,cw=R.w+P*2,chh=R.h+P*2,rr=K/sc,AL='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  const F=(dx,dy,ls)=>{const c=newC(cw,chh),g=c.getContext('2d');
-    for(let y=0;y<R.h;y++){const row=R.d[y],legs=y>=R.legY;
-      for(const [a,b,sh] of legs?[[0,R.mid,ls],[R.mid,R.w,-ls]]:[[0,R.w,0]]){let x0=a,ch0=row.charAt(a);
-        for(let x=a+1;x<=b;x++){const chx=x<b?row.charAt(x):'#';if(chx!==ch0){if(ch0!=='.'){g.fillStyle=R.pal[AL.indexOf(ch0)];g.fillRect(P+x0+dx+sh,P+y+dy,x-x0,1);}x0=x;ch0=chx;}}}}
-    c.r=rr;c.nohi=true;return{c,w:whiteOf(c)};};
-  return{ax:(P+R.fx)/rr,ay:(P+R.h-1)/rr,
-    idle:[0,0,2,2].map(b=>F(0,b,0)),
-    walk:[[0,2],[-2,0],[0,-2],[-2,0]].map(([b,l])=>F(0,b,l)),
-    atk:[0,2,4,2].map(x=>F(x,0,0)),
-    cheer:[0,-2,-4,-2].map(b=>F(0,b,0))};}
 const KEEP_SPR={rat:1,runner:1,crawler:1,beetle:1,spitter:1,brute:1,king:1,crow:1,chick3:1,goose3:1,rabbit3:1,cow3:1,chick2:1,rabbit2:1,chick1:1,goose1:1,rabbit1:1,cow1:1};
 function sealSet(SP){for(const fr of ['idle','walk','atk','cheer'])if(SP[fr])for(const f of SP[fr]){PF_seal(f.c);PF_seal(f.w);if(f.g)PF_seal(f.g);}}
 function sprDone(k){if(!KEEP_SPR[k])sealSet(SPR[k]);}
 function initSPR(){SPR={};
-  SPR.chick1=refFrames(REF_SCAV1,0.56);sprDone('chick1');
+  SPR.chick1=frames(52,52,6,6,23,50,drScav1,WALK_P,'walk',{ch:1});sprDone('chick1');
   SPR.chick2=frames(52,52,6,6,23,50,drScav2,WALK_P,'walk',{ch:1});sprDone('chick2');
   SPR.chick3=frames(52,52,6,6,23,50,drScav3,WALK_P,'walk',{ch:1});sprDone('chick3');
   SPR.goose1=frames(52,52,6,6,23,50,drShield1,WALK_P,'walk',{ch:1});sprDone('goose1');
@@ -1879,7 +1887,7 @@ function paintMenu(){
   for(let i=0;i<70;i++)MN.ash.push({x:R()*WF,y:R()*HF,v:8+R()*20,s:R()<.3?2:1});
 }
 const MWH=new Map(),mwhite=c=>{if(!MWH.has(c))MWH.set(c,whiteOf(c));return MWH.get(c);};
-function menuSpr(g,key,x,y,s,flip,dark,fr,fi,white){const SP=SPR[key],arr=SP[fr],f=arr[((fi%arr.length)+arr.length)%arr.length],b=f.c,rr=b.r||1,c=b.nohi?b:hiOf(b,Math.max(1,2/rr));
+function menuSpr(g,key,x,y,s,flip,dark,fr,fi,white){const SP=SPR[key],arr=SP[fr],f=arr[((fi%arr.length)+arr.length)%arr.length],b=f.c,rr=b.r||1,c=hiOf(b,Math.max(1,2/rr));
   g.save();g.translate(Math.round(x),Math.round(y));if(flip)g.scale(-1,1);const X=-SP.ax*s,Y=-SP.ay*s,w=b.width/rr*s,h=b.height/rr*s;
   g.drawImage(white?mwhite(c):c,X,Y,w,h);if(dark>0){g.globalAlpha=dark;g.drawImage(mtint(c),X,Y,w,h);}g.restore();}
 function drawMenu(){
@@ -2134,7 +2142,7 @@ function GAME_frame(dt){
 // 预生成主菜单要用到的高清/剪影帧，避免运行时再生成贴图
 function premenu(){
   const keys=['rat','runner','crawler','beetle','spitter','brute','king','crow','chick3','goose3','rabbit3','cow3','chick2','rabbit2'];
-  for(const key of keys){const SP=SPR[key];for(const fr of ['idle','walk','atk'])for(const f of SP[fr]){const b=f.c,rr=b.r||1,c=b.nohi?b:hiOf(b,Math.max(1,2/rr));mtint(c);mwhite(c);PF_tick();}}
+  for(const key of keys){const SP=SPR[key];for(const fr of ['idle','walk','atk'])for(const f of SP[fr]){const b=f.c,rr=b.r||1,c=hiOf(b,Math.max(1,2/rr));mtint(c);mwhite(c);PF_tick();}}
   for(const t of ELIST){darkOf(trimC(SPR[t].idle[0].c));darkOf(SPR[t].idle[0].c);}
   for(const t of TYPES)darkOf(SPR[t+'1'].idle[0].c);
 }
