@@ -109,8 +109,8 @@ function drScav2(p,f,m,i){// 参考图1：宽大焊接方盔+右前橙色观察�
     pre:c=>{const cx=c.cx,ty=c.ty;
       // 背架 + 两块竖立铁板（左后、右后）
       p('#7a4e26',cx-12,ty-2,7,12);p('#a06a34',cx-11,ty-1,5,10);p('#7a4e26',cx-11,ty+4,5,1);
-      p('#1c1a18',cx-15,ty-11,7,15);p('#6a5e50',cx-14,ty-10,5,13);p('#8e8070',cx-14,ty-10,5,1);p('#4a4036',cx-14,ty+2,5,1);p('#2a2420',cx-12,ty-5,1,1);p('#2a2420',cx-12,ty,1,1);
-      p('#1c1a18',cx+7,ty-12,7,14);p('#6a5e50',cx+8,ty-11,5,12);p('#8e8070',cx+8,ty-11,5,1);p('#4a4036',cx+8,ty,5,1);p('#2a2420',cx+10,ty-6,1,1);p('#2a2420',cx+10,ty-2,1,1);
+      p('#1c1a18',cx-15,ty-9,7,13);p('#6a5e50',cx-14,ty-8,5,11);p('#8e8070',cx-14,ty-8,5,1);p('#4a4036',cx-14,ty+2,5,1);p('#2a2420',cx-12,ty-5,1,1);p('#2a2420',cx-12,ty,1,1);
+      p('#1c1a18',cx+7,ty-10,7,12);p('#6a5e50',cx+8,ty-9,5,10);p('#8e8070',cx+8,ty-9,5,1);p('#4a4036',cx+8,ty,5,1);p('#2a2420',cx+10,ty-6,1,1);p('#2a2420',cx+10,ty-2,1,1);
       arm(p,cx-2,c.sh,BKA(c),5,OL0,OL0,'#4a3a2a');},
     body:c=>{const cx=c.cx,ty=c.ty;p(OL1,cx-8,ty,17,c.th+1);p(OL1,cx-9,ty+2,19,c.th-3);p(OL0,cx-9,ty+2,2,c.th-3);p(OL2,cx+7,ty+2,2,c.th-4);
       p('#2a1c10',cx-5,ty+1,12,9);p(OR,cx-4,ty+2,10,7);p(OR0,cx-4,ty+7,10,1);p(OR2,cx-3,ty+2,3,1);p('#8a4e14',cx+1,ty+2,1,6);
@@ -122,8 +122,8 @@ function drScav2(p,f,m,i){// 参考图1：宽大焊接方盔+右前橙色观察�
       p('#2a2420',cx-6,35,13,1);},
     head:c=>{const hy=c.hy,cx=c.cx;
       // 宽大焊接方盔
-      p(M1,cx-8,hy-4,17,18);p(M1,cx-7,hy-5,15,1);p(M2,cx-7,hy-5,15,1);p(M3,cx-5,hy-5,6,1);p(M2,cx-8,hy-4,1,4);p(M0,cx-8,hy+1,2,13);p(M2,cx-5,hy-2,1,10);p(M0,cx-6,hy-1,13,1);
-      p(M0,cx-8,hy+9,17,1);p(M0,cx-2,hy+11,11,1);p('#14161a',cx-8,hy+14,17,1);for(const rx of [cx-6,cx+7])p(M3,rx,hy+11,1,1);p(M3,cx-6,hy+3,1,1);p(M3,cx+7,hy-3,1,1);p(M3,cx-6,hy-3,1,1);
+      p(M1,cx-8,hy-2,17,16);p(M1,cx-7,hy-3,15,1);p(M2,cx-7,hy-3,15,1);p(M3,cx-5,hy-3,6,1);p(M2,cx-8,hy-2,1,4);p(M0,cx-8,hy+2,2,12);p(M2,cx-5,hy,1,8);
+      p(M0,cx-8,hy+9,17,1);p(M0,cx-2,hy+11,11,1);p('#14161a',cx-8,hy+14,17,1);for(const rx of [cx-6,cx+7])p(M3,rx,hy+11,1,1);p(M3,cx-6,hy+3,1,1);p(M3,cx+7,hy-1,1,1);
       // 右前橙色观察窗
       p(M3,cx-1,hy+2,11,6);p('#c4cad0',cx-1,hy+2,11,1);p('#121418',cx,hy+3,9,4);p(OR,cx+1,hy+4,7,2);p(OR0,cx+1,hy+5,7,1);p(OR2,cx+1,hy+4,2,1);
       // 顶管
@@ -646,7 +646,7 @@ function sealSet(SP){for(const fr of ['idle','walk','atk','cheer'])if(SP[fr])for
 function sprDone(k){if(!KEEP_SPR[k])sealSet(SPR[k]);}
 function initSPR(){SPR={};
   SPR.chick1=frames(52,52,6,6,23,50,drScav1,WALK_P,'walk',{ch:1});sprDone('chick1');
-  SPR.chick2=frames(52,52,6,6,23,50,drScav2,WALK_P,'walk',{ch:1});sprDone('chick2');
+  SPR.chick2=frames(52,52,6,6,23,50,drScav2,WALK_P,'walk',{ch:1});SPR.chick2.sc=1.055;// 整体等比放大约 2 像素sprDone('chick2');
   SPR.chick3=frames(52,52,6,6,23,50,drScav3,WALK_P,'walk',{ch:1});sprDone('chick3');
   SPR.goose1=frames(52,52,6,6,23,50,drShield1,WALK_P,'walk',{ch:1});sprDone('goose1');
   SPR.goose2=frames(52,52,6,6,23,50,drShield2,WALK_P,'walk',{ch:1});sprDone('goose2');
@@ -1206,7 +1206,7 @@ function frameOf(o){
 }
 function addDying(o){
   if(G.dying.length>260)G.dying.shift();
-  const SP=SPR[o.sk||o.kind];G.dying.push({c:frameOf(o).c,x:o.x,y:o.fly?o.y-27*SC:o.y,flip:o.face<0,ax:SP.ax,ay:SP.ay,t:0,dur:o.boss?1.4:.45,fly:o.fly});
+  const SP=SPR[o.sk||o.kind];G.dying.push({c:frameOf(o).c,x:o.x,y:o.fly?o.y-27*SC:o.y,flip:o.face<0,ax:SP.ax,ay:SP.ay,sc:SP.sc||1,t:0,dur:o.boss?1.4:.45,fly:o.fly});
 }
 function hitEnemy(e,dmg){
   if(e.dead)return; if(e.armor)dmg*=1-e.armor; e.hp-=dmg; e.hf=.08;
@@ -2079,10 +2079,10 @@ function drawHut(x,y,type,lvl,pulse,n){
   if(n!==undefined){P('#0e1014',x+37.5,y+45.75,16.5,10.5);txt('×'+n,x+45.75,y+51.3,lvl>1?'#46e0e8':'#c4ccd4',12,'center');}
 }
 function drawEnt(o,yo=0){const SP=SPR[o.sk||o.kind],f=frameOf(o);
-  if(o.mut&&f.g){const k=K*1.12,fl=o.face<0,pl=.5+.5*Math.sin(G.t*5+o.seed),y=o.y+yo;
+  if(o.mut&&f.g){const k=K*1.12*(SP.sc||1),fl=o.face<0,pl=.5+.5*Math.sin(G.t*5+o.seed),y=o.y+yo;
     ctx.globalAlpha=.4+.3*pl;for(const [dx,dy] of MUTO)drawSpr(f.g,o.x+dx,y+dy,fl,SP.ax,SP.ay,k);
     ctx.globalAlpha=1;drawSpr(o.hf>0?f.w:f.c,o.x,y,fl,SP.ax,SP.ay,k);
-    ctx.globalAlpha=.06+.14*pl;drawSpr(f.g,o.x,y,fl,SP.ax,SP.ay,k);ctx.globalAlpha=1;return;}if(o.chT!==undefined&&o.chT>0&&SP.cheer)yo-=Math.abs(Math.sin(o.chT*6.5))*6;drawSpr(o.hf>0?f.w:f.c,o.x,o.y+yo,o.face<0,SP.ax,SP.ay);}
+    ctx.globalAlpha=.06+.14*pl;drawSpr(f.g,o.x,y,fl,SP.ax,SP.ay,k);ctx.globalAlpha=1;return;}if(o.chT!==undefined&&o.chT>0&&SP.cheer)yo-=Math.abs(Math.sin(o.chT*6.5))*6;drawSpr(o.hf>0?f.w:f.c,o.x,o.y+yo,o.face<0,SP.ax,SP.ay,K*(SP.sc||1));}
 function drawTurret(i,tu,tt){
   const y=laneY(i),k=tu.k,l=tu.lvl,idx=clamp(Math.round((tu.ang/D2R+60)/15),0,8);
   drawSpr(TBASE[k][l-1],TURX,y+16,false,32,40,KT);
@@ -2133,7 +2133,7 @@ function draw(){
       if(aff||on){const a=on?.3:.05+.04*Math.sin(tt*3);P(`rgba(90,190,196,${a.toFixed(3)})`,FENCE_X-2,y-20,WALL_W+4,40);ctx.globalAlpha=on?1:.5+.15*Math.sin(tt*3);P('#5aa8ae',TURX-3.75,y-.75,7.5,1.5);P('#5aa8ae',TURX-.75,y-3.75,1.5,7.5);ctx.globalAlpha=1;}
       ctx.drawImage(ICON.coin,FENCE_X+WALL_W+5,y+14,9,9);txt(`${c}+`,FENCE_X+WALL_W+16,y+18.5,aff?'#e8c040':'#ff5a4a',10);}}
   // 尸体
-  for(const g of G.dying){const q=g.t/g.dur,k=K,rr=g.c.r||1,w=g.c.width*k/rr,h=g.c.height*k*(1-q*.55)/rr,x=Math.round(g.x*2)/2,y=g.y;
+  for(const g of G.dying){const q=g.t/g.dur,k=K*g.sc,rr=g.c.r||1,w=g.c.width*k/rr,h=g.c.height*k*(1-q*.55)/rr,x=Math.round(g.x*2)/2,y=g.y;
     ctx.globalAlpha=1-q;
     if(g.flip){ctx.save();ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(g.c,-g.ax*k,y-g.ay*k*(1-q*.55),w,h);ctx.restore();}
     else ctx.drawImage(g.c,x-g.ax*k,y-g.ay*k*(1-q*.55),w,h);
