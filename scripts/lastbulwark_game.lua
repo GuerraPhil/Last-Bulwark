@@ -5289,11 +5289,12 @@ function drShield1(self, p, f, m, i)
                     1,
                     1
                 )
+                local hg = __ADD(hy, 2)
                 p(
                     _G,
                     HM1,
                     cx - 9,
-                    hy - 3,
+                    hg - 3,
                     18,
                     8
                 )
@@ -5301,7 +5302,7 @@ function drShield1(self, p, f, m, i)
                     _G,
                     HM1,
                     cx - 7,
-                    hy - 5,
+                    hg - 5,
                     14,
                     2
                 )
@@ -5309,7 +5310,7 @@ function drShield1(self, p, f, m, i)
                     _G,
                     HM1,
                     cx - 9,
-                    __ADD(hy, 5),
+                    __ADD(hg, 5),
                     4,
                     5
                 )
@@ -5317,7 +5318,7 @@ function drShield1(self, p, f, m, i)
                     _G,
                     HM0,
                     cx - 9,
-                    __ADD(hy, 8),
+                    __ADD(hg, 8),
                     4,
                     2
                 )
@@ -5325,7 +5326,7 @@ function drShield1(self, p, f, m, i)
                     _G,
                     HM2,
                     cx - 5,
-                    hy - 5,
+                    hg - 5,
                     8,
                     2
                 )
@@ -5333,7 +5334,7 @@ function drShield1(self, p, f, m, i)
                     _G,
                     HM2,
                     cx - 7,
-                    hy - 3,
+                    hg - 3,
                     2,
                     2
                 )
@@ -5341,7 +5342,7 @@ function drShield1(self, p, f, m, i)
                     _G,
                     HM0,
                     cx - 9,
-                    __ADD(hy, 2),
+                    __ADD(hg, 2),
                     2,
                     3
                 )
@@ -5349,7 +5350,7 @@ function drShield1(self, p, f, m, i)
                     _G,
                     HM0,
                     cx - 3,
-                    hy,
+                    hg,
                     13,
                     5
                 )
@@ -5357,7 +5358,7 @@ function drShield1(self, p, f, m, i)
                     _G,
                     V0,
                     cx - 2,
-                    __ADD(hy, 1),
+                    __ADD(hg, 1),
                     11,
                     3
                 )
@@ -5365,7 +5366,7 @@ function drShield1(self, p, f, m, i)
                     _G,
                     V1,
                     cx - 1,
-                    __ADD(hy, 1),
+                    __ADD(hg, 1),
                     9,
                     2
                 )
@@ -5373,7 +5374,7 @@ function drShield1(self, p, f, m, i)
                     _G,
                     V2,
                     cx,
-                    __ADD(hy, 1),
+                    __ADD(hg, 1),
                     3,
                     1
                 )
@@ -5381,7 +5382,7 @@ function drShield1(self, p, f, m, i)
                     _G,
                     "#2a2628",
                     cx - 9,
-                    hy - 10,
+                    hg - 10,
                     1,
                     8
                 )
@@ -5389,7 +5390,7 @@ function drShield1(self, p, f, m, i)
                     _G,
                     "#3a3a42",
                     cx - 10,
-                    hy - 11,
+                    hg - 11,
                     2,
                     2
                 )

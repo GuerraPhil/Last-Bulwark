@@ -131,9 +131,10 @@ function drShield1(p,f,m,i){// 参考图：灰头盔+青色护目镜、天线、
       p(HR,cx-6,hy+5,4,6);p(HR,cx-3,hy+5,3,2);p(HR,cx+2,hy+5,2,1);p('#3e2618',cx-6,hy+9,2,2);
       p('#1a1418',cx+1,hy+8,2,3);p('#1a1418',cx+5,hy+8,2,3);p('#ec948a',cx+5,hy+11,2,1);p('#ec948a',cx,hy+11,1,1);
       // 头盔 + 护目镜
-      p(HM1,cx-9,hy-3,18,8);p(HM1,cx-7,hy-5,14,2);p(HM1,cx-9,hy+5,4,5);p(HM0,cx-9,hy+8,4,2);p(HM2,cx-5,hy-5,8,2);p(HM2,cx-7,hy-3,2,2);p(HM0,cx-9,hy+2,2,3);
-      p(HM0,cx-3,hy,13,5);p(V0,cx-2,hy+1,11,3);p(V1,cx-1,hy+1,9,2);p(V2,cx,hy+1,3,1);
-      p('#2a2628',cx-9,hy-10,1,8);p('#3a3a42',cx-10,hy-11,2,2);},
+      const hg=hy+2;// 头盔压低
+      p(HM1,cx-9,hg-3,18,8);p(HM1,cx-7,hg-5,14,2);p(HM1,cx-9,hg+5,4,5);p(HM0,cx-9,hg+8,4,2);p(HM2,cx-5,hg-5,8,2);p(HM2,cx-7,hg-3,2,2);p(HM0,cx-9,hg+2,2,3);
+      p(HM0,cx-3,hg,13,5);p(V0,cx-2,hg+1,11,3);p(V1,cx-1,hg+1,9,2);p(V2,cx,hg+1,3,1);
+      p('#2a2628',cx-9,hg-10,1,8);p('#3a3a42',cx-10,hg-11,2,2);},
     post:c=>{const cx=c.cx,b=c.b;ln(p,A1,cx+2,c.sh,cx+5+sp,c.sh+3,3);const sx=cx+6+sp,sy=21+b,sw=13,sh=23;
       // 大号防暴盾：圆角灰色面板 + 高光 + 铆钉 + 橙色警示条
       p('#20242a',sx,sy+1,sw,sh-2);p('#20242a',sx+1,sy,sw-2,sh);
