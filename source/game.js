@@ -109,8 +109,8 @@ function drScav2(p,f,m,i){// 参考图1：宽大焊接方盔+右前橙色观察�
     pre:c=>{const cx=c.cx,ty=c.ty;
       // 背架 + 两块竖立铁板（左后、右后）
       p('#7a4e26',cx-12,ty-2,7,12);p('#a06a34',cx-11,ty-1,5,10);p('#7a4e26',cx-11,ty+4,5,1);
-      p(M0,cx-14,ty-7,6,10);p(M1,cx-13,ty-6,4,8);p(M2,cx-13,ty-6,4,1);p(M0,cx-12,ty-3,1,1);
-      p(M0,cx+6,ty-8,6,10);p(M1,cx+7,ty-7,4,8);p(M2,cx+7,ty-7,4,1);p(M0,cx+8,ty-4,1,1);
+      p(M0,cx-15,ty-9,7,13);p(M1,cx-14,ty-8,5,11);p(M2,cx-14,ty-8,5,1);p(M0,cx-12,ty-5,1,1);p(M0,cx-12,ty,1,1);
+      p(M0,cx+7,ty-10,7,12);p(M1,cx+8,ty-9,5,10);p(M2,cx+8,ty-9,5,1);p(M0,cx+10,ty-6,1,1);p(M0,cx+10,ty-2,1,1);
       arm(p,cx-2,c.sh,BKA(c),5,OL0,OL0,'#4a3a2a');},
     body:c=>{const cx=c.cx,ty=c.ty;p(OL1,cx-8,ty,17,c.th+1);p(OL1,cx-9,ty+2,19,c.th-3);p(OL0,cx-9,ty+2,2,c.th-3);p(OL2,cx+7,ty+2,2,c.th-4);
       p(OR,cx-4,ty+2,10,7);p(OR0,cx-4,ty+7,10,2);p(OR2,cx-3,ty+2,3,1);p(OR0,cx+1,ty+3,1,4);
@@ -118,14 +118,14 @@ function drScav2(p,f,m,i){// 参考图1：宽大焊接方盔+右前橙色观察�
       // 棕色厚围脖
       p(BR,cx-9,ty-2,19,3);p(BR2,cx-8,ty-2,13,1);p(BR0,cx-9,ty,19,1);p(BR,cx+3,ty+1,4,2);p(BR0,cx+3,ty+2,4,1);
       // 左侧浅灰圆护肩
-      disc(p,'#5e5a50',cx-8,ty+2,4);disc(p,PD,cx-8,ty+2,3);p(PD2,cx-10,ty,3,2);p('#7e7a70',cx-9,ty+4,3,1);
+      p('#5e5a50',cx-12,ty-2,8,8);p(PD,cx-11,ty-1,6,6);p(PD2,cx-11,ty-1,6,1);p(PD2,cx-11,ty-1,1,3);p('#7e7a70',cx-11,ty+4,6,1);p('#5e5a50',cx-9,ty+1,1,1);
       p('#2a2420',cx-6,35,13,1);},
     head:c=>{const hy=c.hy,cx=c.cx;
       // 宽大焊接方盔
-      p(M1,cx-7,hy+1,15,12);p(M1,cx-6,hy,13,1);p(M1,cx-4,hy-1,9,1);p(M2,cx-4,hy-1,9,1);p(M2,cx-6,hy,3,1);p(M3,cx-3,hy-1,4,1);p(M0,cx-7,hy+2,2,11);p(M2,cx-4,hy+2,1,7);
-      p(M0,cx-7,hy+9,15,1);p(M0,cx-2,hy+11,10,1);for(const rx of [cx-5,cx+6])p(M3,rx,hy+11,1,1);p(M3,cx-5,hy+4,1,1);
+      p(M1,cx-8,hy-2,17,16);p(M1,cx-7,hy-3,15,1);p(M2,cx-7,hy-3,15,1);p(M3,cx-5,hy-3,6,1);p(M2,cx-8,hy-2,1,4);p(M0,cx-8,hy+2,2,12);p(M2,cx-5,hy,1,8);
+      p(M0,cx-8,hy+9,17,1);p(M0,cx-2,hy+11,11,1);for(const rx of [cx-6,cx+7])p(M3,rx,hy+11,1,1);p(M3,cx-6,hy+3,1,1);p(M3,cx+7,hy-1,1,1);
       // 右前橙色观察窗
-      p(M3,cx,hy+2,10,6);p('#c4cad0',cx,hy+2,10,1);p('#121418',cx+1,hy+3,8,4);p(OR,cx+2,hy+4,6,2);p(OR0,cx+2,hy+5,6,1);p(OR2,cx+2,hy+4,2,1);
+      p(M3,cx-1,hy+2,11,6);p('#c4cad0',cx-1,hy+2,11,1);p('#121418',cx,hy+3,9,4);p(OR,cx+1,hy+4,7,2);p(OR0,cx+1,hy+5,7,1);p(OR2,cx+1,hy+4,2,1);
       // 顶管
       },
     post:c=>{const sw=SWG(c),aF=c.m==='idle'?40+c.b*4:c.m==='walk'?40+c.sw*12:sw[0],wA=c.m==='idle'?-24+c.b*3:c.m==='walk'?-26+c.sw*8:sw[1],h=arm(p,c.cx+2,c.sh,aF,5,OL1,OL2,'#4a3a2a');

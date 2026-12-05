@@ -4698,64 +4698,80 @@ function drScav2(self, p, f, m, i)
                 p(
                     _G,
                     M0,
-                    cx - 14,
-                    ty - 7,
-                    6,
-                    10
+                    cx - 15,
+                    ty - 9,
+                    7,
+                    13
                 )
                 p(
                     _G,
                     M1,
-                    cx - 13,
-                    ty - 6,
-                    4,
-                    8
+                    cx - 14,
+                    ty - 8,
+                    5,
+                    11
                 )
                 p(
                     _G,
                     M2,
-                    cx - 13,
-                    ty - 6,
-                    4,
+                    cx - 14,
+                    ty - 8,
+                    5,
                     1
                 )
                 p(
                     _G,
                     M0,
                     cx - 12,
-                    ty - 3,
+                    ty - 5,
                     1,
                     1
                 )
                 p(
                     _G,
                     M0,
-                    __ADD(cx, 6),
-                    ty - 8,
-                    6,
-                    10
-                )
-                p(
-                    _G,
-                    M1,
-                    __ADD(cx, 7),
-                    ty - 7,
-                    4,
-                    8
-                )
-                p(
-                    _G,
-                    M2,
-                    __ADD(cx, 7),
-                    ty - 7,
-                    4,
+                    cx - 12,
+                    ty,
+                    1,
                     1
                 )
                 p(
                     _G,
                     M0,
+                    __ADD(cx, 7),
+                    ty - 10,
+                    7,
+                    12
+                )
+                p(
+                    _G,
+                    M1,
                     __ADD(cx, 8),
-                    ty - 4,
+                    ty - 9,
+                    5,
+                    10
+                )
+                p(
+                    _G,
+                    M2,
+                    __ADD(cx, 8),
+                    ty - 9,
+                    5,
+                    1
+                )
+                p(
+                    _G,
+                    M0,
+                    __ADD(cx, 10),
+                    ty - 6,
+                    1,
+                    1
+                )
+                p(
+                    _G,
+                    M0,
+                    __ADD(cx, 10),
+                    ty - 2,
                     1,
                     1
                 )
@@ -4894,36 +4910,52 @@ function drScav2(self, p, f, m, i)
                     4,
                     1
                 )
-                disc(
+                p(
                     _G,
-                    p,
                     "#5e5a50",
-                    cx - 8,
-                    __ADD(ty, 2),
-                    4
+                    cx - 12,
+                    ty - 2,
+                    8,
+                    8
                 )
-                disc(
+                p(
                     _G,
-                    p,
                     PD,
-                    cx - 8,
-                    __ADD(ty, 2),
-                    3
+                    cx - 11,
+                    ty - 1,
+                    6,
+                    6
                 )
                 p(
                     _G,
                     PD2,
-                    cx - 10,
-                    ty,
-                    3,
-                    2
+                    cx - 11,
+                    ty - 1,
+                    6,
+                    1
+                )
+                p(
+                    _G,
+                    PD2,
+                    cx - 11,
+                    ty - 1,
+                    1,
+                    3
                 )
                 p(
                     _G,
                     "#7e7a70",
-                    cx - 9,
+                    cx - 11,
                     __ADD(ty, 4),
-                    3,
+                    6,
+                    1
+                )
+                p(
+                    _G,
+                    "#5e5a50",
+                    cx - 9,
+                    __ADD(ty, 1),
+                    1,
                     1
                 )
                 p(
@@ -4941,73 +4973,65 @@ function drScav2(self, p, f, m, i)
                 p(
                     _G,
                     M1,
+                    cx - 8,
+                    hy - 2,
+                    17,
+                    16
+                )
+                p(
+                    _G,
+                    M1,
                     cx - 7,
-                    __ADD(hy, 1),
+                    hy - 3,
                     15,
-                    12
-                )
-                p(
-                    _G,
-                    M1,
-                    cx - 6,
-                    hy,
-                    13,
-                    1
-                )
-                p(
-                    _G,
-                    M1,
-                    cx - 4,
-                    hy - 1,
-                    9,
                     1
                 )
                 p(
                     _G,
                     M2,
-                    cx - 4,
-                    hy - 1,
-                    9,
-                    1
-                )
-                p(
-                    _G,
-                    M2,
-                    cx - 6,
-                    hy,
-                    3,
+                    cx - 7,
+                    hy - 3,
+                    15,
                     1
                 )
                 p(
                     _G,
                     M3,
-                    cx - 3,
-                    hy - 1,
-                    4,
+                    cx - 5,
+                    hy - 3,
+                    6,
                     1
                 )
                 p(
                     _G,
+                    M2,
+                    cx - 8,
+                    hy - 2,
+                    1,
+                    4
+                )
+                p(
+                    _G,
                     M0,
-                    cx - 7,
+                    cx - 8,
                     __ADD(hy, 2),
                     2,
-                    11
+                    12
                 )
                 p(
                     _G,
                     M2,
-                    cx - 4,
-                    __ADD(hy, 2),
+                    cx - 5,
+                    hy,
                     1,
-                    7
+                    8
                 )
                 p(
                     _G,
                     M0,
-                    cx - 7,
+                    cx - 8,
                     __ADD(hy, 9),
-                    15,
+                    17,
                     1
                 )
                 p(
@@ -5015,12 +5039,12 @@ function drScav2(self, p, f, m, i)
                     M0,
                     cx - 2,
                     __ADD(hy, 11),
-                    10,
+                    11,
                     1
                 )
                 for ____, rx in ipairs({
-                    cx - 5,
-                    __ADD(cx, 6)
+                    cx - 6,
+                    __ADD(cx, 7)
                 }) do
                     p(
                         _G,
@@ -5034,55 +5058,63 @@ function drScav2(self, p, f, m, i)
                 p(
                     _G,
                     M3,
-                    cx - 5,
-                    __ADD(hy, 4),
+                    cx - 6,
+                    __ADD(hy, 3),
                     1,
                     1
                 )
                 p(
                     _G,
                     M3,
-                    cx,
+                    __ADD(cx, 7),
+                    hy - 1,
+                    1,
+                    1
+                )
+                p(
+                    _G,
+                    M3,
+                    cx - 1,
                     __ADD(hy, 2),
-                    10,
+                    11,
                     6
                 )
                 p(
                     _G,
                     "#c4cad0",
-                    cx,
+                    cx - 1,
                     __ADD(hy, 2),
-                    10,
+                    11,
                     1
                 )
                 p(
                     _G,
                     "#121418",
-                    __ADD(cx, 1),
+                    cx,
                     __ADD(hy, 3),
-                    8,
+                    9,
                     4
                 )
                 p(
                     _G,
                     OR,
-                    __ADD(cx, 2),
+                    __ADD(cx, 1),
                     __ADD(hy, 4),
-                    6,
+                    7,
                     2
                 )
                 p(
                     _G,
                     OR0,
-                    __ADD(cx, 2),
+                    __ADD(cx, 1),
                     __ADD(hy, 5),
-                    6,
+                    7,
                     1
                 )
                 p(
                     _G,
                     OR2,
-                    __ADD(cx, 2),
+                    __ADD(cx, 1),
                     __ADD(hy, 4),
                     2,
                     1
