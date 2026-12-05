@@ -109,31 +109,31 @@ function drScav2(p,f,m,i){// 参考图1：宽大焊接方盔+右前橙色观察�
     pre:c=>{const cx=c.cx,ty=c.ty;
       // 背架 + 两块竖立铁板（左后、右后）
       p('#7a4e26',cx-12,ty-2,7,12);p('#a06a34',cx-11,ty-1,5,10);p('#7a4e26',cx-11,ty+4,5,1);
-      p(M0,cx-15,ty-9,7,13);p(M1,cx-14,ty-8,5,11);p(M2,cx-14,ty-8,5,1);p(M0,cx-12,ty-5,1,1);p(M0,cx-12,ty,1,1);
-      p(M0,cx+7,ty-10,7,12);p(M1,cx+8,ty-9,5,10);p(M2,cx+8,ty-9,5,1);p(M0,cx+10,ty-6,1,1);p(M0,cx+10,ty-2,1,1);
+      p('#1c1a18',cx-15,ty-9,7,13);p('#6a5e50',cx-14,ty-8,5,11);p('#8e8070',cx-14,ty-8,5,1);p('#4a4036',cx-14,ty+2,5,1);p('#2a2420',cx-12,ty-5,1,1);p('#2a2420',cx-12,ty,1,1);
+      p('#1c1a18',cx+7,ty-10,7,12);p('#6a5e50',cx+8,ty-9,5,10);p('#8e8070',cx+8,ty-9,5,1);p('#4a4036',cx+8,ty,5,1);p('#2a2420',cx+10,ty-6,1,1);p('#2a2420',cx+10,ty-2,1,1);
       arm(p,cx-2,c.sh,BKA(c),5,OL0,OL0,'#4a3a2a');},
     body:c=>{const cx=c.cx,ty=c.ty;p(OL1,cx-8,ty,17,c.th+1);p(OL1,cx-9,ty+2,19,c.th-3);p(OL0,cx-9,ty+2,2,c.th-3);p(OL2,cx+7,ty+2,2,c.th-4);
-      p(OR,cx-4,ty+2,10,7);p(OR0,cx-4,ty+7,10,2);p(OR2,cx-3,ty+2,3,1);p(OR0,cx+1,ty+3,1,4);
+      p('#2a1c10',cx-5,ty+1,12,9);p(OR,cx-4,ty+2,10,7);p(OR0,cx-4,ty+7,10,1);p(OR2,cx-3,ty+2,3,1);p('#8a4e14',cx+1,ty+2,1,6);
       p(BR0,cx-8,ty+9,17,2);p('#c8a040',cx,ty+8,2,2);
       // 棕色厚围脖
-      p(BR,cx-9,ty-2,19,3);p(BR2,cx-8,ty-2,13,1);p(BR0,cx-9,ty,19,1);p(BR,cx+3,ty+1,4,2);p(BR0,cx+3,ty+2,4,1);
+      p(BR,cx-9,ty-1,19,3);p(BR2,cx-8,ty-1,13,1);p('#2a1c10',cx-9,ty+2,19,1);
       // 左侧浅灰圆护肩
       p('#5e5a50',cx-12,ty-2,8,8);p(PD,cx-11,ty-1,6,6);p(PD2,cx-11,ty-1,6,1);p(PD2,cx-11,ty-1,1,3);p('#7e7a70',cx-11,ty+4,6,1);p('#5e5a50',cx-9,ty+1,1,1);
       p('#2a2420',cx-6,35,13,1);},
     head:c=>{const hy=c.hy,cx=c.cx;
       // 宽大焊接方盔
       p(M1,cx-8,hy-2,17,16);p(M1,cx-7,hy-3,15,1);p(M2,cx-7,hy-3,15,1);p(M3,cx-5,hy-3,6,1);p(M2,cx-8,hy-2,1,4);p(M0,cx-8,hy+2,2,12);p(M2,cx-5,hy,1,8);
-      p(M0,cx-8,hy+9,17,1);p(M0,cx-2,hy+11,11,1);for(const rx of [cx-6,cx+7])p(M3,rx,hy+11,1,1);p(M3,cx-6,hy+3,1,1);p(M3,cx+7,hy-1,1,1);
+      p(M0,cx-8,hy+9,17,1);p(M0,cx-2,hy+11,11,1);p('#14161a',cx-8,hy+14,17,1);for(const rx of [cx-6,cx+7])p(M3,rx,hy+11,1,1);p(M3,cx-6,hy+3,1,1);p(M3,cx+7,hy-1,1,1);
       // 右前橙色观察窗
       p(M3,cx-1,hy+2,11,6);p('#c4cad0',cx-1,hy+2,11,1);p('#121418',cx,hy+3,9,4);p(OR,cx+1,hy+4,7,2);p(OR0,cx+1,hy+5,7,1);p(OR2,cx+1,hy+4,2,1);
       // 顶管
       },
-    post:c=>{const sw=SWG(c),aF=c.m==='idle'?40+c.b*4:c.m==='walk'?40+c.sw*12:sw[0],wA=c.m==='idle'?-24+c.b*3:c.m==='walk'?-26+c.sw*8:sw[1],h=arm(p,c.cx+2,c.sh,aF,5,OL1,OL2,'#4a3a2a');
+    post:c=>{const sw=SWG(c),aF=c.m==='idle'?40+c.b*4:c.m==='walk'?40+c.sw*12:sw[0],wA=c.m==='idle'?-24+c.b*3:c.m==='walk'?-26+c.sw*8:sw[1],h=arm(p,c.cx+2,c.sh,aF,5,OL1,OL2,'#5a3a22');
       // 横握狼牙棒：木柄 + 粗大钉头
       const w=weap(p,h,wA,5,'#6a4220','#9a7046',3),ex=w.x+w.ca*6,ey=w.y+w.sa*6;
-      ln(p,M1,w.x,w.y,ex,ey,6);ln(p,M2,w.x-w.nx*1.5,w.y-w.ny*1.5,ex-w.nx*1.5,ey-w.ny*1.5,1);ln(p,M0,w.x+w.nx*2,w.y+w.ny*2,ex+w.nx*2,ey+w.ny*2,1);
+      ln(p,'#16181c',w.x,w.y,ex,ey,8);ln(p,'#3a3e44',w.x,w.y,ex,ey,6);ln(p,'#5a6068',w.x-w.nx*1.5,w.y-w.ny*1.5,ex-w.nx*1.5,ey-w.ny*1.5,1);
       for(const [k,sd,o] of [[1,-1,4],[3.5,-1,4],[6,-1,4],[2,1,4],[4.5,1,4]])p(PD2,w.x+w.ca*k+w.nx*sd*o-1,w.y+w.sa*k+w.ny*sd*o-1,2,2);
-      p(PD2,ex+w.ca*3-1,ey+w.sa*3-1,2,2);p(PD2,ex+w.ca*2+w.nx*3-1,ey+w.sa*2+w.ny*3-1,2,2);p('#4a3a2a',h.x-1.5,h.y-1.5,4,4);}});}
+      p(PD2,ex+w.ca*3-1,ey+w.sa*3-1,2,2);p(PD2,ex+w.ca*2+w.nx*3-1,ey+w.sa*2+w.ny*3-1,2,2);p('#1c140c',h.x-2.5,h.y-2.5,5,5);p('#6a4628',h.x-1.5,h.y-1.5,3,3);}});}
 // ---- 盾兵营 ----
 function drShield1(p,f,m,i){// 参考图：灰头盔+青色护目镜、天线、棕发、红围巾、浅灰护甲+橙色肩饰、棕色背带包、大号灰色防暴盾
   const SK='#f2c6a4',SK2='#c8987a',HM0='#30343c',HM1='#565c66',HM2='#7c848e',V0='#1e5a66',V1='#4ad8e8',V2='#c0f8ff',HR='#5a3a26',

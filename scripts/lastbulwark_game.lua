@@ -4697,7 +4697,7 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    M0,
+                    "#1c1a18",
                     cx - 15,
                     ty - 9,
                     7,
@@ -4705,7 +4705,7 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    M1,
+                    "#6a5e50",
                     cx - 14,
                     ty - 8,
                     5,
@@ -4713,7 +4713,7 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    M2,
+                    "#8e8070",
                     cx - 14,
                     ty - 8,
                     5,
@@ -4721,7 +4721,15 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    M0,
+                    "#4a4036",
+                    cx - 14,
+                    __ADD(ty, 2),
+                    5,
+                    1
+                )
+                p(
+                    _G,
+                    "#2a2420",
                     cx - 12,
                     ty - 5,
                     1,
@@ -4729,7 +4737,7 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    M0,
+                    "#2a2420",
                     cx - 12,
                     ty,
                     1,
@@ -4737,7 +4745,7 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    M0,
+                    "#1c1a18",
                     __ADD(cx, 7),
                     ty - 10,
                     7,
@@ -4745,7 +4753,7 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    M1,
+                    "#6a5e50",
                     __ADD(cx, 8),
                     ty - 9,
                     5,
@@ -4753,7 +4761,7 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    M2,
+                    "#8e8070",
                     __ADD(cx, 8),
                     ty - 9,
                     5,
@@ -4761,7 +4769,15 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    M0,
+                    "#4a4036",
+                    __ADD(cx, 8),
+                    ty,
+                    5,
+                    1
+                )
+                p(
+                    _G,
+                    "#2a2420",
                     __ADD(cx, 10),
                     ty - 6,
                     1,
@@ -4769,7 +4785,7 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    M0,
+                    "#2a2420",
                     __ADD(cx, 10),
                     ty - 2,
                     1,
@@ -4824,6 +4840,14 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
+                    "#2a1c10",
+                    cx - 5,
+                    __ADD(ty, 1),
+                    12,
+                    9
+                )
+                p(
+                    _G,
                     OR,
                     cx - 4,
                     __ADD(ty, 2),
@@ -4836,7 +4860,7 @@ function drScav2(self, p, f, m, i)
                     cx - 4,
                     __ADD(ty, 7),
                     10,
-                    2
+                    1
                 )
                 p(
                     _G,
@@ -4848,11 +4872,11 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    OR0,
+                    "#8a4e14",
                     __ADD(cx, 1),
-                    __ADD(ty, 3),
+                    __ADD(ty, 2),
                     1,
-                    4
+                    6
                 )
                 p(
                     _G,
@@ -4874,7 +4898,7 @@ function drScav2(self, p, f, m, i)
                     _G,
                     BR,
                     cx - 9,
-                    ty - 2,
+                    ty - 1,
                     19,
                     3
                 )
@@ -4882,32 +4906,16 @@ function drScav2(self, p, f, m, i)
                     _G,
                     BR2,
                     cx - 8,
-                    ty - 2,
+                    ty - 1,
                     13,
                     1
                 )
                 p(
                     _G,
-                    BR0,
+                    "#2a1c10",
                     cx - 9,
-                    ty,
-                    19,
-                    1
-                )
-                p(
-                    _G,
-                    BR,
-                    __ADD(cx, 3),
-                    __ADD(ty, 1),
-                    4,
-                    2
-                )
-                p(
-                    _G,
-                    BR0,
-                    __ADD(cx, 3),
                     __ADD(ty, 2),
-                    4,
+                    19,
                     1
                 )
                 p(
@@ -5042,6 +5050,14 @@ function drScav2(self, p, f, m, i)
                     11,
                     1
                 )
+                p(
+                    _G,
+                    "#14161a",
+                    cx - 8,
+                    __ADD(hy, 14),
+                    17,
+                    1
+                )
                 for ____, rx in ipairs({
                     cx - 6,
                     __ADD(cx, 7)
@@ -5157,7 +5173,7 @@ function drScav2(self, p, f, m, i)
                     5,
                     OL1,
                     OL2,
-                    "#4a3a2a"
+                    "#5a3a22"
                 )
                 local w = weap(
                     _G,
@@ -5174,7 +5190,17 @@ function drScav2(self, p, f, m, i)
                 ln(
                     _G,
                     p,
-                    M1,
+                    "#16181c",
+                    w.x,
+                    w.y,
+                    ex,
+                    ey,
+                    8
+                )
+                ln(
+                    _G,
+                    p,
+                    "#3a3e44",
                     w.x,
                     w.y,
                     ex,
@@ -5184,21 +5210,11 @@ function drScav2(self, p, f, m, i)
                 ln(
                     _G,
                     p,
-                    M2,
+                    "#5a6068",
                     w.x - w.nx * 1.5,
                     w.y - w.ny * 1.5,
                     ex - w.nx * 1.5,
                     ey - w.ny * 1.5,
-                    1
-                )
-                ln(
-                    _G,
-                    p,
-                    M0,
-                    __ADD(w.x, w.nx * 2),
-                    __ADD(w.y, w.ny * 2),
-                    __ADD(ex, w.nx * 2),
-                    __ADD(ey, w.ny * 2),
                     1
                 )
                 for ____, ____value in ipairs({
@@ -5250,11 +5266,19 @@ function drScav2(self, p, f, m, i)
                 )
                 p(
                     _G,
-                    "#4a3a2a",
+                    "#1c140c",
+                    h.x - 2.5,
+                    h.y - 2.5,
+                    5,
+                    5
+                )
+                p(
+                    _G,
+                    "#6a4628",
                     h.x - 1.5,
                     h.y - 1.5,
-                    4,
-                    4
+                    3,
+                    3
                 )
             end
         }
