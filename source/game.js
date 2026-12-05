@@ -390,6 +390,10 @@ function drScav3(p,f,m,i){// 参考图1：灰色重型圆盔+两颗黄灯、黑�
       ln(p,'#121418',w.x-w.nx*6,w.y-w.ny*6,w.x+w.nx*6,w.y+w.ny*6,11);ln(p,'#4e545c',w.x-w.nx*5,w.y-w.ny*5,w.x+w.nx*5,w.y+w.ny*5,9);
       ln(p,'#727a84',w.x-w.nx*5-w.ca*2.5,w.y-w.ny*5-w.sa*2.5,w.x+w.nx*5-w.ca*2.5,w.y+w.ny*5-w.sa*2.5,2);
       for(const k of [-2.5,2.5])ln(p,YL,w.x+w.nx*k-w.ca*4,w.y+w.ny*k-w.sa*4,w.x+w.nx*k+w.ca*4,w.y+w.ny*k+w.sa*4,2);
+      // 锤头尖刺：两侧 + 两端
+      const SPK=(bx,by,ux,uy)=>{p('#101215',bx-1.5,by-1.5,3,3);p('#d4dade',bx-1,by-1,2,2);p('#101215',bx+ux*2-1,by+uy*2-1,2,2);p('#f2f4f6',bx+ux*2-.5,by+uy*2-.5,1,1);};
+      for(const k of [-4,0,4])for(const sd of [-1,1])SPK(w.x+w.nx*k+w.ca*sd*6.5,w.y+w.ny*k+w.sa*sd*6,w.ca*sd,w.sa*sd);
+      for(const sd of [-1,1])SPK(w.x+w.nx*sd*7.5,w.y+w.ny*sd*7.5,w.nx*sd,w.ny*sd);
       p(D0,h.x-2,h.y-2,5,5);p('#4a3e30',h.x-1,h.y-1,3,3);}});}
 function drShield3(p,f,m,i){// 参考图2：银白色大圆盔+青色发光面罩带、青色耳部模块、天线青灯、深色护甲+青色灯带、椭圆青色晶体能量盾
   const W0='#5a6470',W1='#9aa4ae',W2='#c8d0d8',W3='#eef2f6',D0='#1a1e24',D1='#2c323a',D2='#424a54',C0='#1e8a94',C1='#46e0e8',C2='#d0fcff';
