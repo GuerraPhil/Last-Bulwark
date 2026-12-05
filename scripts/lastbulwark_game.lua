@@ -4699,23 +4699,23 @@ function drScav2(self, p, f, m, i)
                     _G,
                     "#1c1a18",
                     cx - 15,
-                    ty - 9,
+                    ty - 11,
                     7,
-                    13
+                    15
                 )
                 p(
                     _G,
                     "#6a5e50",
                     cx - 14,
-                    ty - 8,
+                    ty - 10,
                     5,
-                    11
+                    13
                 )
                 p(
                     _G,
                     "#8e8070",
                     cx - 14,
-                    ty - 8,
+                    ty - 10,
                     5,
                     1
                 )
@@ -4747,23 +4747,23 @@ function drScav2(self, p, f, m, i)
                     _G,
                     "#1c1a18",
                     __ADD(cx, 7),
-                    ty - 10,
+                    ty - 12,
                     7,
-                    12
+                    14
                 )
                 p(
                     _G,
                     "#6a5e50",
                     __ADD(cx, 8),
-                    ty - 9,
+                    ty - 11,
                     5,
-                    10
+                    12
                 )
                 p(
                     _G,
                     "#8e8070",
                     __ADD(cx, 8),
-                    ty - 9,
+                    ty - 11,
                     5,
                     1
                 )
@@ -4982,15 +4982,15 @@ function drScav2(self, p, f, m, i)
                     _G,
                     M1,
                     cx - 8,
-                    hy - 2,
+                    hy - 4,
                     17,
-                    16
+                    18
                 )
                 p(
                     _G,
                     M1,
                     cx - 7,
-                    hy - 3,
+                    hy - 5,
                     15,
                     1
                 )
@@ -4998,7 +4998,7 @@ function drScav2(self, p, f, m, i)
                     _G,
                     M2,
                     cx - 7,
-                    hy - 3,
+                    hy - 5,
                     15,
                     1
                 )
@@ -5006,7 +5006,7 @@ function drScav2(self, p, f, m, i)
                     _G,
                     M3,
                     cx - 5,
-                    hy - 3,
+                    hy - 5,
                     6,
                     1
                 )
@@ -5014,7 +5014,7 @@ function drScav2(self, p, f, m, i)
                     _G,
                     M2,
                     cx - 8,
-                    hy - 2,
+                    hy - 4,
                     1,
                     4
                 )
@@ -5022,17 +5022,25 @@ function drScav2(self, p, f, m, i)
                     _G,
                     M0,
                     cx - 8,
-                    __ADD(hy, 2),
+                    __ADD(hy, 1),
                     2,
-                    12
+                    13
                 )
                 p(
                     _G,
                     M2,
                     cx - 5,
-                    hy,
+                    hy - 2,
                     1,
-                    8
+                    10
+                )
+                p(
+                    _G,
+                    M0,
+                    cx - 6,
+                    hy - 1,
+                    13,
+                    1
                 )
                 p(
                     _G,
@@ -5083,7 +5091,15 @@ function drScav2(self, p, f, m, i)
                     _G,
                     M3,
                     __ADD(cx, 7),
-                    hy - 1,
+                    hy - 3,
+                    1,
+                    1
+                )
+                p(
+                    _G,
+                    M3,
+                    cx - 6,
+                    hy - 3,
                     1,
                     1
                 )
