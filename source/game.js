@@ -200,16 +200,34 @@ function wheel(p,cx,cy,r,ph){
   disc(p,'#e8c040',cx,cy,2);p('#fff0a0',cx-1,cy-1,1,1);
 }
 const carMove=(m,i)=>({dx:m==='atk'?[-2,6,5,1][i]:0,dy:m==='cheer'?[0,-1,-2,-1][i]:m==='idle'?[0,1,0,1][i]:m==='walk'?[0,0,1,0][i]:(m==='atk'?[0,1,1,0][i]:0),ph:m==='idle'?0:i});
-function drCar1(p,f,m,i){const {dx,dy,ph}=carMove(m,i),R0='#5a2a14',R1='#8a3a22',R2='#b0583a',R3='#d07850';
-  p('#5a524a',dx+5,13+dy,6,6);p('#3a342e',dx+12,14+dy,5,5);p('#7a6a4a',dx+6,12+dy,4,1);ln(p,'#8a6a42',dx+9,12+dy,dx+15,6+dy,1);
-  p(R1,dx+3,20+dy,42,9);p(R2,dx+4,20+dy,40,2);p(R3,dx+6,20+dy,10,1);p(R0,dx+3,27+dy,42,2);
-  p(R0,dx+3,16+dy,18,4);p(R1,dx+4,16+dy,16,1);
-  p(R1,dx+22,8+dy,15,13);p(R2,dx+23,8+dy,13,2);p(R0,dx+22,9+dy,2,12);
-  p('#1a2226',dx+29,10+dy,7,6);p('#6a8a92',dx+30,11+dy,5,2);p('#c4dce0',dx+33,11+dy,1,1);
-  disc(p,'#d0a080',dx+26,14+dy,4);p('#4a2e1a',dx+22,9+dy,8,4);p('#1c1410',dx+28,13+dy,1,2);
-  p('#3a1408',dx+10,23+dy,3,2);p('#3a1408',dx+33,24+dy,2,2);p('#5a524a',dx+44,17+dy,3,11);p('#8a929a',dx+44,17+dy,1,11);p('#5a524a',dx+41,25+dy,6,2);
-  disc(p,'#fff0a0',dx+42,22+dy,1);
-  wheel(p,dx+12,36,7,ph);wheel(p,dx+36,36,7,ph);
+// 越野大轮：粗胎纹 + 橙色轮毂
+function wheelX(p,cx,cy,r,ph){disc(p,'#121418',cx,cy,r);disc(p,'#262a30',cx,cy,r-1);
+  for(let k=0;k<10;k++){const a=(k*36+ph*18)*D2R;p('#121418',cx+Math.cos(a)*(r-.5)-1,cy+Math.sin(a)*(r-.5)-1,2,2);}
+  disc(p,'#3a3e46',cx,cy,r-3);disc(p,'#d8822a',cx,cy,2);p('#2a2e34',cx,cy,1,1);p('#f2b060',cx-1,cy-2,2,1);
+  const a=ph*45*D2R;p('#5a3010',cx+Math.cos(a)*2-.5,cy+Math.sin(a)*2-.5,1,1);}
+function drCar1(p,f,m,i){// 参考图：锈橙色越野吉普、灰色防滚架、车顶射灯排、尾部天线、侧面橙色圆徽、大越野轮
+  const {dx,dy,ph}=carMove(m,i),R0='#6a2a16',R1='#a44a26',R2='#c86a3a',R3='#e08a52',T0='#4a4e56',T1='#7a8088',T2='#a8aeb4',y=dy;
+  // 尾部天线 + 后货箱
+  p('#2a2628',dx+5,-3+y,1,16);p('#d8822a',dx+4,-5+y,3,3);
+  p('#3a3e46',dx+4,12+y,8,7);p('#5a6068',dx+5,13+y,6,5);p('#7a8088',dx+5,13+y,6,1);p('#2a2e34',dx+7,13+y,1,5);
+  // 车身：后斗 + 主体 + 引擎盖
+  p(R1,dx+3,18+y,14,5);p(R2,dx+3,18+y,14,1);
+  p(R1,dx+3,22+y,45,9);p(R2,dx+4,22+y,43,2);p(R3,dx+6,22+y,10,1);p(R0,dx+3,29+y,45,2);
+  p(R1,dx+33,19+y,15,4);p(R2,dx+33,19+y,15,1);p(R3,dx+36,19+y,6,1);
+  p('#7a3a1e',dx+20,26+y,3,2);p('#7a3a1e',dx+38,27+y,2,2);p('#7a3a1e',dx+8,27+y,2,1);
+  disc(p,'#b8601e',dx+12,25+y,3);disc(p,'#e8a030',dx+12,25+y,2);p('#f8d070',dx+11,24+y,1,1);
+  // 座椅
+  p('#2e2018',dx+20,13+y,6,9);p('#4a3424',dx+21,14+y,4,7);p('#2e2018',dx+20,20+y,11,2);
+  // 防滚架
+  ln(p,T1,dx+15,9+y,dx+15,21+y,2);ln(p,T1,dx+26,9+y,dx+27,21+y,2);ln(p,T1,dx+34,9+y,dx+37,20+y,2);
+  ln(p,T1,dx+15,9+y,dx+34,9+y,2);p(T2,dx+16,8+y,17,1);
+  // 车顶射灯排
+  p(T0,dx+17,5+y,18,3);p(T1,dx+18,5+y,16,1);
+  for(const lx of [20,25,31]){disc(p,'#1a1e22',dx+lx,5+y,2);p('#cfe8ee',dx+lx-1,4+y,2,2);p('#ffffff',dx+lx-1,4+y,1,1);}
+  // 车头：格栅、车灯、保险杠
+  p('#262a30',dx+47,19+y,4,12);p(T0,dx+48,20+y,2,10);p('#f0a040',dx+48,21+y,3,3);p('#fff0b0',dx+49,21+y,1,1);
+  p(T0,dx+46,29+y,7,3);p(T1,dx+46,29+y,7,1);p(T0,dx+19,31+y,15,2);p(T1,dx+19,31+y,15,1);
+  wheelX(p,dx+12,35,8,ph);wheelX(p,dx+40,35,8,ph);
 }
 function drCar2(p,f,m,i){const {dx,dy,ph}=carMove(m,i),Y0='#6a4c10',Y1='#b08420',Y2='#e8c040',Y3='#fff090';
   p('#3a3f46',dx+7,5+dy,3,15);p('#6e747c',dx+7,5+dy,1,15);p('#1c2026',dx+6,4+dy,5,2);
@@ -941,7 +959,7 @@ const UNIT={
   rabbit:{name:'枪手营',cn:'步枪手',cost:50,every:6,hp:5,dmg:1.6,range:140,spd:20,atk:1.4,air:true,ranged:true,lock:'rabbit',
     desc:'1 级背着信号背包、端能量步枪的乱发青年；2 级迷彩步枪手；3 级「火力手」：背弹鼓的转管机枪，每次三连发，射程更远。唯一能打下腐鸦的兵种。'},
   cow:{name:'战车库',cn:'改装战车',cost:110,every:13,hp:60,dmg:6,range:27,spd:48,atk:1.5,air:false,knock:true,lock:'cow',
-    desc:'1 级生锈皮卡；2 级黄色装甲车；3 级「破城战车」：履带重装车，双联重炮齐射两发范围爆炸弹，车顶火箭巢、尖刺撞角把敌人撞得更远。'},
+    desc:'1 级装防滚架和车顶射灯的锈橙越野吉普；2 级黄色装甲车；3 级「破城战车」：履带重装车，双联重炮齐射两发范围爆炸弹，车顶火箭巢、尖刺撞角把敌人撞得更远。'},
 };
 const TYPES=['chick','goose','rabbit','cow'];
 const ENEMY={
