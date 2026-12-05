@@ -1,6 +1,6 @@
 // ====== 布局常量（逻辑分辨率 1170×540 ≈ 19.5:9 手机横屏，美术按 0.75 逻辑像素绘制）======
 const W=1170,H=540,HUD_H=30,FIELD_T=30,FIELD_B=486,BAR_T=488,FENCE_X=138,WALL_W=20,SPAWN_X=172,MAX_LV=10,LANE=91;
-const AR=(W-FENCE_X)/(960-FENCE_X),GX=[8,68],CS=54,ROWS=6,COLS=2,K=0.9,KT=0.75,SC=K/0.75,Z=4/3;
+const AR=(W-FENCE_X)/(960-FENCE_X),GX=[8,68],CS=54,ROWS=6,COLS=2,K=0.9,KT=0.75,SC=K/0.75,Z=1;
 const laneY=i=>FIELD_T+45+i*LANE, rowY=r=>FIELD_T+38+r*76, CY=r=>rowY(r)-27;
 let ctx=null; // 屏幕绘图上下文，由平台层每帧设置（NanoVG 适配）
 let S=1,OX=0,OY=0; // 逻辑→屏幕缩放与偏移，由平台层设置
@@ -520,7 +520,7 @@ function initSPR(){SPR={};
   SPR.rabbit3=frames(52,52,6,6,23,50,drGun3,WALK_P,'walk',{ch:1});sprDone('rabbit3');
   SPR.cow1=frames(72,52,6,6,31,49,drCar1,WALK_P,'walk',{hi:2});sprDone('cow1');
   SPR.cow2=frames(72,52,6,6,33,49,drCar2,WALK_P,'walk',{hi:2});sprDone('cow2');
-  SPR.cow3=frames(98,62,6,12,36,57,drCar3,WALK_P,'walk',{hi:2,hd:hdCar3});sprDone('cow3');
+  SPR.cow3=frames(98,62,6,12,36,57,drCar3,WALK_P,'walk',{hi:2});sprDone('cow3');
   SPR.rat=frames(52,52,6,6,23,50,drZomb,WALK_P,'walk',{mg:1});sprDone('rat');
   SPR.beetle=frames(68,56,6,6,28,50,drBloat,WALK_P,'walk',{hi:2,mg:1});sprDone('beetle');
   SPR.crow=frames(64,48,6,8,30,38,drVult,IDLE_P,'idle',{mg:1});sprDone('crow');
@@ -603,7 +603,13 @@ function hutBunker(p,lv,bl,op){
   else{p(CT[1],dx,50,18,24);p('#14110e',dx+9,50,1,24);for(const x of [dx+3,dx+6,dx+12,dx+15])p(CT[0],x,50,1,24);p('#c8c8c0',dx+7,58,1,8);p('#c8c8c0',dx+11,58,1,8);p('#8a8076',dx+5,61,10,1);}
   p('#14110e',dx-1,49,20,1);
   for(const sx of [5,18,31]){p('#14110e',sx-1,51,11,15);p('#56616e',sx,52,9,13);p('#7a8794',sx,52,1,13);p('#8fb8c8',sx+2,53,5,4);p('#d0fcff',sx+3,53,1,2);for(let k=0;k<4;k+=2){p('#e8c040',sx+1,60+k,7,1);p('#14161a',sx+1,61+k,7,1);}}
-  
+  // 科幻：墙顶能量导管、门框指示灯、屋顶护盾发生器
+  p('#14161a',2,47,62,3);for(let x=4;x<62;x+=8)p(bl?'#46e0e8':'#2a9aa4',x,48,5,2);
+  p('#14161a',dx-3,52,2,20);p(op?'#8ef04a':'#46e0e8',dx-3,54,2,4);p(op?'#8ef04a':'#46e0e8',dx-3,62,2,4);
+  if(lv===1){p('#2a2e34',26,38,3,9);p('#14161a',24,36,7,3);p(bl?'#b8fbff':'#46e0e8',26,33,3,3);}
+  else{const gy=lv>=3?8:16,gx=lv>=3?26:30;p('#14161a',gx-6,gy+10,16,4);p('#3a4048',gx-5,gy+10,14,2);
+    disc(p,'#14161a',gx+2,gy+6,6);disc(p,'#1e6a74',gx+2,gy+6,5);disc(p,bl?'#46e0e8':'#2a9aa4',gx+2,gy+5,3);p('#d8ffff',gx,gy+3,2,2);
+    if(lv>=3){p('#14161a',gx+1,gy+14,2,10);p('#14161a',gx-9,gy+4,4,4);p('#14161a',gx+9,gy+4,4,4);p(bl?'#b8fbff':'#46e0e8',gx-8,gy+5,2,2);p(bl?'#46e0e8':'#b8fbff',gx+10,gy+5,2,2);}}
   hBags(p,-1,68,44);
 }
 // 猎枪营：猎人木屋 → 脚手架狙击塔 → 塔顶铁皮尖顶、油灯、伪装网、吊桥
@@ -648,11 +654,18 @@ function hutHangar(p,lv,bl,op){
   const dx=8,dw=36,dy=46;
   p('#14110e',dx-2,dy-2,dw+4,30);
   if(op){p('#100c0a',dx,dy,dw,28);p('#d88030',dx,dy,dw,1);p('#6a3a1e',dx+8,dy+12,20,12);p('#b06a38',dx+8,dy+12,20,2);p('#ffd070',dx+24,dy+15,3,3);p('#c8c8c0',dx+27,dy+18,4,4);p('#d8cbb0',dx+22,dy+16,2,2);}
-  else{p('#5a524a',dx,dy,dw,28);for(let y=dy+1;y<74;y+=3){p('#7a7066',dx,y,dw,1);p('#3a342e',dx,y+1,dw,1);}
-    for(let k=0;k<dw;k+=6){p('#c8a040',dx+k,70,3,3);p('#14110e',dx+k+3,70,3,3);}p('#e8c040',dx+10,dy+6,16,3);p('#7a3a1c',dx+4,dy+14,6,4);}
+  else{p('#3a4048',dx,dy,dw,28);p('#4e565e',dx,dy,dw,2);p('#2a2e34',dx+dw/2-1,dy,2,24);
+    for(const yy of [dy+8,dy+16])p('#2a2e34',dx,yy,dw,2);
+    p('#14161a',dx+4,dy+4,dw-8,3);p(bl?'#46e0e8':'#2a9aa4',dx+5,dy+5,dw-10,1);p('#7a3a1c',dx+4,dy+18,4,4);
+    for(let k=0;k<dw;k+=6){p('#c8a040',dx+k,70,3,3);p('#14110e',dx+k+3,70,3,3);}}
+  p('#14161a',dx+dw+2,dy+2,4,10);p(op?'#8ef04a':'#ff5a4a',dx+dw+3,dy+3,2,3);p('#46e0e8',dx+dw+3,dy+8,2,3);
   if(lv>=3){p('#14161a',dx+2,dy-6,32,4);for(let kk=0;kk<32;kk+=4)p((kk/4)%2?'#14161a':'#e8c040',dx+2+kk,dy-6,4,4);for(const lx of [dx-6,dx+dw+1]){p('#2a2e34',lx,dy-9,5,4);p(bl?'#fff0a0':'#c4ccd4',lx+1,dy-8,3,2);}}
   hTire(p,58,70,5);hTire(p,58,61,5);if(lv<2)hDrum(p,64,58,16,'#6a3218','#a85e2e');
-  hDrum(p,0,60,14,'#2e3e4e','#56708a');p('#3a342e',48,66,8,8);p('#5a524a',48,66,8,1);p('#c8a040',50,68,4,1);
+  // 科幻：能量电池柜 + 充电线
+  p('#14161a',-1,56,9,18);p('#3a4048',0,57,7,16);p('#1e6a74',1,59,5,12);for(let k=0;k<3;k++)p(bl&&k===1?'#b8fbff':'#46e0e8',2,61+k*4,3,2);
+  ln(p,'#14161a',7,70,dx-2,72,2);
+  p('#3a342e',48,66,8,8);p('#5a524a',48,66,8,1);p('#46e0e8',50,68,4,2);
+  if(lv>=2){p('#14161a',30,6,2,16);disc(p,'#14161a',31,6,4);disc(p,'#6e747c',31,6,3);p(bl?'#b8fbff':'#46e0e8',30,5,2,2);}
 }
 const HUTFN={chick:hutScrap,goose:hutBunker,rabbit:hutTent,cow:hutHangar};
 const HUT={};

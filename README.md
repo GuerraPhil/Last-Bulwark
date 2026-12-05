@@ -50,6 +50,10 @@ source/                      # 移植源码与工具（修改游戏请改这里�
   original-v19.html          # 原 HTML 版，便于对照
 ```
 
+## 美术规范
+
+所有像素美术遵循统一的像素细节密度标准（屏幕上 1 个美术像素 ≈ 1 个逻辑像素），详见 [source/ART_STYLE.md](source/ART_STYLE.md)。新增或修改美术前请先对照。
+
 ## 修改与重新构建
 
 游戏逻辑在 `source/game.js` 里，构建前需要先装好 Node.js（npm 能用即可）。
