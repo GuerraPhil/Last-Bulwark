@@ -656,7 +656,10 @@ function hutHangar(p,lv,bl,op){
 }
 const HUTFN={chick:hutScrap,goose:hutBunker,rabbit:hutTent,cow:hutHangar};
 const HUT={};
-function initHUT(){for(const t in HUTFN)HUT[t]=[1,2,3].map(lv=>[0,1,2,3].map(k=>mk(80,90,4,8,p=>HUTFN[t](p,lv,k>>1,k&1))));for(const t in HUT)for(const lv of HUT[t])for(const c of lv)PF_seal(c);}
+// 营房/炮塔降采样：降低像素细节密度，像素颗粒与角色接近
+const DS_A=3,DS_B=2;
+function dsz(c){const o=PF_downs(c,DS_A,DS_B);PF_free(c);return o;}
+function initHUT(){for(const t in HUTFN)HUT[t]=[1,2,3].map(lv=>[0,1,2,3].map(k=>dsz(mk(80,90,4,8,p=>HUTFN[t](p,lv,k>>1,k&1)))));for(const t in HUT)for(const lv of HUT[t])for(const c of lv)PF_seal(c);}
 // ====== 炮塔（4 种 × 3 级）======
 const TPAL={gun:['#2a2e34','#454a52','#6e747c','#e8c040'],flame:['#3a1e14','#5a2e1c','#8a4a2a','#ff6a1a'],tesla:['#1c2a30','#2a3e48','#46606a','#46e0e8'],missile:['#2e3a26','#4a5a3a','#6a7a52','#e8c040']};
 function drTBase(p,k,l){const c=TPAL[k];
@@ -790,7 +793,10 @@ function turComp(k,l){
   return c;
 }
 function trim(c){return PF_trim(c);}
-const TCOMP={};function initTCOMP(){for(const k of ['gun','flame','tesla','missile'])TCOMP[k]=[1,2,3].map(l=>trim(turComp(k,l)));
+const TCOMP={};function initTCOMP(){for(const k of ['gun','flame','tesla','missile'])TCOMP[k]=[1,2,3].map(l=>trim(dsz(turComp(k,l))));
+  for(const k in TBASE)TBASE[k]=TBASE[k].map(dsz);
+  for(const k in THEAD)THEAD[k]=THEAD[k].map(lv=>lv.map(a=>Array.isArray(a)?a.map(dsz):dsz(a)));
+  for(let i=0;i<TES.length;i++)TES[i]=TES[i].map(dsz);for(let i=0;i<FLT.length;i++)FLT[i]=FLT[i].map(dsz);
   for(const k in TBASE)for(const c of TBASE[k])PF_seal(c);
   for(const k in THEAD)for(const lv of THEAD[k])for(const a of lv){if(Array.isArray(a)){for(const c of a)PF_seal(c);}else PF_seal(a);}
   for(const l of TES)for(const c of l)PF_seal(c);for(const l of FLT)for(const c of l)PF_seal(c);

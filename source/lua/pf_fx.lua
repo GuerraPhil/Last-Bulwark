@@ -147,4 +147,49 @@ function FX.trim(c)
   return o
 end
 
+-- downs(c, a, b): area-weighted majority downscale by b/a (e.g. 4->3); dark outline pixels weighted up
+function FX.downs(src, a, b)
+  local w, h = src.width, src.height
+  local W2, H2 = math.ceil(w * b / a), math.ceil(h * b / a)
+  local o = Raster.new(W2, H2)
+  o.r = (src.r or 1) * b / a
+  if not src.px then return o end
+  local s, D = src.px, o.px
+  local f = a / b
+  for oy = 0, H2 - 1 do
+    local y0, y1 = oy * f, (oy + 1) * f
+    for ox = 0, W2 - 1 do
+      local x0, x1 = ox * f, (ox + 1) * f
+      local keys, ws, nk = {}, {}, 0
+      for iy = floor(y0), math.min(h - 1, math.ceil(y1) - 1) do
+        local wy = math.min(y1, iy + 1) - math.max(y0, iy)
+        if wy > 0 then
+          for ix = floor(x0), math.min(w - 1, math.ceil(x1) - 1) do
+            local wx = math.min(x1, ix + 1) - math.max(x0, ix)
+            if wx > 0 then
+              local v = s[iy * w + ix + 1] or 0
+              local wt = wx * wy
+              if v ~= 0 then
+                local r, g, bb = (v >> 16) & 255, (v >> 8) & 255, v & 255
+                if r + g + bb < 120 then wt = wt * 1.2 end
+              end
+              local j = nil
+              for q = 1, nk do if keys[q] == v then j = q break end end
+              if j then ws[j] = ws[j] + wt else nk = nk + 1; keys[nk] = v; ws[nk] = wt end
+            end
+          end
+        end
+      end
+      local best, bw, bl = 0, -1, 1e9
+      for q = 1, nk do
+        local v = keys[q]
+        local l = v == 0 and 999 or (((v >> 16) & 255) + ((v >> 8) & 255) + (v & 255))
+        if ws[q] > bw + 1e-6 or (math.abs(ws[q] - bw) <= 1e-6 and l < bl) then best, bw, bl = v, ws[q], l end
+      end
+      if best ~= 0 then D[oy * W2 + ox + 1] = best end
+    end
+  end
+  return o
+end
+
 return FX

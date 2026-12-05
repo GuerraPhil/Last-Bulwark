@@ -33,6 +33,19 @@ function _epx(src){const w=src.width,h=src.height,s=new Uint32Array(src.getConte
     const q=(y*2)*W2+x*2;D[q]=p1;D[q+1]=p2;D[q+W2]=p3;D[q+W2+1]=p4;}
   ox.putImageData(id,0,0);return o;}
 function PF_epx(c){return _epx(c);}
+function _downs(src,a,b){const w=src.width,h=src.height,W2=Math.ceil(w*b/a),H2=Math.ceil(h*b/a),o=_newC(W2,H2);o.r=(src.r||1)*b/a;
+  const s=new Uint32Array(src.getContext('2d').getImageData(0,0,w,h).data.buffer.slice(0)),ox=o.getContext('2d'),id=ox.createImageData(W2,H2),D=new Uint32Array(id.data.buffer),f=a/b;
+  const keys=[],ws=[];
+  for(let oy=0;oy<H2;oy++){const y0=oy*f,y1=(oy+1)*f;for(let xo=0;xo<W2;xo++){const x0=xo*f,x1=(xo+1)*f;let nk=0;
+    for(let iy=Math.floor(y0);iy<=Math.min(h-1,Math.ceil(y1)-1);iy++){const wy=Math.min(y1,iy+1)-Math.max(y0,iy);if(wy<=0)continue;
+      for(let ix=Math.floor(x0);ix<=Math.min(w-1,Math.ceil(x1)-1);ix++){const wx=Math.min(x1,ix+1)-Math.max(x0,ix);if(wx<=0)continue;
+        let v=s[iy*w+ix];if((v>>>24)<128)v=0;let wt=wx*wy;if(v!==0&&((v&255)+((v>>8)&255)+((v>>16)&255))<120)wt*=1.2;
+        let j=-1;for(let q=0;q<nk;q++)if(keys[q]===v){j=q;break;}if(j>=0)ws[j]+=wt;else{keys[nk]=v;ws[nk]=wt;nk++;}}}
+    let best=0,bw=-1,bl=1e9;for(let q=0;q<nk;q++){const v=keys[q],l=v===0?999:((v&255)+((v>>8)&255)+((v>>16)&255));if(ws[q]>bw+1e-6||(Math.abs(ws[q]-bw)<=1e-6&&l<bl)){best=v;bw=ws[q];bl=l;}}
+    D[oy*W2+xo]=best;}}
+  ox.putImageData(id,0,0);return o;}
+function PF_downs(c,a,b){return _downs(c,a,b);}
+
 function _bevel(c){const x=c.getContext('2d'),w=c.width,h=c.height,id=x.getImageData(0,0,w,h),d=id.data,s=new Uint8ClampedArray(d);
   const isOl=i=>s[i+3]<200||(s[i]<24&&s[i+1]<26&&s[i+2]<30);
   const diff=(i,j)=>j<0||isOl(j)||Math.abs(s[i]-s[j])+Math.abs(s[i+1]-s[j+1])+Math.abs(s[i+2]-s[j+2])>36;

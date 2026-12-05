@@ -34,6 +34,7 @@ function PF_newC(w, h) return Raster.new(w, h) end
 function PF_outline(c, n, th) FX.outline(c, n, th) end
 function PF_tint(c, col) local r, g, b = Color.parse(col); return FX.tint(c, r, g, b) end
 function PF_epx(c) return FX.epx(c) end
+function PF_downs(c, a, b) return FX.downs(c, a, b) end
 function PF_bevel(c) FX.bevel(c) end
 function PF_trim(c) return FX.trim(c) end
 function PF_seal(c) Atlas.seal(c) end
