@@ -155,15 +155,33 @@ function drShield2(p,f,m,i){const A0='#25292f',A1='#3e444c',A2='#626a74',A3='#9a
       p('#1a1e24',sx,sy,6,23);p('#56616e',sx+1,sy+1,4,21);p('#7a8794',sx+1,sy+1,1,21);p('#8fb8c8',sx+2,sy+3,3,5);p('#d0fcff',sx+3,sy+3,1,3);p('#e8ece8',sx+2,sy+10,3,1);p('#8a7a5a',sx+1,sy+12,4,1);
       for(let k=0;k<6;k+=2){p('#e8c040',sx+1,sy+15+k,4,1);p('#14161a',sx+1,sy+16+k,4,1);}if(late)baton(c);}});}
 // ---- 枪手营 ----
-function drGun1(p,f,m,i){const SK='#d0a080',H0='#4a5058',H1='#6e747c',H2='#9aa2aa',rc=m==='atk'?[-2,-1,-1,0][i]:0;
-  hum(p,f,m,i,{ca:'#6e747c',cs:'#d0a080',lb:['#2a3a5a','#1e2a44','#e8e0d0','#a8a090'],lf:['#3a4e72','#2a3a5a','#f0ece0','#b8b0a0'],
-    pre:c=>{ln(p,H0,c.cx-2,c.sh,c.cx+3,c.sh+4,3);},
-    body:c=>{const cx=c.cx,ty=c.ty;torsoBase(p,c,H0,H1,H2);p(H0,cx-2,ty+6,6,3);p('#3e444c',cx-2,ty+6,6,1);ln(p,'#e8ece8',cx+1,ty,cx+1,ty+4,1);p('#2a2420',cx-5,35,11,1);},
-    head:c=>{const hy=c.hy,cx=c.cx;p(SK,cx-6,hy+3,13,11);p(SK,cx-5,hy+14,11,1);p('#a07050',cx-6,hy+9,2,5);p('#2a1a10',cx-7,hy+3,4,6);
-      p('#c0302a',cx-7,hy,14,4);p('#c0302a',cx-6,hy-1,12,1);p('#e8503a',cx-4,hy-1,5,1);p('#8a1a1a',cx+4,hy+3,6,1);p('#8a1a1a',cx+6,hy+2,4,1);
-      faceEye(p,cx+3,hy+7);p('#e08a7a',cx+5,hy+10,2,1);p('#7a4a3a',cx+3,hy+12,2,1);},
-    post:c=>{const cx=c.cx,ry=29+c.b;ln(p,H1,cx+2,c.sh,cx+7+rc,ry,3);p(SK,cx+6+rc,ry-1,3,3);
-      p('#2a2e34',cx+7+rc,ry-2,6,3);p('#5a6068',cx+7+rc,ry-2,6,1);p('#2a2e34',cx+7+rc,ry,2,3);p('#14161a',cx+12+rc,ry-1,1,1);}});}
+function drGun1(p,f,m,i){// 参考图：深棕蓬乱头发、坚毅眼神、黑面罩、深橄榄夹克、背负带青色屏幕的大背包+天线、带青色能量条的步枪
+  const SK='#f0c4a0',SK2='#c8967a',HR0='#241a14',HR1='#45312a',HR2='#674a3a',MK='#2c2c32',J0='#23282a',J1='#363e40',J2='#505a5a',CY='#46e0e8',CY2='#c0faff',rc=m==='atk'?[-2,-1,-1,0][i]:0;
+  hum(p,f,m,i,{ca:J1,cs:SK,lb:['#2e3036','#22242a','#3a3028','#221a14'],lf:['#3a3c44','#2c2e34','#4a3e32','#2a2018'],
+    pre:c=>{const cx=c.cx,ty=c.ty;
+      // 大背包 + 青色屏幕 + 天线
+      p('#2e2012',cx-14,ty-6,10,17);p('#5a3e24',cx-13,ty-5,8,15);p('#7a5432',cx-13,ty-5,8,1);p('#4a3220',cx-13,ty+4,8,1);
+      p('#14161a',cx-13,ty-2,5,5);p('#1e7a84',cx-12,ty-1,3,3);p(CY,cx-12,ty-1,2,2);p(CY2,cx-12,ty-1,1,1);
+      p('#2a2628',cx-12,ty-18,1,12);p('#3a3a42',cx-13,ty-20,2,3);
+      ln(p,J0,cx-2,c.sh,cx+5,c.sh+4,3);},
+    body:c=>{const cx=c.cx,ty=c.ty;torsoBase(p,c,J0,J1,J2);ln(p,'#6a4a2a',cx-5,ty,cx+4,ty+8,2);p('#8a6a3a',cx-1,ty+4,2,2);
+      p('#5a3e24',cx-6,ty+8,13,2);p('#2a2420',cx-5,35,11,1);},
+    head:c=>{const hy=c.hy,cx=c.cx;
+      p(SK,cx-4,hy+5,11,9);p(SK,cx-3,hy+14,9,1);p(SK2,cx-4,hy+10,2,4);
+      p(MK,cx-3,hy+11,10,4);p('#40404a',cx-2,hy+11,8,1);
+      p(HR0,cx,hy+7,3,1);p(HR0,cx+5,hy+7,3,1);p(HR0,cx+2,hy+8,1,1);p(HR0,cx+5,hy+8,1,1);
+      p('#1a1418',cx+1,hy+8,2,2);p('#1a1418',cx+5,hy+8,2,2);p('#ec948a',cx-1,hy+10,1,1);
+      // 蓬乱头发：一圈尖刺
+      p(HR1,cx-8,hy-2,17,7);p(HR1,cx-7,hy-3,15,1);p(HR1,cx-9,hy+1,2,4);p(HR1,cx+9,hy,2,3);p(HR1,cx+9,hy+4,2,2);
+      p(HR1,cx-7,hy-5,3,2);p(HR1,cx-3,hy-6,3,3);p(HR1,cx+2,hy-5,3,2);p(HR1,cx+6,hy-4,3,2);p(HR1,cx-10,hy-1,2,2);p(HR1,cx-9,hy-4,2,2);p(HR1,cx+9,hy-2,2,2);p(HR1,cx+10,hy+2,2,2);p(HR1,cx-11,hy+3,2,2);p(HR1,cx,hy-7,2,2);
+      p(HR1,cx-8,hy+5,4,6);p(HR0,cx-8,hy+8,2,3);
+      p(HR1,cx-4,hy+5,11,1);p(HR1,cx-3,hy+6,2,1);p(HR1,cx+2,hy+6,2,1);p(HR1,cx+6,hy+6,2,2);
+      p(HR2,cx-5,hy-2,6,1);p(HR2,cx-2,hy-5,1,2);p(HR2,cx+3,hy-1,4,1);p(HR0,cx-6,hy+3,3,1);p(HR0,cx+4,hy+3,2,1);},
+    post:c=>{const cx=c.cx,ry=29+c.b,gx=cx+rc;ln(p,J1,cx+2,c.sh,gx+8,ry,3);
+      // 步枪：枪托、机匣、弹匣、枪管与青色能量条
+      p('#2a2e34',gx+1,ry-1,5,3);p('#3a3e46',gx+5,ry-2,10,4);p('#565c66',gx+5,ry-2,10,1);p(CY,gx+7,ry-1,6,1);
+      p('#2a2e34',gx+9,ry+2,3,4);p('#2a2e34',gx+15,ry-1,6,2);p('#4a5058',gx+15,ry-1,6,1);p(CY,gx+19,ry-1,2,2);p(CY2,gx+20,ry-1,1,1);
+      p(SK,gx+7,ry,3,3);}});}
 function drGun2(p,f,m,i){const C0='#1e3418',C1='#355e24',C2='#4f8f34',C3='#80c454',rc=m==='atk'?[-3,-2,-1,0][i]:0;
   hum(p,f,m,i,{ca:'#355e24',cs:'#c99a7a',lb:['#262a1c','#1a1d14','#191715','#0c0b0a'],lf:['#3c4230','#2c3124','#2c2824','#141211'],
     pre:c=>{c.ry=29+c.b+(c.m==='walk'&&c.sw!==0?1:0);ln(p,C0,c.cx-2,c.sh,c.cx+1+rc,c.ry+3,3);},
@@ -570,7 +588,7 @@ function initSPR(){SPR={};
   SPR.spitter=frames(52,52,6,6,23,50,drSpit,WALK_P,'walk',{mg:1});sprDone('spitter');
   SPR.brute=frames(70,58,6,6,30,52,drBrute,WALK_P,'walk',{hi:2,mg:1});sprDone('brute');
 }
-const TM=[.85,1.15,1.9],TS=[.95,1,1.05],MZ=[[10,12.5],[13.5,11.5],[15.5,12]].map(a=>[a[0]*SC,a[1]*SC]);
+const TM=[.85,1.15,1.9],TS=[.95,1,1.05],MZ=[[15.5,12],[13.5,11.5],[15.5,12]].map(a=>[a[0]*SC,a[1]*SC]);
 const ANIM={
   chick:{dur:.34,hit:.14,stride:7.5,br:3,sh:10},
   goose:{dur:.42,hit:.18,stride:7.5,br:2.5,sh:12},
@@ -921,7 +939,7 @@ const UNIT={
   goose:{name:'盾兵营',cn:'防暴盾兵',cost:55,every:8.5,hp:30,dmg:2.5,range:21,spd:11,atk:1.1,air:false,lock:'goose',
     desc:'1 级灰盔青色护目镜、举大号防暴盾；2 级防暴盾；3 级「电击盾兵」：科幻装甲 + 六角能量盾，受到伤害减半；电击警棍连锁电击 3 个敌人，并使其短暂减速。'},
   rabbit:{name:'枪手营',cn:'步枪手',cost:50,every:6,hp:5,dmg:1.6,range:140,spd:20,atk:1.4,air:true,ranged:true,lock:'rabbit',
-    desc:'1 级拿手枪的平民；2 级迷彩步枪手；3 级「火力手」：背弹鼓的转管机枪，每次三连发，射程更远。唯一能打下腐鸦的兵种。'},
+    desc:'1 级背着信号背包、端能量步枪的乱发青年；2 级迷彩步枪手；3 级「火力手」：背弹鼓的转管机枪，每次三连发，射程更远。唯一能打下腐鸦的兵种。'},
   cow:{name:'战车库',cn:'改装战车',cost:110,every:13,hp:60,dmg:6,range:27,spd:48,atk:1.5,air:false,knock:true,lock:'cow',
     desc:'1 级生锈皮卡；2 级黄色装甲车；3 级「破城战车」：履带重装车，双联重炮齐射两发范围爆炸弹，车顶火箭巢、尖刺撞角把敌人撞得更远。'},
 };

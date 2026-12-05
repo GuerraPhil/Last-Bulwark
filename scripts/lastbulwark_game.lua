@@ -5924,10 +5924,17 @@ function drShield2(self, p, f, m, i)
     )
 end
 function drGun1(self, p, f, m, i)
-    local SK = "#d0a080"
-    local H0 = "#4a5058"
-    local H1 = "#6e747c"
-    local H2 = "#9aa2aa"
+    local SK = "#f0c4a0"
+    local SK2 = "#c8967a"
+    local HR0 = "#241a14"
+    local HR1 = "#45312a"
+    local HR2 = "#674a3a"
+    local MK = "#2c2c32"
+    local J0 = "#23282a"
+    local J1 = "#363e40"
+    local J2 = "#505a5a"
+    local CY = "#46e0e8"
+    local CY2 = "#c0faff"
     local ____temp_35
     if m == "atk" then
         ____temp_35 = ({-2, -1, -1, 0})[__IX(i)]
@@ -5942,18 +5949,100 @@ function drGun1(self, p, f, m, i)
         m,
         i,
         {
-            ca = "#6e747c",
-            cs = "#d0a080",
-            lb = {"#2a3a5a", "#1e2a44", "#e8e0d0", "#a8a090"},
-            lf = {"#3a4e72", "#2a3a5a", "#f0ece0", "#b8b0a0"},
+            ca = J1,
+            cs = SK,
+            lb = {"#2e3036", "#22242a", "#3a3028", "#221a14"},
+            lf = {"#3a3c44", "#2c2e34", "#4a3e32", "#2a2018"},
             pre = function(____, c)
+                local cx = c.cx
+                local ty = c.ty
+                p(
+                    _G,
+                    "#2e2012",
+                    cx - 14,
+                    ty - 6,
+                    10,
+                    17
+                )
+                p(
+                    _G,
+                    "#5a3e24",
+                    cx - 13,
+                    ty - 5,
+                    8,
+                    15
+                )
+                p(
+                    _G,
+                    "#7a5432",
+                    cx - 13,
+                    ty - 5,
+                    8,
+                    1
+                )
+                p(
+                    _G,
+                    "#4a3220",
+                    cx - 13,
+                    __ADD(ty, 4),
+                    8,
+                    1
+                )
+                p(
+                    _G,
+                    "#14161a",
+                    cx - 13,
+                    ty - 2,
+                    5,
+                    5
+                )
+                p(
+                    _G,
+                    "#1e7a84",
+                    cx - 12,
+                    ty - 1,
+                    3,
+                    3
+                )
+                p(
+                    _G,
+                    CY,
+                    cx - 12,
+                    ty - 1,
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    CY2,
+                    cx - 12,
+                    ty - 1,
+                    1,
+                    1
+                )
+                p(
+                    _G,
+                    "#2a2628",
+                    cx - 12,
+                    ty - 18,
+                    1,
+                    12
+                )
+                p(
+                    _G,
+                    "#3a3a42",
+                    cx - 13,
+                    ty - 20,
+                    2,
+                    3
+                )
                 ln(
                     _G,
                     p,
-                    H0,
-                    c.cx - 2,
+                    J0,
+                    cx - 2,
                     c.sh,
-                    __ADD(c.cx, 3),
+                    __ADD(cx, 5),
                     __ADD(c.sh, 4),
                     3
                 )
@@ -5965,35 +6054,35 @@ function drGun1(self, p, f, m, i)
                     _G,
                     p,
                     c,
-                    H0,
-                    H1,
-                    H2
-                )
-                p(
-                    _G,
-                    H0,
-                    cx - 2,
-                    __ADD(ty, 6),
-                    6,
-                    3
-                )
-                p(
-                    _G,
-                    "#3e444c",
-                    cx - 2,
-                    __ADD(ty, 6),
-                    6,
-                    1
+                    J0,
+                    J1,
+                    J2
                 )
                 ln(
                     _G,
                     p,
-                    "#e8ece8",
-                    __ADD(cx, 1),
+                    "#6a4a2a",
+                    cx - 5,
                     ty,
-                    __ADD(cx, 1),
+                    __ADD(cx, 4),
+                    __ADD(ty, 8),
+                    2
+                )
+                p(
+                    _G,
+                    "#8a6a3a",
+                    cx - 1,
                     __ADD(ty, 4),
-                    1
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    "#5a3e24",
+                    cx - 6,
+                    __ADD(ty, 8),
+                    13,
+                    2
                 )
                 p(
                     _G,
@@ -6010,94 +6099,304 @@ function drGun1(self, p, f, m, i)
                 p(
                     _G,
                     SK,
-                    cx - 6,
-                    __ADD(hy, 3),
-                    13,
-                    11
+                    cx - 4,
+                    __ADD(hy, 5),
+                    11,
+                    9
                 )
                 p(
                     _G,
                     SK,
-                    cx - 5,
+                    cx - 3,
                     __ADD(hy, 14),
-                    11,
+                    9,
                     1
                 )
                 p(
                     _G,
-                    "#a07050",
-                    cx - 6,
-                    __ADD(hy, 9),
+                    SK2,
+                    cx - 4,
+                    __ADD(hy, 10),
                     2,
-                    5
+                    4
                 )
                 p(
                     _G,
-                    "#2a1a10",
+                    MK,
+                    cx - 3,
+                    __ADD(hy, 11),
+                    10,
+                    4
+                )
+                p(
+                    _G,
+                    "#40404a",
+                    cx - 2,
+                    __ADD(hy, 11),
+                    8,
+                    1
+                )
+                p(
+                    _G,
+                    HR0,
+                    cx,
+                    __ADD(hy, 7),
+                    3,
+                    1
+                )
+                p(
+                    _G,
+                    HR0,
+                    __ADD(cx, 5),
+                    __ADD(hy, 7),
+                    3,
+                    1
+                )
+                p(
+                    _G,
+                    HR0,
+                    __ADD(cx, 2),
+                    __ADD(hy, 8),
+                    1,
+                    1
+                )
+                p(
+                    _G,
+                    HR0,
+                    __ADD(cx, 5),
+                    __ADD(hy, 8),
+                    1,
+                    1
+                )
+                p(
+                    _G,
+                    "#1a1418",
+                    __ADD(cx, 1),
+                    __ADD(hy, 8),
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    "#1a1418",
+                    __ADD(cx, 5),
+                    __ADD(hy, 8),
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    "#ec948a",
+                    cx - 1,
+                    __ADD(hy, 10),
+                    1,
+                    1
+                )
+                p(
+                    _G,
+                    HR1,
+                    cx - 8,
+                    hy - 2,
+                    17,
+                    7
+                )
+                p(
+                    _G,
+                    HR1,
                     cx - 7,
+                    hy - 3,
+                    15,
+                    1
+                )
+                p(
+                    _G,
+                    HR1,
+                    cx - 9,
+                    __ADD(hy, 1),
+                    2,
+                    4
+                )
+                p(
+                    _G,
+                    HR1,
+                    __ADD(cx, 9),
+                    hy,
+                    2,
+                    3
+                )
+                p(
+                    _G,
+                    HR1,
+                    __ADD(cx, 9),
+                    __ADD(hy, 4),
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    HR1,
+                    cx - 7,
+                    hy - 5,
+                    3,
+                    2
+                )
+                p(
+                    _G,
+                    HR1,
+                    cx - 3,
+                    hy - 6,
+                    3,
+                    3
+                )
+                p(
+                    _G,
+                    HR1,
+                    __ADD(cx, 2),
+                    hy - 5,
+                    3,
+                    2
+                )
+                p(
+                    _G,
+                    HR1,
+                    __ADD(cx, 6),
+                    hy - 4,
+                    3,
+                    2
+                )
+                p(
+                    _G,
+                    HR1,
+                    cx - 10,
+                    hy - 1,
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    HR1,
+                    cx - 9,
+                    hy - 4,
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    HR1,
+                    __ADD(cx, 9),
+                    hy - 2,
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    HR1,
+                    __ADD(cx, 10),
+                    __ADD(hy, 2),
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    HR1,
+                    cx - 11,
                     __ADD(hy, 3),
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    HR1,
+                    cx,
+                    hy - 7,
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    HR1,
+                    cx - 8,
+                    __ADD(hy, 5),
                     4,
                     6
                 )
                 p(
                     _G,
-                    "#c0302a",
-                    cx - 7,
-                    hy,
-                    14,
-                    4
+                    HR0,
+                    cx - 8,
+                    __ADD(hy, 8),
+                    2,
+                    3
                 )
                 p(
                     _G,
-                    "#c0302a",
-                    cx - 6,
-                    hy - 1,
-                    12,
-                    1
-                )
-                p(
-                    _G,
-                    "#e8503a",
+                    HR1,
                     cx - 4,
-                    hy - 1,
-                    5,
+                    __ADD(hy, 5),
+                    11,
                     1
                 )
                 p(
                     _G,
-                    "#8a1a1a",
-                    __ADD(cx, 4),
-                    __ADD(hy, 3),
-                    6,
-                    1
-                )
-                p(
-                    _G,
-                    "#8a1a1a",
-                    __ADD(cx, 6),
-                    __ADD(hy, 2),
-                    4,
-                    1
-                )
-                faceEye(
-                    _G,
-                    p,
-                    __ADD(cx, 3),
-                    __ADD(hy, 7)
-                )
-                p(
-                    _G,
-                    "#e08a7a",
-                    __ADD(cx, 5),
-                    __ADD(hy, 10),
+                    HR1,
+                    cx - 3,
+                    __ADD(hy, 6),
                     2,
                     1
                 )
                 p(
                     _G,
-                    "#7a4a3a",
+                    HR1,
+                    __ADD(cx, 2),
+                    __ADD(hy, 6),
+                    2,
+                    1
+                )
+                p(
+                    _G,
+                    HR1,
+                    __ADD(cx, 6),
+                    __ADD(hy, 6),
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    HR2,
+                    cx - 5,
+                    hy - 2,
+                    6,
+                    1
+                )
+                p(
+                    _G,
+                    HR2,
+                    cx - 2,
+                    hy - 5,
+                    1,
+                    2
+                )
+                p(
+                    _G,
+                    HR2,
                     __ADD(cx, 3),
-                    __ADD(hy, 12),
+                    hy - 1,
+                    4,
+                    1
+                )
+                p(
+                    _G,
+                    HR0,
+                    cx - 6,
+                    __ADD(hy, 3),
+                    3,
+                    1
+                )
+                p(
+                    _G,
+                    HR0,
+                    __ADD(cx, 4),
+                    __ADD(hy, 3),
                     2,
                     1
                 )
@@ -6105,73 +6404,96 @@ function drGun1(self, p, f, m, i)
             post = function(____, c)
                 local cx = c.cx
                 local ry = __ADD(29, c.b)
+                local gx = __ADD(cx, rc)
                 ln(
                     _G,
                     p,
-                    H1,
+                    J1,
                     __ADD(cx, 2),
                     c.sh,
-                    __ADD(
-                        __ADD(cx, 7),
-                        rc
-                    ),
+                    __ADD(gx, 8),
                     ry,
                     3
+                )
+                p(
+                    _G,
+                    "#2a2e34",
+                    __ADD(gx, 1),
+                    ry - 1,
+                    5,
+                    3
+                )
+                p(
+                    _G,
+                    "#3a3e46",
+                    __ADD(gx, 5),
+                    ry - 2,
+                    10,
+                    4
+                )
+                p(
+                    _G,
+                    "#565c66",
+                    __ADD(gx, 5),
+                    ry - 2,
+                    10,
+                    1
+                )
+                p(
+                    _G,
+                    CY,
+                    __ADD(gx, 7),
+                    ry - 1,
+                    6,
+                    1
+                )
+                p(
+                    _G,
+                    "#2a2e34",
+                    __ADD(gx, 9),
+                    __ADD(ry, 2),
+                    3,
+                    4
+                )
+                p(
+                    _G,
+                    "#2a2e34",
+                    __ADD(gx, 15),
+                    ry - 1,
+                    6,
+                    2
+                )
+                p(
+                    _G,
+                    "#4a5058",
+                    __ADD(gx, 15),
+                    ry - 1,
+                    6,
+                    1
+                )
+                p(
+                    _G,
+                    CY,
+                    __ADD(gx, 19),
+                    ry - 1,
+                    2,
+                    2
+                )
+                p(
+                    _G,
+                    CY2,
+                    __ADD(gx, 20),
+                    ry - 1,
+                    1,
+                    1
                 )
                 p(
                     _G,
                     SK,
-                    __ADD(
-                        __ADD(cx, 6),
-                        rc
-                    ),
-                    ry - 1,
+                    __ADD(gx, 7),
+                    ry,
                     3,
                     3
-                )
-                p(
-                    _G,
-                    "#2a2e34",
-                    __ADD(
-                        __ADD(cx, 7),
-                        rc
-                    ),
-                    ry - 2,
-                    6,
-                    3
-                )
-                p(
-                    _G,
-                    "#5a6068",
-                    __ADD(
-                        __ADD(cx, 7),
-                        rc
-                    ),
-                    ry - 2,
-                    6,
-                    1
-                )
-                p(
-                    _G,
-                    "#2a2e34",
-                    __ADD(
-                        __ADD(cx, 7),
-                        rc
-                    ),
-                    ry,
-                    2,
-                    3
-                )
-                p(
-                    _G,
-                    "#14161a",
-                    __ADD(
-                        __ADD(cx, 12),
-                        rc
-                    ),
-                    ry - 1,
-                    1,
-                    1
                 )
             end
         }
@@ -13507,7 +13829,7 @@ end
 TM = {0.85, 1.15, 1.9}
 TS = {0.95, 1, 1.05}
 MZ = __TS__ArrayMap(
-    {{10, 12.5}, {13.5, 11.5}, {15.5, 12}},
+    {{15.5, 12}, {13.5, 11.5}, {15.5, 12}},
     function(____, a) return {a[1] * SC, a[2] * SC} end
 )
 ANIM = {
@@ -19019,7 +19341,7 @@ UNIT = {chick = {
     air = true,
     ranged = true,
     lock = "rabbit",
-    desc = "1 级拿手枪的平民；2 级迷彩步枪手；3 级「火力手」：背弹鼓的转管机枪，每次三连发，射程更远。唯一能打下腐鸦的兵种。"
+    desc = "1 级背着信号背包、端能量步枪的乱发青年；2 级迷彩步枪手；3 级「火力手」：背弹鼓的转管机枪，每次三连发，射程更远。唯一能打下腐鸦的兵种。"
 }, cow = {
     name = "战车库",
     cn = "改装战车",
