@@ -42,6 +42,44 @@ function PF_trim(c) return FX.trim(c) end
 function PF_seal(c) Atlas.seal(c) end
 function PF_letterSpacing(ctx, n) ctx.letterSpacing = n end
 function PF_free(c) if c then c.px = nil end end
+-- ====== 音频：assets/lbsounds/*.ogg；16 路音效 + 1 路循环背景音乐 ======
+local audioScene, sfxSrc, bgmSrc, sfxI, bgmName = nil, {}, nil, 0, nil
+local sndCache = {}
+local function audioInit()
+  if audioScene then return true end
+  audioScene = Scene()
+  for i = 1, 16 do
+    local n = audioScene:CreateChild("sfx" .. i)
+    local s = n:CreateComponent("SoundSource"); s.soundType = SOUND_EFFECT; sfxSrc[i] = s
+  end
+  local n = audioScene:CreateChild("bgm")
+  bgmSrc = n:CreateComponent("SoundSource"); bgmSrc.soundType = SOUND_MUSIC
+  return true
+end
+local function getSnd(name)
+  local s = sndCache[name]
+  if s == nil then s = cache:GetResource("Sound", "lbsounds/" .. name .. ".ogg") or false; sndCache[name] = s end
+  return s or nil
+end
+function PF_sfx(name, vol)
+  pcall(function()
+    audioInit(); local snd = getSnd(name); if not snd then return end
+    local n, pick = #sfxSrc, nil
+    for k = 1, n do local i = ((sfxI + k - 1) % n) + 1; if not sfxSrc[i]:IsPlaying() then pick = i; break end end
+    if not pick then pick = (sfxI % n) + 1 end
+    sfxI = pick; local s = sfxSrc[pick]; s.gain = vol; s:Play(snd)
+  end)
+end
+function PF_bgm(name, vol)
+  pcall(function()
+    audioInit()
+    if name == bgmName then bgmSrc.gain = vol; return end
+    bgmName = name
+    if not name or name == "" then bgmSrc:Stop(); return end
+    local snd = getSnd(name); if not snd then return end
+    snd.looped = true; bgmSrc.gain = vol; bgmSrc:Play(snd)
+  end)
+end
 function PF_roadNoise(c, x, y, w, h) BGF.roadNoise(c, x, y, w, h) end
 function PF_menuSky(c, w, h, hz) BGF.menuSky(c, w, h, hz) end
 function PF_tick()

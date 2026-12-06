@@ -37,6 +37,7 @@ scripts/                     # UrhoX 运行的全部 Lua（入口 main.lua）
   pf_text.lua                # 文本换行与 <b> 富文本
   pf_store.lua               # 存档：内存 + 本地文件 + TapTap 云变量同步
 assets/lbfonts/              # 游戏字体（站酷庆科黄油体，按游戏用字裁剪）
+assets/lbsounds/             # 背景音乐与音效（.ogg，由 source/audio/gen_audio.py 程序化生成）
 html/                        # 快速试玩用的单文件 HTML（构建生成）
 source/                      # 移植源码与工具（修改游戏请改这里）
   game.js                    # 游戏逻辑 + 美术生成 + 画布界面（由 HTML 版改写）
@@ -45,6 +46,7 @@ source/                      # 移植源码与工具（修改游戏请改这里�
   prepass.js                 # 预处理：拆分多变量声明
   lua/                       # 平台层 Lua 源文件（构建时复制到 scripts/）
   font/build_font.py         # 重新裁剪字体（游戏里新增文字后需要重跑）
+  audio/gen_audio.py         # 程序化合成全部音效与 3 首背景音乐（输出 ogg 给 UrhoX、mp3 给 HTML 版）
   html/                      # 快速试玩 HTML 外壳与生成脚本
   harness/                   # 本地测试：桩引擎 + cairo 渲染截图
   original-v19.html          # 原 HTML 版，便于对照

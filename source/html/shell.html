@@ -10,6 +10,7 @@ canvas{display:block;width:100%;height:100%}
 </style></head><body>
 <canvas id="cv"></canvas><div id="boot">生成像素美术中…</div>
 <script>
+const SND=__SOUNDS__;
 // ===== 快速试玩外壳：与 UrhoX 版共用同一份 game.js，这里用浏览器 Canvas 实现 PF_* 平台接口 =====
 function _newC(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c;}
 function PF_newC(w,h){return _newC(w,h);}
@@ -53,6 +54,14 @@ function _inner(c,T){const w=c.width,h=c.height,x2=c.getContext('2d'),id=x2.getI
   for(const k of mark){const v=s[k];let r=v&255,g=(v>>8)&255,b=(v>>16)&255;r=((r*30+9*70)/100)|0;g=((g*30+11*70)/100)|0;b=((b*30+14*70)/100)|0;s[k]=(v&0xFF000000)|(b<<16)|(g<<8)|r;}
   x2.putImageData(id,0,0);return c;}
 function PF_inner(c,t){return _inner(c,t);}
+// ====== 音频（Web Audio；首次点击后解锁）======
+const AU={ctx:null,buf:{},bgm:null,bgmName:'',bgmVol:.5,bgmGain:null};
+function auInit(){if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return;}try{AU.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+  for(const k in SND){const s=atob(SND[k]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
+    AU.ctx.decodeAudioData(a.buffer,d=>{AU.buf[k]=d;if(k===AU.bgmName&&!AU.bgm)auBgmStart();},()=>{});}}
+function auBgmStart(){const b=AU.buf[AU.bgmName];if(!b||!AU.ctx)return;const s=AU.ctx.createBufferSource(),g=AU.ctx.createGain();s.buffer=b;s.loop=true;g.gain.value=AU.bgmVol;s.connect(g);g.connect(AU.ctx.destination);s.start();AU.bgm=s;AU.bgmGain=g;}
+function PF_sfx(n,v){if(!AU.ctx||!AU.buf[n])return;const s=AU.ctx.createBufferSource(),g=AU.ctx.createGain();s.buffer=AU.buf[n];g.gain.value=v;s.connect(g);g.connect(AU.ctx.destination);s.start();}
+function PF_bgm(n,v){AU.bgmVol=v;if(n===AU.bgmName){if(AU.bgmGain)AU.bgmGain.gain.value=v;return;}AU.bgmName=n;if(AU.bgm){try{AU.bgm.stop();}catch(e){}AU.bgm=null;}if(n)auBgmStart();}
 function PF_maskBy(c,m){const w=c.width,h=c.height,a=c.getContext('2d').getImageData(0,0,w,h),b=m.getContext('2d').getImageData(0,0,w,h);for(let i=3;i<a.data.length;i+=4)if(b.data[i]===0){a.data[i-3]=a.data[i-2]=a.data[i-1]=a.data[i]=0;}c.getContext('2d').putImageData(a,0,0);return c;}
 
 
@@ -111,7 +120,7 @@ __GAME__
   function layout(){SW=cv.width;SH=cv.height;S=Math.min(SW/W,SH/H);OX=(SW-W*S)/2;OY=(SH-H*S)/2;ctx=c2;c2.imageSmoothingEnabled=false;}
   function toL(e){const r=cv.getBoundingClientRect(),k=cv.width/r.width;return[((e.clientX-r.left)*k-OX)/S,((e.clientY-r.top)*k-OY)/S];}
   let ready=false;
-  cv.addEventListener('pointerdown',e=>{if(!ready)return;cv.setPointerCapture(e.pointerId);const p=toL(e);GAME_down(p[0],p[1]);});
+  cv.addEventListener('pointerdown',e=>{auInit();if(!ready)return;cv.setPointerCapture(e.pointerId);const p=toL(e);GAME_down(p[0],p[1]);});
   cv.addEventListener('pointermove',e=>{if(!ready)return;const p=toL(e);GAME_move(p[0],p[1]);});
   cv.addEventListener('pointerup',e=>{if(!ready)return;const p=toL(e);GAME_up(p[0],p[1]);});
   cv.addEventListener('wheel',e=>{if(!ready)return;e.preventDefault();GAME_wheel(e.deltaY);},{passive:false});
