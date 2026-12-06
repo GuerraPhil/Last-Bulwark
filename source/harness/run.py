@@ -69,6 +69,7 @@ PY.nvgSave = nsave; PY.nvgRestore = nrestore
 PY.nvgResetTransform = lambda *a: cr.identity_matrix()
 PY.nvgTransform = lambda a, b, c, d, e, f: cr.transform(cairo.Matrix(a, b, c, d, e, f))
 PY.nvgTranslate = lambda x, y: cr.translate(x, y)
+PY.nvgRotate = lambda a: cr.rotate(a)
 PY.nvgScale = lambda x, y: cr.scale(x, y) if x != 0 and y != 0 else None
 def iscis(x, y, w, h):
     cr.new_path(); cr.rectangle(x, y, w, h); cr.clip()

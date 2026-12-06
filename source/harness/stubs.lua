@@ -76,7 +76,7 @@ NVG_ALIGN_TOP, NVG_ALIGN_MIDDLE, NVG_ALIGN_BOTTOM, NVG_ALIGN_BASELINE = 8, 16, 3
 NVG_CW = 2
 function nvgRGBA(r, g, b, a) return { r / 255, g / 255, b / 255, a / 255 } end
 for _, name in ipairs({ "nvgCreate", "nvgCreateFont", "nvgBeginFrame", "nvgEndFrame", "nvgSave", "nvgRestore", "nvgResetTransform",
-  "nvgTransform", "nvgTranslate", "nvgScale", "nvgIntersectScissor", "nvgResetScissor", "nvgBeginPath", "nvgRect", "nvgMoveTo", "nvgLineTo",
+  "nvgTransform", "nvgTranslate", "nvgRotate", "nvgScale", "nvgIntersectScissor", "nvgResetScissor", "nvgBeginPath", "nvgRect", "nvgMoveTo", "nvgLineTo",
   "nvgClosePath", "nvgArc", "nvgCircle", "nvgEllipse", "nvgFill", "nvgStroke", "nvgStrokeWidth", "nvgFontFace", "nvgFontSize",
   "nvgTextAlign", "nvgText", "nvgTextLetterSpacing", "nvgGlobalAlpha" }) do
   local f = PY[name]

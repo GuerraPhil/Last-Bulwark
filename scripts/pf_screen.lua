@@ -38,6 +38,7 @@ function Screen:restore()
 end
 function Screen:translate(x, y) nvgTranslate(self.vg, x, y) end
 function Screen:scale(x, y) nvgScale(self.vg, x, y) end
+function Screen:rotate(a) nvgRotate(self.vg, a) end
 function Screen:setTransform(a, b, c, d, e, f)
   nvgResetTransform(self.vg)
   nvgTransform(self.vg, a, b, c, d, e, f)
@@ -55,7 +56,17 @@ function Screen:arc(x, y, r, a0, a1)
   if r <= 0 then return end
   if a1 - a0 >= 6.28 then nvgCircle(self.vg, x, y, r) else nvgArc(self.vg, x, y, r, a0, a1, NVG_CW or 2) end
 end
-function Screen:ellipse(x, y, rx, ry) nvgEllipse(self.vg, x, y, math.max(0.01, rx), math.max(0.01, ry)) end
+function Screen:ellipse(x, y, rx, ry, rot, a0, a1)
+  rx, ry = math.max(0.01, rx), math.max(0.01, ry)
+  if a0 and a1 and (a1 - a0) < 6.28 then
+    local n = 16
+    for i = 0, n do
+      local a = a0 + (a1 - a0) * i / n
+      local px, py = x + math.cos(a) * rx, y + math.sin(a) * ry
+      if i == 0 then nvgMoveTo(self.vg, px, py) else nvgLineTo(self.vg, px, py) end
+    end
+  else nvgEllipse(self.vg, x, y, rx, ry) end
+end
 function Screen:fill()
   nvgFillColor(self.vg, rgba(self.fillStyle, self.globalAlpha))
   nvgFill(self.vg)
