@@ -304,82 +304,94 @@ function drCar2(p,f,m,i){// 参考图4：卡其橄榄色坦克、大圆炮塔+�
   for(let k=0;k<4;k++){const xx=dx+12+k*5;for(let r=0;r<6;r++)p(k%2?'#c88a1a':YL,xx+5-r,27+y+r,3,1);}
 }
 // ---- 敌人 ----
-function drZomb(p,f,m,i){// 参考图1：方头绿皮、头顶露脑、一只空洞黄白眼+一只红眼、尖牙、带血的白大褂+红色胸牌、深色裤子、双臂前伸
-  const S0='#34482c',S1='#5a7a46',S2='#7a9a5e',S3='#a0bc84',CT0='#8a7e74',CT1='#c4b8aa',CT2='#e2d8cc',BL='#8a2a22',BL2='#b04a3a',BR='#c46a6a',BR0='#8a3a3a';
-  const ang=c=>c.m==='atk'?[[-55,-70],[15,5],[40,35],[20,15]][c.i]:c.m==='walk'?[8+c.sw*10,2-c.sw*10]:[12+c.b*4,6+c.b*4];
-  const claw=(sx,sy,a,c0,ch)=>{const h=arm(p,sx,sy,a,8,c0,c0,ch);p(S1,h.x-1,h.y-1,4,3);p(S3,h.x+2,h.y-2,2,1);p(S3,h.x+2.5,h.y,2,1);p(S3,h.x+2,h.y+1.5,2,1);};
-  hum(p,f,m,i,{lb:['#22262c','#16191d','#2a221c','#16110d'],lf:['#30353c','#24282e','#3a2e24','#1e1610'],
-    pre:c=>claw(c.cx-1,c.sh,ang(c)[0],CT0,S1),
-    body:c=>{const cx=c.cx,ty=c.ty;
-      // 白大褂 + 深色衬衫 + 血迹 + 红色胸牌
-      p(CT1,cx-6,ty,13,c.th+2);p(CT0,cx-6,ty,2,c.th+2);p(CT2,cx+3,ty+1,3,c.th);p('#3a3e40',cx-1,ty,3,c.th);p('#14100e',cx-2,ty,1,c.th);
-      p(BL,cx+3,ty+2,3,3);p(BL2,cx+4,ty+2,1,2);p(BL,cx-5,ty+7,3,2);p(BL,cx+4,ty+8,2,3);p(BL2,cx-4,ty+3,1,1);
-      p('#e8e4dc',cx+2,ty+5,4,3);p('#c03a2a',cx+3,ty+6,2,1);p(CT0,cx-6,ty+c.th+1,13,1);},
-    head:c=>{const hx=c.cx+3+(c.m==='atk'?[0,2,2,1][c.i]:0),hy=c.hy+1+(c.m==='idle'&&c.i===2?1:0);
-      // 方头
-      p(S1,hx-8,hy+1,16,13);p(S1,hx-7,hy,14,1);p(S0,hx-8,hy+2,2,12);p(S2,hx-4,hy+2,8,1);p(S0,hx-6,hy+13,13,1);
-      // 头顶露脑
-      p(BR0,hx-6,hy-2,9,4);p(BR,hx-5,hy-2,7,3);p('#e09a9a',hx-4,hy-2,2,1);p(BR0,hx-3,hy,1,1);p(BR0,hx,hy-1,1,2);p('#1a1c14',hx-7,hy,1,2);p('#1a1c14',hx+3,hy,1,1);
-      // 空洞黄白眼 + 红眼
-      p('#140c0a',hx-4,hy+4,5,5);p('#e8dcb0',hx-3,hy+5,3,3);p('#fff4d0',hx-3,hy+5,1,1);
-      p('#140c0a',hx+3,hy+5,3,3);p('#ff3a3a',hx+4,hy+6,1,1);
-      // 嘴 + 尖牙
-      const op=c.m==='atk'&&c.i>=1&&c.i<=2;p('#2a0606',hx-2,hy+10,8,op?3:2);p('#d8d0a8',hx-1,hy+10,1,2);p('#d8d0a8',hx+2,hy+10,1,1);p('#d8d0a8',hx+4,hy+10,1,2);},
-    post:c=>claw(c.cx+2,c.sh,ang(c)[1],CT1,S2)});}
+// 敌人按参考图朝向（面朝左）绘制：坐标以参考图为准，绕锚点镜像，游戏内翻转后与参考图一致
+function MR(p,A){const M=2*A;return{q:(c,x,y,w=1,h=1)=>p(c,M-x-w,y,w,h),d:(c,x,y,r)=>disc(p,c,M-x,y,r),l:(c,x1,y1,x2,y2,t)=>ln(p,c,M-x1,y1,M-x2,y2,t),
+  g:(c,pts)=>poly(p,c,pts.map(v=>[M-v[0],v[1]])),c:(c,x1,y1,x2,y2,r1,r2)=>cap(p,c,M-x1,y1,M-x2,y2,r1,r2),
+  rr:(c,x,y,w,h)=>{p(c,M-x-w+1,y,w-2,h);p(c,M-x-w,y+1,w,h-2);}};}
+function eAnim(m,i){const W=m==='walk',A=m==='atk';return{b:W?[0,-1,0,-1][i]:m==='idle'?[0,0,1,1][i]:[0,1,1,0][i],
+  fl:W?[-2,0,2,0][i]:0,bl:W?[2,0,-2,0][i]:0,ff:W?[0,1,0,0][i]:0,bf:W?[0,0,0,1][i]:0,sw:W?[1,0,-1,0][i]:0,ln:A?[0,-2,-3,-1][i]:0,hit:A&&(i===1||i===2),A};}
+function drZomb(p,f,m,i){// 参考图1：大方头绿皮、头顶露脑+一侧凸包、左眼苍白方眼/右眼红点、尖牙、带血白大褂+红色胸牌、深色裤子、手臂前伸
+  const R=MR(p,24),{q,d,l,g,c,rr}=R,a=eAnim(m,i),b=a.b,L=a.ln;
+  const G0='#34482a',G1='#4e6a3e',G2='#668652',G3='#86a46c',CT0='#9a8e80',CT1='#cfc3b2',CT2='#e8dfd2',BL='#8e2e24',BL2='#b84a3a';
+  // 后臂（下垂）
+  c(G0,38,30+b,40+a.sw,40+b,3,3);d(G1,40+a.sw,41+b,3);
+  // 腿 + 靴
+  q('#2a2e34',16+a.fl,40,8,8-a.ff);q('#1e2126',16+a.fl,40,2,8-a.ff);rr('#3a4a32',14+a.fl,46-a.ff,11,5);q('#56684a',15+a.fl,46-a.ff,9,1);
+  q('#2a2e34',27+a.bl,40,8,8-a.bf);rr('#2e3c28',26+a.bl,46-a.bf,11,5);
+  // 白大褂 + 衬衫 + 血迹 + 胸牌
+  q(CT1,14+L,23+b,25,19);q(CT0,34+L,24+b,5,18);q(CT2,15+L,24+b,5,16);g(CT1,[[30+L,40+b],[42+L,40+b],[40+L,45+b],[33+L,44+b]]);
+  q('#3e4448',21+L,23+b,6,18);q('#24282c',23+L,24+b,1,16);
+  for(const [x,y,w,h] of [[15,30,3,4],[31,26,4,3],[35,36,3,4],[17,38,2,2],[29,33,2,2]])q(BL,x+L,y+b,w,h);q(BL2,32+L,26+b,2,1);
+  q('#f0ece4',28+L,31+b,5,4);q('#c8302a',29+L,32+b,3,2);
+  // 前臂（前伸）+ 手
+  c(CT1,18+L,28+b,8+L,31+b,3,3);q(CT0,8+L,29+b,6,1);d(G1,5+L,32+b,3);q(G3,2+L,30+b,2,1);q(G3,1+L,32+b,2,1);q(G3,2+L,34+b,2,1);
+  // 大方头
+  const hx=6+L+(a.hit?-1:0),hy=1+b;
+  rr(G1,hx,hy+2,27,22);q(G2,hx+2,hy+3,22,3);q(G0,hx+22,hy+5,5,18);q(G0,hx+1,hy+21,25,2);
+  q(G1,hx+21,hy-2,7,6);q(G2,hx+22,hy-2,4,2);
+  q('#7a2a2a',hx+5,hy-1,15,5);q('#c46a6a',hx+6,hy-1,13,4);q('#e8a0a0',hx+8,hy-1,4,1);q('#7a2a2a',hx+11,hy,1,3);q('#7a2a2a',hx+15,hy+1,1,2);
+  q('#140c0a',hx+3,hy+10,8,8);q('#e6dab0',hx+4,hy+11,6,6);q('#fff6d8',hx+4,hy+11,2,2);
+  q('#140c0a',hx+16,hy+11,5,5);q('#ff3a3a',hx+17,hy+12,3,3);q('#ffffff',hx+17,hy+12,1,1);
+  q('#2a0606',hx+5,hy+18,14,a.hit?4:3);for(const tx of [6,10,14,17])q('#e0d8b0',hx+tx,hy+18,2,2);q(G0,hx+21,hy+16,2,2);
+}
 // 臃肿者：膨胀的肉山尸体
-function drBloat(p,f,m,i){// 参考图4：绿皮方头小脑袋+红眼尖牙、胸前装黄绿浊液的玻璃罐、铆钉铁甲、带黄黑警示纹和尖刺的护肩、皮带、粗壮绿臂
-  const L=m==='atk'?[-1,3,3,1][i]:0,b=m==='walk'?[0,1,0,1][i]:f.bob,cx=22+L;
-  const S0='#3a4a28',S1='#5e7a3e',S2='#86a05a',S3='#aac47c',A0='#1e2226',A1='#3a3f46',A2='#5a6068',A3='#80878e',YL='#d8b030',GL='#9ab84a',GL2='#d0e070',RV='#a8aeb4';
-  let aB,aF;if(m==='atk'){aB=[-100,-10,40,20][i];aF=[-110,0,30,15][i];}else if(m==='walk'){aB=70+f.sw*15;aF=60-f.sw*15;}else{aB=75+b*4;aF=65+b*4;}
-  const fist=(sx,sy,a,c,ch)=>{const h=arm(p,sx,sy,a,9,c,c,c);ln(p,c,sx,sy,h.x,h.y,6);disc(p,ch,h.x,h.y,4);p(S3,h.x-1,h.y-3,3,1);return h;};
-  fist(cx-12,20+b,aB,S0,S1);
-  leg(p,cx-7,37,f.fb-L,f.lb,'#2e3236','#202428','#3a3028','#221a14');leg(p,cx+3,37,f.ff,f.lf,'#3e4248','#2e3236','#4a3a2c','#2a1e14');
-  const by=b;
-  // 铆钉铁甲躯干
-  p(A0,cx-14,10+by,29,28);p(A1,cx-13,11+by,27,26);p(A2,cx-13,11+by,27,2);p(A0,cx-14,32+by,29,1);
-  // 玻璃罐 + 黄绿浊液
-  p('#14181a',cx-10,13+by,19,15);p('#6a8a6a',cx-9,14+by,17,13);p(GL,cx-9,18+by,17,9);
-  for(const [x,y,r] of [[-5,22,3],[2,23,3],[-1,19,2],[5,20,2]]){disc(p,GL2,cx+x,y+by,r);p('#f0f8b0',cx+x-1,y-1+by,1,1);}
-  p('#c8e8d0',cx-8,14+by,2,10);p('#a8c8b0',cx+5,14+by,1,5);p(A3,cx-10,13+by,19,1);
-  for(const [x,y] of [[-12,13],[11,13],[-12,26],[11,26],[-1,12]])p(RV,cx+x,y+by,1,1);
-  // 皮带
-  p('#2a1c10',cx-14,30+by,29,4);p('#5a3e24',cx-13,31+by,27,2);p(A0,cx-3,30+by,7,4);p(A3,cx-2,31+by,5,2);p(A0,cx-1,32+by,3,1);
+function drBloat(p,f,m,i){// 参考图4：小方头红眼尖牙、胸前大玻璃罐装黄绿浊液、铆钉铁甲、右肩黄黑警示纹+尖刺大护肩、皮带扣、粗壮绿臂大手
+  const R=MR(p,28),{q,d,l,g,c,rr}=R,a=eAnim(m,i),b=a.b,L=a.ln;
+  const G0='#3a4e2a',G1='#5a7a3e',G2='#7e9e58',A0='#16191c',A1='#33383e',A2='#4e545c',A3='#727a82',RU='#7a4a2a',YL='#e0b030',GL='#a8c050',GL2='#d8e878',RV='#b0b6bc';
+  // 腿 + 靴
+  q('#2a2e32',12+a.fl,40,10,8-a.ff);rr('#4a3e30',10+a.fl,45-a.ff,14,7);q('#6a5a46',11+a.fl,45-a.ff,12,1);
+  q('#24282c',28+a.bl,40,10,8-a.bf);rr('#3e3428',27+a.bl,45-a.bf,14,7);
+  // 后臂（参考图右侧大臂）
+  const ra=a.A?[-12,6,10,4][i]:a.sw*2;
+  c(G0,46,24+b,50,36+b+ra*.3,6,5);c(G1,45,24+b,49,35+b+ra*.3,4,3);rr(G1,44,38+b+ra*.3,12,9);for(let k=0;k<4;k++)q(G0,45+k*3,45+b+ra*.3,2,3);
+  // 铁甲躯干
+  rr(A0,3+L,11+b,44,31);rr(A1,4+L,12+b,42,29);q(A2,5+L,12+b,40,2);q(RU,6+L,36+b,8,3);q(RU,38+L,14+b,6,3);
+  // 大玻璃罐
+  rr('#3a2a1a',9+L,14+b,27,21);q('#5a7a5a',11+L,16+b,23,17);q(GL,11+L,22+b,23,11);
+  for(const [x,y,r] of [[16,27,4],[24,28,3],[29,24,3],[20,23,2],[27,31,2]]){d('#8aa040',x+L,y+b,r);d(GL2,x+L-1,y+b-1,r-1);q('#f4fcc0',x+L-1,y+b-2,1,1);}
+  q('#d0ecd8',12+L,17+b,3,10);q('#a8c8b0',30+L,17+b,1,6);
+  for(const [x,y] of [[10,15],[34,15],[10,33],[34,33],[22,15],[22,33]])q(RV,x+L,y+b,1,1);
+  // 皮带 + 扣
+  q('#2a1a0c',3+L,36+b,44,4);q('#6a4626',4+L,37+b,42,2);rr(A0,19+L,35+b,10,6);q(A3,20+L,36+b,8,4);q(A0,22+L,37+b,4,2);
+  // 左肩甲
+  rr(A0,1+L,9+b,15,12);q(A2,2+L,10+b,13,9);q(A3,2+L,10+b,13,1);for(const x of [4,12])q(RV,x+L,13+b,1,1);
   // 小方头
-  const hx=cx-3+(m==='atk'?[0,2,2,1][i]:0),hy=1+by;
-  p(S1,hx-5,hy,11,10);p(S0,hx-5,hy+1,2,9);p(S2,hx-3,hy,7,1);
-  p('#140c0a',hx-1,hy+2,3,3);p('#ff3a3a',hx,hy+3,1,1);p('#140c0a',hx+3,hy+2,3,3);p('#ff3a3a',hx+4,hy+3,1,1);
-  const op=m==='atk'&&i>=1&&i<=2;p('#2a0606',hx-2,hy+6,8,op?3:2);for(let k=0;k<4;k++)p('#d8d0a8',hx-1+k*2,hy+6,1,1);
-  // 前护肩：黄黑警示纹 + 尖刺
-  p(A0,cx+6,7+by,13,10);p(A1,cx+7,8+by,11,8);for(let k=0;k<3;k++){p(YL,cx+8+k*4,9+by,2,6);}p(A2,cx+7,8+by,11,1);
-  for(const sx2 of [cx+8,cx+12,cx+16]){p(A0,sx2,4+by,2,4);p(RV,sx2,4+by,1,2);}
-  const h=fist(cx+12,20+b,aF,S1,S2);p(A1,h.x-3,h.y-7,6,4);p(A3,h.x-3,h.y-7,6,1);
+  const hx=17+L+(a.hit?-1:0),hy=-1+b;
+  rr(G1,hx,hy,15,13);q(G2,hx+1,hy+1,12,2);q(G0,hx+12,hy+2,3,10);
+  q('#140c0a',hx+2,hy+4,4,3);q('#ff3a3a',hx+3,hy+4,2,2);q('#140c0a',hx+8,hy+4,4,3);q('#ff3a3a',hx+9,hy+4,2,2);
+  q('#2a0606',hx+2,hy+9,11,a.hit?4:3);for(let k=0;k<5;k++)q('#e0d8b0',hx+3+k*2,hy+9,1,2);
+  // 右肩：黄黑警示纹大护肩 + 尖刺
+  rr(A0,33+L,7+b,21,17);q(A1,34+L,8+b,19,15);for(let k=0;k<5;k++)for(let r=0;r<13;r++){const x=35+k*4+Math.floor(r/3);if(x<52)q(k%2?A0:YL,x+L,9+b+r,2,1);}
+  q(A2,34+L,8+b,19,1);for(const x of [36,42,48]){g(A0,[[x-2+L,8+b],[x+2+L,8+b],[x+L,2+b]]);q(RV,x+L,4+b,1,3);}
+  // 前臂（参考图左侧）
+  const fa=a.A?[-14,4,8,2][i]:-a.sw*2;
+  c(G0,4+L,20+b,0+L,32+b+fa*.3,5,4);rr(G1,-4+L,32+b+fa*.3,9,8);q(G2,-3+L,32+b+fa*.3,6,1);
 }
 // 腐鸦：变异秃鹫，秃头、钩喙、破烂翅膀
-function drVult(p,f,m,i){// 参考图5：深灰乌鸦、头背长满红色肉瘤、橙色眼睛、灰黄色钩喙、褐色破翅、橙色爪
-  const atk=m==='atk',hv=atk?0:[0,-1,0,1][i],wy=atk?[-7,5,5,-2][i]:[-10,-3,6,-3][i],tl=atk?[0,3,3,1][i]:0;
-  const F0='#1c1a1c',F1='#343034',F2='#4e4848',F3='#6e6662',W1='#4a3e34',W2='#6e5e4e',W3='#a8a090',TU='#c44a44',TU2='#e07a6e',TU0='#8a2a28';
-  const sx=24,sy=14+hv;
+function drVult(p,f,m,i){// 参考图5：深灰乌鸦、头顶一簇红色肉瘤、橙眼、灰黄钩喙、高举的褐灰大翅（带浅色羽斑）、橙粉色爪
+  const R=MR(p,24),{q,d,l,g,c,rr}=R,atk=m==='atk',hv=atk?0:[0,-1,0,1][i],wy=atk?[-6,6,6,-2][i]:[-8,-2,6,-2][i],tl=atk?[0,-3,-3,-1][i]:0;
+  const F0='#1e1c20',F1='#363238',F2='#4e484c',F3='#6a6264',W0='#3a3430',W1='#5a524a',W2='#7a7068',W3='#b8b0a4',TU0='#8a2a26',TU='#cc544a',TU2='#ec8a7a',y0=hv;
   // 后翅
-  poly(p,F0,[[sx-2,sy-1],[sx-10,sy-4+wy*.6],[sx-22,sy+wy],[sx-14,sy+4]]);
-  // 尾羽
-  poly(p,F1,[[sx-8,sy+1],[sx-17,sy+3+tl*.3],[sx-16,sy+6],[sx-7,sy+5]]);for(let k=0;k<3;k++)p(F0,sx-17+k*2,sy+5,1,2);
-  // 身体
-  for(let y=-5;y<=5;y++){const hw=Math.round(9*Math.sqrt(1-(y/5.5)**2));p(F1,sx-hw,sy+y+(y>0?Math.round(tl*.2):0),hw*2,1);}
-  p(F2,sx-6,sy-4,10,2);p(W1,sx-4,sy,8,3);p(F0,sx-8,sy+3,14,2);
-  // 头
-  const hx=sx+8+tl,hy=sy-4+tl;
-  disc(p,F1,hx,hy,5);p(F2,hx-2,hy-4,5,2);p(F3,hx-1,hy-4,2,1);
-  disc(p,'#3a1a06',hx+2,hy-1,2);p('#e8902a',hx+2,hy-1,2,2);p('#ffd080',hx+2,hy-1,1,1);
-  // 钩喙
-  p('#5a5040',hx+4,hy,6,3);p('#b8ac8c',hx+4,hy,6,2);p('#d8ccb0',hx+4,hy,4,1);p('#b8ac8c',hx+9,hy+2,1,2);if(atk&&i>=1&&i<=2)p('#8a1a1a',hx+5,hy+2,3,1);
-  // 红色肉瘤（头顶 + 后颈）
-  for(const [x,y,r] of [[-3,-7,4],[2,-8,3],[-7,-4,4],[-10,-1,3],[-1,-4,3]]){disc(p,TU0,hx+x,hy+y,r);disc(p,TU,hx+x,hy+y-1,r-1);p(TU2,hx+x-1,hy+y-2,2,1);}
+  g(F0,[[26,12+y0],[38,6+y0+wy*.4],[50,4+y0+wy],[44,14+y0]]);
+  // 身体 + 尾
+  for(let y=-6;y<=7;y++){const hw=Math.round(13*Math.sqrt(Math.max(0,1-(y/7.5)**2)));q(W1,26-hw,19+y+y0,hw*2,1);}
+  q(W2,16,14+y0,14,3);q(W0,18,23+y0,16,3);for(let k=0;k<5;k++)q(W0,20+k*3,16+y0+(k%2)*3,2,2);
+  g(W0,[[36,20+y0],[50,24+y0],[48,28+y0],[36,26+y0]]);for(let k=0;k<3;k++)q(F1,44+k*2,26+y0,1,3);
   // 爪
-  ln(p,'#c47a3a',sx+1,sy+5,sx+2,sy+9,1);ln(p,'#c47a3a',sx+4,sy+5,sx+5,sy+9,1);p('#e09a5a',sx+1,sy+9,3,1);p('#e09a5a',sx+4,sy+9,3,1);
-  // 前翅（褐色破羽）
-  poly(p,W1,[[sx+1,sy-2],[sx-8,sy-6+wy*.6],[sx-20,sy-1+wy],[sx-12,sy+3]]);
-  poly(p,W2,[[sx-8,sy-6+wy*.6],[sx-20,sy-1+wy],[sx-16,sy+1+wy*.8],[sx-9,sy-3+wy*.5]]);
-  p(W3,sx-15,sy-1+wy*.85,3,1);p(F0,sx-12,sy+wy*.6,2,1);p(F0,sx-17,sy+1+wy*.8,1,1);p(F3,sx-4,sy-3+wy*.2,4,1);
+  l('#c87a5a',22,25+y0,20,32+y0,1);l('#c87a5a',27,25+y0,27,32+y0,1);q('#e09a7a',18,32+y0,4,1);q('#e09a7a',26,32+y0,4,1);q('#e09a7a',19,33+y0,1,1);
+  // 头
+  const hx=8+tl,hy=13+y0+(atk?[0,1,1,0][i]:0);
+  d(F1,hx+4,hy,7);q(F2,hx,hy-6,8,2);q(F0,hx+6,hy+3,5,4);
+  d('#3a1a06',hx+1,hy-1,2);q('#f0902a',hx,hy-2,2,2);q('#ffd890',hx,hy-2,1,1);
+  // 钩喙
+  g('#6a604e',[[hx-2,hy-2],[hx-11,hy+1],[hx-10,hy+4],[hx-2,hy+3]]);g('#c4b896',[[hx-2,hy-1],[hx-10,hy+1],[hx-9,hy+2],[hx-2,hy+2]]);q('#c4b896',hx-11,hy+2,1,3);
+  if(atk&&i>=1&&i<=2)q('#8a1a1a',hx-8,hy+3,4,1);
+  // 红色肉瘤簇
+  for(const [x,y,r] of [[hx+2,hy-9,4],[hx+8,hy-11,5],[hx+14,hy-8,4],[hx+9,hy-5,4],[hx+16,hy-3,3]]){d(TU0,x,y,r);d(TU,x-1,y-1,r-1);q(TU2,x-2,y-r+1,2,1);}
+  // 前翅（高举）
+  g(W0,[[24,13+y0],[34,2+y0+wy*.5],[46,-6+y0+wy],[54,-2+y0+wy],[46,10+y0+wy*.4],[34,16+y0]]);
+  g(W2,[[34,4+y0+wy*.5],[46,-4+y0+wy],[52,-1+y0+wy],[44,6+y0+wy*.5]]);g(W3,[[40,2+y0+wy*.7],[48,-1+y0+wy],[50,1+y0+wy],[42,4+y0+wy*.6]]);
+  for(let k=0;k<4;k++)q(F1,30+k*5,12+y0+wy*.2-k*2,1,3);
 }
 // ---- 3 级兵种（精英造型：红披风/红缨、金色镶边、超大武器）----
 // 3 级拾荒者：大锤低持在身前/身侧，挥击时从身后抡过头顶，任何帧都不挡脸
@@ -516,149 +528,160 @@ function drCar3(p,f,m,i){const {dx,dy,ph}=carMove(m,i),rcl=m==='atk'?[0,4,2,0][i
 }
 // ---- 新敌人 ----
 // 疾跑者（快速怪）：瘦长、前倾狂奔、黄眼
-function drRunner(p,f,m,i){// 参考图2：米褐色兜帽斗篷、黑洞洞的脸+一只红眼、骷髅口、破烂斗篷+麻绳腰带、背后挂着发绿光的玻璃灯罐、灰绿色手
-  const S0='#4a5444',S1='#6e7a64',S2='#90a084',H0='#5e4e3e',H1='#8e7a62',H2='#b4a084',H3='#cfc0a2',RP='#6a4a2a';
-  const g=m==='walk'?{fb:[-6,0,6,0][i],ff:[6,0,-6,0][i],lb:[0,3,0,0][i],lf:[0,0,0,3][i],bob:[0,-1,0,-1][i],sw:[1,0,-1,0][i]}:f;
-  const arms=c=>c.m==='atk'?[[-60,-80],[20,10],[45,30],[25,15]][c.i]:c.m==='walk'?[[150,20],[100,80],[30,150],[80,100]][c.i]:[60+c.b*4,50+c.b*4];
-  hum(p,g,m,i,{lb:['#3a3630','#2a2622','#2a221c','#16110d'],lf:['#4a453e','#3a3630','#3a2e24','#1e1610'],
-    pre:c=>{const cx=c.cx,ty=c.ty;
-      // 背后玻璃灯罐
-      p('#2a2420',cx-14,ty-4,8,12);p('#4a6a44',cx-13,ty-3,6,10);p('#8ad08a',cx-13,ty-1,6,7);p('#c8f8c0',cx-12,ty-1,2,5);p(RP,cx-12,ty-6,4,2);p('#3a2a1a',cx-13,ty-4,6,1);
-      const h=arm(p,cx-1,c.sh,arms(c)[0],8,H0,H0,S0);p(S2,h.x+1,h.y-1,2,1);},
-    body:c=>{const cx=c.cx,ty=c.ty;
-      // 破烂斗篷
-      for(let r=0;r<c.th+3;r++){const o=r<3?2:r<7?1:0;p(H1,cx-6+o,ty+r,13-o,1);p(H0,cx-6+o,ty+r,2,1);}
-      for(const x of [-5,-1,3,6])p(H0,cx+x,ty+c.th+2,2,2);p(H2,cx+2,ty+1,3,6);
-      ln(p,RP,cx-6,ty+1,cx+6,ty+8,1);p(RP,cx-6,ty+8,13,1);p('#8a6a3a',cx+1,ty+8,2,2);},
-    head:c=>{const hx=c.cx+4,hy=c.hy+2;
-      // 兜帽
-      p(H1,hx-8,hy-2,16,15);p(H1,hx-6,hy-4,12,2);p(H1,hx-3,hy-5,6,1);p(H2,hx-5,hy-4,9,2);p(H3,hx-3,hy-4,4,1);p(H0,hx-8,hy+1,2,12);p(H0,hx+6,hy+1,2,10);
-      // 黑洞洞的脸 + 红眼 + 骷髅口
-      p('#14161a',hx-3,hy+1,10,11);p('#24282c',hx-2,hy+2,8,9);p('#ff3a3a',hx+3,hy+4,2,2);p('#ffd0c0',hx+3,hy+4,1,1);
-      p('#8a8678',hx-1,hy+8,7,3);p('#14161a',hx,hy+9,1,1);p('#14161a',hx+2,hy+9,1,1);p('#14161a',hx+4,hy+9,1,1);},
-    post:c=>{const h=arm(p,c.cx+2,c.sh,arms(c)[1],8,H1,H2,S1);p(S2,h.x+1,h.y-1,2,1);p(S2,h.x+1,h.y+1,2,1);}});}
+function drRunner(p,f,m,i){// 参考图2：米褐色大兜帽、黑洞洞的脸+红眼+骷髅口、破烂斗篷、斜挎麻绳、背后挂绿光玻璃罐、灰绿色手脚
+  const R=MR(p,24),{q,d,l,g,c,rr}=R,a=eAnim(m,i),b=a.b,L=a.ln,st=m==='walk'?[-4,0,4,0][i]:0;
+  const H0='#6e5e4a',H1='#9c8a6e',H2='#bcaa8c',H3='#d8c8aa',SK='#7a8a70',SK2='#9aaa8e',RP='#6a4a2a';
+  // 背后玻璃罐
+  q(RP,38,6+b,4,3);rr('#2a2420',35,9+b,10,15);q('#5a8a5a',36,10+b,8,13);q('#9ae09a',36,13+b,8,9);q('#d8ffd0',37,13+b,2,7);q('#3a2a1a',36,10+b,8,1);l(RP,40,6+b,34,14+b,1);
+  // 腿
+  q(SK,18+st,42,6,7-a.ff);q('#3a3430',17+st,48-a.ff,8,3);q(SK,27-st,42,6,7-a.bf);q('#2e2a26',26-st,48-a.bf,8,3);
+  // 破烂斗篷
+  g(H1,[[14+L,24+b],[36+L,24+b],[40+L,44+b],[12+L,44+b]]);q(H0,34+L,26+b,4,17);q(H2,16+L,25+b,4,14);
+  for(const x of [12,17,23,29,35])g(H0,[[x+L,43+b],[x+4+L,43+b],[x+2+L,47+b]]);
+  l(RP,34+L,23+b,16+L,38+b,2);q('#8a6a3a',24+L,30+b,2,2);
+  // 前手（前伸）
+  c(H1,16+L,30+b,7+L,33+b,3,3);d(SK,4+L,34+b,3);q(SK2,1+L,33+b,2,1);q(SK2,1+L,35+b,2,1);
+  // 大兜帽
+  const hx=4+L,hy=b;
+  for(let y=0;y<27;y++){const t=(y-13)/13.5,w=Math.round(16*Math.sqrt(Math.max(0,1-t*t*.85)));q(H1,hx+16-w,hy+y,w*2+4,1);}
+  q(H2,hx+8,hy+1,16,3);q(H3,hx+11,hy+1,8,1);q(H0,hx+30,hy+6,5,18);g(H1,[[hx+30,hy+4],[hx+38,hy+10],[hx+34,hy+22]]);
+  // 黑洞洞的脸
+  for(let y=0;y<16;y++){const t=(y-8)/8.5,w=Math.round(10*Math.sqrt(Math.max(0,1-t*t)));q('#2e3236',hx+12-w,hy+8+y,w*2,1);}
+  q('#3e4246',hx+5,hy+10,12,4);q('#ff3a3a',hx+15,hy+13,3,3);q('#ffd0c0',hx+15,hy+13,1,1);
+  q('#9a968a',hx+5,hy+19,12,4);for(const x of [6,9,12,15])q('#2e3236',hx+x,hy+20,1,2);q('#2e3236',hx+8,hy+17,2,2);
+}
 // 爬行者（普通怪）：失去双腿、用手爬行
-function drCrawl(p,f,m,i){// 参考图3：光秃苍白的头+缝合线、灰色防毒面具双滤罐、黄色眼睛、绿色身体趴地爬行、背负橄榄色罐子+红色箍
-  const S0='#3a4a2e',S1='#5e7a4a',S2='#82a06a',S3='#a8c490',SK0='#a89c88',SK1='#cfc4b0',SK2='#e8e0d0',M0='#2a2e32',M1='#4e545a',M2='#6e757c';
-  const ph=m==='walk'?i:0,lun=m==='atk'?[-2,4,3,1][i]:0,b=m==='idle'?[0,0,1,1][i]:0;
-  const armD=(sx,sy,k,c0,c1)=>{const ex=sx+5+[3,0,-2,0][(ph+k)%4],ey=sy-4+([0,1,0,-1][(ph+k)%4]),hx=sx+10+[4,1,-1,1][(ph+k)%4]+lun,hy=31;
-    ln(p,c0,sx,sy,ex,ey,4);ln(p,c0,ex,ey,hx,hy,4);p(c1,hx-1,hy-1,4,2);p(S3,hx+2,hy,2,1);};
-  armD(26+lun,24-b,2,S0,S1);
+function drCrawl(p,f,m,i){// 参考图3：苍白大光头+裂纹、黑眼窝+黄眼、灰色双滤罐防毒面具、绿色佝偻身体贴地爬行、背负橄榄罐+红箍+阀门
+  const R=MR(p,26),{q,d,l,g,c,rr}=R,ph=m==='walk'?i:0,L=m==='atk'?[0,-3,-4,-1][i]:0,b=m==='idle'?[0,0,1,1][i]:m==='walk'?[0,1,0,1][i]:0;
+  const G0='#3e5230',G1='#5e7a48',G2='#7e9a62',G3='#a0b884',SK0='#a89c88',SK1='#cfc4b0',SK2='#e6ddcc',M0='#24282c',M1='#4a5056',M2='#6a7278';
+  // 后腿
+  c(G0,40,24+b,46,30,4,3);q(G0,44,30,6,4);
+  // 背负罐 + 红箍 + 阀门
+  rr('#1c2214',27,1+b,16,13);q('#6a7a40',28,2+b,14,11);q('#8a9a58',28,2+b,14,2);q('#b8382a',34,2+b,3,11);d(M0,26,4+b,4);d(M1,26,4+b,3);q(M0,25,3+b,2,2);
   // 绿色身体
-  for(let x=4;x<=30;x++){const h=Math.round(6+3*Math.sin((x-4)/26*Math.PI));p(S1,x+Math.round(lun*.5),31-h-b,1,h);p(S0,x+Math.round(lun*.5),31-b-1,1,1);}
-  p(S2,12,24-b,10,2);p(S0,4,27-b,4,4);p('#3a3028',6,29-b,8,2);
-  // 背负橄榄罐 + 红箍
-  p('#1a1e14',12,13-b,12,10);p('#5e6e3a',13,14-b,10,8);p('#7a8c4c',13,14-b,10,1);p('#b03a2a',13,18-b,10,2);disc(p,M1,16,12-b,2);p(M0,16,12-b,1,1);
-  // 光头 + 缝合线 + 防毒面具
-  const hx=36+lun,hy=15-b+(m==='atk'?[1,-2,-1,0][i]:0);
-  p(SK1,hx-7,hy,14,12);p(SK1,hx-6,hy-1,12,1);p(SK0,hx-7,hy+1,2,11);p(SK2,hx-4,hy-1,7,1);
-  ln(p,'#5a4a3a',hx-5,hy+2,hx-1,hy,1);for(let k=0;k<3;k++)p('#5a4a3a',hx-4+k*1.5,hy,1,2);
-  p('#140c0a',hx,hy+3,3,3);p('#e8b030',hx+1,hy+4,1,1);p('#140c0a',hx+4,hy+3,2,2);
-  p(M0,hx-1,hy+6,9,6);p(M1,hx,hy+7,7,4);disc(p,M0,hx+1,hy+10,2);disc(p,M2,hx+1,hy+10,1);disc(p,M0,hx+6,hy+10,2);disc(p,M2,hx+6,hy+10,1);
-  if(m==='atk'&&i>=1&&i<=2)p('#2a0606',hx+2,hy+12,4,1);
-  armD(28+lun,25-b,0,S1,S2);
+  for(let x=14;x<=46;x++){const h=Math.round(8+6*Math.sin((x-14)/32*Math.PI));q(G1,x+L*.3,30-h+b,1,h);q(G0,x+L*.3,29+b,1,1);}
+  q(G2,22,17+b,16,3);q(G3,26,17+b,6,1);l(G0,20,24+b,40,20+b,1);
+  // 前臂（交替爬行）
+  const arm=(sx,sy,k,c0)=>{const o=[[0,0],[-3,1],[-5,0],[-2,-1]][(ph+k)%4],ex=sx-6+o[0]+L,ey=sy+3+o[1],hx=sx-12+o[0]*1.5+L,hy=31;
+    c(c0,sx,sy,ex,ey,3,3);c(c0,ex,ey,hx,hy,3,3);q(G1,hx-3,hy-1,6,3);q(G3,hx-4,hy+1,2,1);q(G3,hx-2,hy+1,2,1);};
+  arm(22,22+b,2,G0);
+  // 光头
+  const hx=1+L,hy=4+b+(m==='atk'?[0,-1,-2,0][i]:0);
+  rr(SK1,hx,hy,24,22);q(SK2,hx+3,hy+1,14,3);q(SK0,hx+19,hy+3,5,17);q(SK0,hx+1,hy+19,20,2);
+  l('#6a5a48',hx+6,hy+2,hx+10,hy+6,1);l('#6a5a48',hx+10,hy+6,hx+9,hy+9,1);l('#6a5a48',hx+15,hy+1,hx+17,hy+4,1);
+  q('#3a3028',hx+3,hy+8,8,2);q('#3a3028',hx+13,hy+8,7,2);
+  q('#140c0a',hx+4,hy+10,6,4);q('#f0b030',hx+6,hy+11,2,2);q('#140c0a',hx+14,hy+10,5,4);
+  // 防毒面具
+  rr(M0,hx+1,hy+14,22,10);q(M1,hx+3,hy+15,18,7);q(M2,hx+3,hy+15,18,1);
+  for(const fx of [hx+5,hx+18]){d(M0,fx,hy+20,4);d(M1,fx,hy+20,3);d(M0,fx,hy+20,1);q(M2,fx-2,hy+18,2,1);}
+  rr(M0,hx+9,hy+17,6,7);q(M2,hx+10,hy+18,4,1);
+  arm(26,24+b,0,G1);
 }
 // 喷吐者（精英）：鼓胀的酸液喉囊，远程吐酸
-function drSpit(p,f,m,i){// 参考图6：灰白皮肤、肩背一个发亮的酸液大囊、滴落绿液、灰色破衣、黄绿色发光眼、口吐绿涎
-  const S0='#5a5e58',S1='#8a8e86',S2='#aeb2a8',S3='#cfd2c8',AC='#b8ff50',AC2='#6ad028',AC0='#3a7a14',T1='#4a4e52',T0='#2e3236';
-  const sac=[0,1,1,0][i]+(m==='atk'?[2,-1,-1,0][i]:0);
-  hum(p,f,m,i,{lb:['#2e3236','#202428','#2a221c','#16110d'],lf:['#3e4246','#2e3236','#3a2e24','#1e1610'],
-    pre:c=>{const cx=c.cx,ty=c.ty;
-      // 肩背酸液大囊
-      disc(p,AC0,cx-6,ty-3,7+sac);disc(p,AC2,cx-6,ty-3,6+sac);disc(p,AC,cx-7,ty-5,3+Math.max(0,sac-1));p('#eaffc0',cx-9,ty-7,2,1);
-      p(AC2,cx-12,ty+2,1,3);p(AC,cx-12,ty+5,1,1);p(AC2,cx-2,ty+3,1,2);
-      const h=arm(p,cx-1,c.sh,c.m==='walk'?40+c.sw*15:50,7,T1,T1,S1);p(S3,h.x+1,h.y,2,1);},
-    body:c=>{const cx=c.cx,ty=c.ty;for(let r=0;r<c.th+1;r++){const o=r<4?1:0;p(T1,cx-5+o,ty+r,11,1);p(T0,cx-5+o,ty+r,2,1);}
-      p('#5e6266',cx+2,ty+2,3,4);for(const x of [-4,0,3])p(T0,cx+x,ty+c.th,2,2);p(AC2,cx-1,ty+3,1,3);p(AC,cx-1,ty+6,1,1);p('#2a2420',cx-5,35,11,1);},
-    head:c=>{const back=c.m==='atk'&&c.i===0?-2:0,hx=c.cx+3+back+(c.m==='atk'&&c.i>0&&c.i<3?2:0),hy=c.hy;
-      p(S1,hx-7,hy,15,13);p(S1,hx-6,hy-1,13,1);p(S0,hx-7,hy+1,2,12);p(S2,hx-4,hy-1,8,1);p(S3,hx-2,hy,3,1);
-      p(AC2,hx-6,hy-1,4,2);p(AC,hx-5,hy-2,2,1);
-      p('#14160c',hx-1,hy+3,4,4);p(AC,hx,hy+4,2,2);p('#ffffff',hx,hy+4,1,1);p('#14160c',hx+4,hy+3,3,3);p(AC,hx+5,hy+4,1,1);
-      const op=c.m==='atk'&&c.i>=1&&c.i<=2;p('#1a1206',hx,hy+8,7,op?4:3);for(let k=0;k<3;k++)p('#d8d0a8',hx+1+k*2,hy+8,1,1);p(AC,hx+2,hy+10,3,op?2:1);
-      if(op){p(AC,hx+7,hy+9,4,2);p(AC2,hx+10,hy+10,2,1);}else{p(AC,hx+3,hy+11,1,3);p(AC2,hx+3,hy+14,1,1);}},
-    post:c=>{const h=arm(p,c.cx+2,c.sh,c.m==='atk'?[-30,10,30,40][c.i]:c.m==='walk'?40-c.sw*15:55,7,T1,S2,S2);p(AC,h.x,h.y+2,1,2);}});}
-// 铁甲暴尸（精英）：废铁盔甲、铁桶头盔、带钉钢筋棍
-function drBrute(p,f,m,i){// 参考图7：肥胖绿皮、尖刺骑士头盔+栅栏面甲、尖刺钢护肩、苍白带血大肚腩、交叉皮带、护臂、粗拳
-  const L=m==='atk'?[-2,4,4,1][i]:0,b=m==='walk'?[0,1,0,1][i]:f.bob,cx=24+L,sw=m==='walk'?[1,0,-1,0][i]:0;
-  const F0='#3a4a2e',F1='#5e7046',F2='#80925e',BE='#c8bca8',BE2='#e0d6c4',BE0='#9a8e7a',A0='#2a2e34',A1='#585e66',A2='#8a9096',A3='#b4bac0',ST='#5a3a20',ST2='#7a5432',BL='#8a2a22';
-  const legB=(x,off,lift,c0,c1)=>{const foot=46-lift;p(c0,x+Math.round(off*.4),36+b,8,foot-36-b-4);p(c1,x+off-1,foot-5,10,5);p('#6a5a48',x+off-1,foot-5,10,1);p(A0,x+off-1,foot-1,10,1);};
-  legB(cx-8,f.fb*1.2-L,f.lb,'#3a4234','#3a3028');
-  // 后臂粗拳
-  const BA=m==='atk'?[[-130,-150],[-20,10],[40,70],[70,30]][i]:m==='walk'?[70-sw*20,80+sw*10]:[75+b*3,85];
-  let sx=cx-12,sy=24+b;const ex=sx+Math.cos(BA[0]*D2R)*8,ey=sy+Math.sin(BA[0]*D2R)*8,fx0=ex+Math.cos(BA[1]*D2R)*6,fy0=ey+Math.sin(BA[1]*D2R)*6;
-  ln(p,F0,sx,sy,ex,ey,7);ln(p,F0,ex,ey,fx0,fy0,6);disc(p,F1,fx0,fy0,4);
-  const ty=18+b;
-  // 肥胖身躯 + 苍白大肚腩
-  p(F1,cx-13,ty,26,20);p(F0,cx-13,ty,4,20);p(F2,cx+7,ty+2,3,14);
-  disc(p,BE0,cx+1,ty+11,9);disc(p,BE,cx+1,ty+10,8);p(BE2,cx-1,ty+4,6,2);
-  for(const [x,y,r] of [[-2,12,2],[3,14,2],[5,9,1]]){disc(p,BL,cx+x,ty+y,r);p('#b04a3a',cx+x-1,ty+y-1,1,1);}
-  ln(p,ST,cx-12,ty,cx+6,ty+10,2);ln(p,ST2,cx-12,ty-1,cx+6,ty+9,1);
-  p('#1e140c',cx-13,ty+17,26,4);p(ST,cx-12,ty+18,24,2);p(A1,cx-2,ty+17,6,4);p(A3,cx-1,ty+18,4,2);
-  // 后护肩
-  p(A0,cx-15,ty-3,10,7);p(A1,cx-14,ty-2,8,5);p(A2,cx-14,ty-2,8,1);
-  legB(cx+2,f.ff*1.2,f.lf,'#4a5440','#4a3a2c');
-  // 骑士头盔 + 栅栏面甲 + 尖刺
-  const hx=cx+6+(m==='atk'?[0,2,2,1][i]:0),hy=3+b;
-  p(F1,hx-4,hy+13,11,4);p('#2a0606',hx-2,hy+14,8,2);for(let k=0;k<4;k++)p('#d8d0a8',hx-1+k*2,hy+14,1,1);
-  p(A0,hx-8,hy,17,14);p(A1,hx-7,hy+1,15,12);p(A2,hx-7,hy+1,15,2);p(A3,hx-5,hy+1,6,1);
-  p(A0,hx-1,hy+4,10,7);for(let k=0;k<4;k++)p(A3,hx+k*2,hy+5,1,5);p('#ff3a3a',hx+3,hy+7,2,1);
-  disc(p,A0,hx-5,hy+7,2);disc(p,A2,hx-5,hy+7,1);
-  for(const [x,y] of [[-6,-3],[-1,-4],[4,-3]]){p(A0,hx+x,hy+y,3,4);p(A3,hx+x+1,hy+y,1,3);}
-  // 前臂 + 护臂 + 粗拳
-  const FA=m==='atk'?[[-110,-90],[10,30],[40,60],[60,70]][i]:m==='walk'?[60+sw*20,80+sw*20]:[65+b*3,85];
-  sx=cx+10;sy=24+b;const e2x=sx+Math.cos(FA[0]*D2R)*8,e2y=sy+Math.sin(FA[0]*D2R)*8,fx=e2x+Math.cos(FA[1]*D2R)*7,fy=e2y+Math.sin(FA[1]*D2R)*7;
-  ln(p,F1,sx,sy,e2x,e2y,7);ln(p,A1,e2x,e2y,fx,fy,7);ln(p,A2,e2x,e2y-1,fx,fy-1,2);disc(p,F2,fx,fy,4);for(let k=-2;k<=2;k+=2)p('#4a5a3a',fx+k,fy-1,1,3);
-  // 前尖刺钢护肩
-  p(A0,cx+4,ty-4,13,8);p(A1,cx+5,ty-3,11,6);p(A2,cx+5,ty-3,11,1);p(A0,cx+5,ty+1,11,1);
-  for(const x of [cx+6,cx+10,cx+14]){p(A0,x,ty-8,2,4);p(A3,x,ty-8,1,3);}
+function drSpit(p,f,m,i){// 参考图6：灰白大光头、头顶与背后一大团发亮的酸液囊、深陷黄绿发光眼、张嘴尖牙+绿涎、灰色破外套、手前伸、深色破裤
+  const R=MR(p,22),{q,d,l,g,c,rr}=R,a=eAnim(m,i),b=a.b,L=a.ln,sac=[0,1,1,0][i]+(a.A?[1,-1,-1,0][i]:0);
+  const S0='#6a6c66',S1='#9a9c94',S2='#bcbeb4',S3='#dcdcd2',AC='#b8ff50',AC2='#72d028',AC0='#3a7a14',CO='#4e5256',CO0='#33373b',CO2='#686c70';
+  // 背后酸液囊
+  d(AC0,32,10+b,11+sac);d(AC2,32,10+b,10+sac);d(AC,30,7+b,6);d('#e8ffc0',27,4+b,2);for(const [x,y] of [[38,20],[24,22],[42,14]]){q(AC2,x,y+b,2,4);q(AC,x,y+4+b,1,2);}
+  // 腿
+  q('#3a3e44',15+a.fl,43,7,6-a.ff);q('#24282c',14+a.fl,48-a.ff,9,3);q('#3a3e44',25+a.bl,43,7,6-a.bf);q('#1e2226',24+a.bl,48-a.bf,9,3);
+  for(const x of [15,19,26,30])q('#2a2e32',x,44,1,2);
+  // 破外套
+  g(CO,[[12+L,25+b],[34+L,25+b],[37+L,45+b],[10+L,45+b]]);q(CO0,31+L,26+b,4,18);q(CO2,14+L,26+b,4,15);
+  for(const x of [10,16,23,30])g(CO0,[[x+L,44+b],[x+5+L,44+b],[x+2+L,48+b]]);
+  q(AC2,18+L,30+b,2,8);q(AC,18+L,38+b,1,2);q(AC2,28+L,34+b,2,5);q('#2a2e32',22+L,25+b,2,18);
+  // 后臂 + 前臂
+  c(CO0,30+L,29+b,26+L,38+b,3,3);d(S0,25+L,39+b,3);
+  c(CO,16+L,29+b,6+L,33+b,3,3);d('#8a7a60',4+L,34+b,3);q('#a89878',1+L,33+b,2,1);q('#a89878',1+L,35+b,2,1);
+  // 大光头
+  const hx=2+L,hy=2+b+(a.A?[0,-1,0,0][i]:0);
+  for(let y=0;y<25;y++){const t=(y-12)/12.5,w=Math.round(13*Math.sqrt(Math.max(0,1-t*t*.7)));q(S1,hx+13-w,hy+y,w*2,1);}
+  q(S2,hx+5,hy+1,14,3);q(S3,hx+8,hy+1,5,1);q(S0,hx+21,hy+5,4,16);q(S0,hx+3,hy+21,18,2);
+  d(AC2,hx+14,hy,4);d(AC,hx+13,hy-1,2);
+  q('#20221c',hx+4,hy+9,6,6);q(AC,hx+6,hy+11,3,2);q('#ffffff',hx+6,hy+11,1,1);q('#20221c',hx+13,hy+9,6,6);q(AC,hx+14,hy+11,3,2);
+  q('#1a1206',hx+5,hy+16,13,a.hit?7:5);for(const x of [6,9,12,15])q('#e0d8b0',hx+x,hy+16,2,2);for(const x of [7,11,14])q('#e0d8b0',hx+x,hy+19+(a.hit?2:0),2,2);
+  if(a.hit){q(AC,hx-4,hy+18,6,3);q(AC2,hx-7,hy+19,3,2);}else{q(AC,hx+9,hy+20,2,6);q(AC2,hx+9,hy+26,2,2);}
 }
-// 尸山巨人（侧身重做）：佝偻的屠夫巨尸，大头、地包天、围裙、巨型砍刀、背上骨刺
+// 铁甲暴尸（精英）：废铁盔甲、铁桶头盔、带钉钢筋棍
+function drBrute(p,f,m,i){// 参考图7：尖刺骑士头盔+栅栏面甲、张口獠牙、肥胖绿身、苍白带血大肚腩、交叉皮带+皮带扣、右肩尖刺钢护肩、前伸拳头、护臂、大靴
+  const R=MR(p,24),{q,d,l,g,c,rr}=R,a=eAnim(m,i),b=a.b,L=a.ln;
+  const G0='#3a4e2c',G1='#5a7244',G2='#7a9460',BE0='#a89c88',BE='#d0c4b0',BE2='#e8dfd0',A0='#1e2226',A1='#4a5058',A2='#7a8288',A3='#aab2b8',ST='#5a3a1e',ST2='#7e5632',BL='#8e2e24';
+  // 腿 + 靴
+  q('#3a3e34',12+a.fl,42,10,6-a.ff);rr('#4a3e30',10+a.fl,46-a.ff,14,7);q('#6a5a46',11+a.fl,46-a.ff,12,1);
+  q('#33372e',28+a.bl,42,10,6-a.bf);rr('#3e3428',27+a.bl,46-a.bf,14,7);
+  // 后臂 + 护臂
+  c(G0,42,24+b,46,36+b,5,4);rr(A0,41,30+b,10,9);q(A1,42,31+b,8,7);q(A2,42,31+b,8,1);d(G1,46,41+b,4);
+  // 肥胖身躯 + 大肚腩
+  for(let y=18;y<=46;y++){const t=(y-32)/14.5,w=Math.round(20*Math.sqrt(Math.max(0,1-t*t*.6)));q(G1,24-w+L,y+b,w*2,1);q(G0,24+w-5+L,y+b,5,1);}
+  d(BE0,22+L,34+b,12);d(BE,21+L,33+b,11);q(BE2,15+L,25+b,8,3);
+  for(const [x,y,r] of [[17,34,2],[25,38,3],[20,40,2],[27,30,1]]){d(BL,x+L,y+b,r);q('#c05a4a',x-1+L,y-1+b,1,1);}
+  l(ST,36+L,20+b,12+L,42+b,2);l(ST2,36+L,19+b,12+L,41+b,1);l(ST,10+L,22+b,30+L,40+b,2);
+  q('#2a1a0c',6+L,42+b,36,4);q(ST,7+L,43+b,34,2);rr(A0,19+L,41+b,10,6);q(A2,20+L,42+b,8,4);q(A0,22+L,43+b,4,2);
+  // 骑士头盔 + 面甲 + 獠牙
+  const hx=7+L+(a.hit?-1:0),hy=-1+b;
+  q(G1,hx+2,hy+16,18,7);q('#2a0606',hx+3,hy+17,14,a.hit?6:4);for(const x of [4,8,12,15])q('#e0d8b0',hx+x,hy+17,2,3);for(const x of [6,10,14])q('#e0d8b0',hx+x,hy+20+(a.hit?2:0),2,2);
+  rr(A0,hx,hy,24,17);q(A1,hx+1,hy+1,22,15);q(A2,hx+2,hy+1,18,3);q(A3,hx+5,hy+1,7,1);q(A0,hx+17,hy+4,6,12);
+  rr(A0,hx-1,hy+6,14,8);for(let k=0;k<5;k++)q(A3,hx+1+k*2,hy+7,1,6);q('#ff3a3a',hx+5,hy+9,2,2);
+  d(A0,hx+19,hy+9,3);d(A2,hx+19,hy+9,2);
+  for(const [x,y,h] of [[5,-5,6],[11,-7,8],[17,-5,6]]){g(A0,[[hx+x-2,hy+1],[hx+x+2,hy+1],[hx+x,hy+y]]);q(A3,hx+x,hy+y+2,1,h-3);}
+  g(A0,[[hx-1,hy+3],[hx-1,hy+7],[hx-5,hy+5]]);
+  // 右肩尖刺钢护肩
+  rr(A0,27+L,13+b,22,14);q(A2,28+L,14+b,20,11);q(A3,28+L,14+b,20,2);q(A1,28+L,23+b,20,2);
+  for(const [x,y] of [[31,7],[38,5],[45,8]]){g(A0,[[x-3+L,15+b],[x+3+L,15+b],[x+L,y+b]]);q(A3,x+L,y+2+b,1,4);}g(A0,[[48+L,17+b],[48+L,23+b],[53+L,20+b]]);
+  // 前臂 + 拳头（前伸）
+  const fa=a.A?[[-10,-6],[0,-2],[-6,4],[-2,2]][i]:[0,a.sw];
+  c(G0,10+L,24+b,2+L+fa[0],28+b+fa[1],5,4);rr(G1,-5+L+fa[0],23+b+fa[1],10,10);q(G2,-4+L+fa[0],24+b+fa[1],7,2);for(let k=0;k<3;k++)q(G0,-5+L+fa[0],26+b+fa[1]+k*2,2,1);
+}
 // 胶囊形肢体（圆润肌肉轮廓）
 const cap=(p,col,x1,y1,x2,y2,r1,r2)=>{const n=Math.max(1,Math.ceil(Math.sqrt((x2-x1)*(x2-x1)+(y2-y1)*(y2-y1))));for(let k=0;k<=n;k++){const t=k/n;disc(p,col,x1+(x2-x1)*t,y1+(y2-y1)*t,Math.round(r1+(r2-r1)*t));}};
-function drBoss(p,f,m,i){// 参考图8：巨型绿皮肌肉怪、背上一排骨刺、肩背巨大红色肉瘤、破烂条纹衬衫、皮带、灰色破裤、红眼、獠牙大嘴、垂到膝盖的巨臂
-  const F0='#34452a',F1='#5a7046',F2='#7c9260',F3='#a0b484',ST='#1e140c',BN='#e0d8c4',BN0='#b0a690',TU0='#7a2a22',TU='#b0483a',TU2='#d8806a',PA0='#33373e',PA='#4e535c',PA2='#6a707a',SH='#c8bcaa',SH0='#8a3a30';
-  let b=0,fb=0,ff=0,lb=0,lf=0,sw=0;
-  if(m==='walk'){b=[1,0,1,0][i];sw=[1,0,-1,0][i];const Wk=[[-6,6,0,0],[0,0,4,0],[6,-6,0,0],[0,0,0,4]][i];fb=Wk[0];ff=Wk[1];lb=Wk[2];lf=Wk[3];}
-  else if(m==='idle')b=[0,1,2,1][i];else b=[-2,3,4,1][i];
-  const legS=(x,off,lift,c0,c1)=>{const hip=100+b,knee=120-lift*.5,foot=140-lift;
-    cap(p,c0,x,hip,x+off*.5,knee,13,8);cap(p,c1,x-4,hip-1,x+off*.5-3,knee-1,4,2);cap(p,c0,x+off*.5,knee,x+off,foot-12,8,10);
-    for(let k=0;k<5;k++)p(c0,x+off-10+k*4,foot-12,3,3+(k%2)*2);for(let k=0;k<3;k++)p(PA0,x+off*.5-6+k*5,knee+3+(k%2)*3,3,3);
-    cap(p,F0,x+off-6,foot-6,x+off+8,foot-5,6,5);cap(p,F1,x+off-6,foot-8,x+off+7,foot-7,3,2);for(let k=0;k<3;k++)p(BN,x+off+7+k*3,foot-2,2,2);};
-  const armF=(sx,sy,a1,a2,front)=>{const ex=sx+Math.cos(a1*D2R)*26,ey=sy+Math.sin(a1*D2R)*26,hx=ex+Math.cos(a2*D2R)*24,hy=ey+Math.sin(a2*D2R)*24;
-    cap(p,F0,sx,sy,ex,ey,12,9);cap(p,front?F1:F0,sx-1,sy-1,ex-1,ey-1,10,7);if(front)cap(p,F2,sx+1,sy-3,ex+1,ey-3,4,2);
-    cap(p,F0,ex,ey,hx,hy,9,9);cap(p,front?F1:F0,ex-1,ey-1,hx-1,hy-1,7,7);if(front)cap(p,F2,ex,ey-2,hx,hy-3,2,2);
-    disc(p,F0,hx,hy,10);disc(p,front?F1:F0,hx-1,hy-1,8);if(front)disc(p,F2,hx-2,hy-3,4);
-    const ux=Math.cos(a2*D2R),uy=Math.sin(a2*D2R);for(let k=-1;k<=1;k++){const cx2=hx+ux*9-uy*k*5,cy2=hy+uy*9+ux*k*5;p(BN0,cx2-1,cy2-1,3,3);p(BN,cx2-1,cy2-1,1,2);}};
-  // 后臂 + 后腿
-  const BA=m==='atk'?[[-60,-40],[70,80],[80,95],[85,95]][i]:m==='walk'?[95-sw*14,100-sw*14]:[96+b,102];
-  armF(40,56+b,BA[0],BA[1],false);
-  legS(50,fb,lb,PA0,PA);
-  // 肌肉身躯：宽肩窄腰
-  for(let y=36;y<=98;y++){const t=(y-36)/62,w=Math.round(y<46?24+Math.sqrt(Math.max(0,(y-36)/10))*14:38-t*10),c=Math.round(60+(98-y)*.12);
-    p(F1,c-w,y+b,w*2,1);p(F0,c-w,y+b,Math.round(w*.38),1);if(y<84)p(F2,c+Math.round(w*.05),y+b,Math.round(w*.55),1);}
-  ln(p,F0,70,56+b,74,80+b,1);ln(p,F0,64,62+b,80,62+b,1);ln(p,F3,70,46+b,90,50+b,1);ln(p,F0,58,70+b,58,84+b,1);
-  // 破烂条纹衬衫 + 肋骨
-  for(let y=80;y<=95;y++){const w=Math.round(28-(y-80)*.2);p(SH,61-w,y+b,w*2,1);}
-  for(let x=34;x<=88;x+=4)p(SH0,x,80+b,2,16);for(let x=34;x<=86;x+=6)p(F1,x,79+b,3,2+((x/6)%2)*2);for(const x of [38,52,66,82])p(F1,x,76+b,4,4);p(BN0,62,80+b,10,1);p(BN0,62,83+b,10,1);
+function drBoss(p,f,m,i){// 参考图8：巨型绿皮肌肉怪、背上一排高耸骨刺、右肩巨大红色肉瘤+垂下的肉须、破烂条纹衬衫、皮带、灰色破裤、发光红眼、獠牙大嘴、垂到膝盖的巨臂
+  const R=MR(p,67),{q,d,l,g,c,rr}=R,W=m==='walk',A=m==='atk';
+  const b=W?[1,0,1,0][i]:m==='idle'?[0,1,2,1][i]:[-2,3,4,1][i],sw=W?[1,0,-1,0][i]:0,fl=W?[-6,0,6,0][i]:0,bl=W?[6,0,-6,0][i]:0,lf=W?[0,4,0,0][i]:0,lb=W?[0,0,0,4][i]:0;
+  const G0='#34472a',G1='#557040',G2='#76925c',G3='#9ab47e',BN='#e6dcc6',BN0='#a89c84',TU0='#7a2a22',TU='#b44a3c',TU2='#dc8470',PA0='#2e3238',PA='#4a5058',PA2='#666c76',SH='#cfc4b2',SH0='#8a3a30';
+  // 腿（灰色破裤 + 绿脚）
+  const leg=(x,off,lift,c0,c1)=>{const hip=98+b,knee=118-lift*.5,foot=140-lift;
+    c(c0,x,hip,x+off*.5,knee,14,11);c(c1,x+4,hip,x+off*.5+4,knee,4,3);c(c0,x+off*.5,knee,x+off,foot-12,11,12);
+    for(let k=0;k<5;k++)q(c0,x+off-12+k*5,foot-13,3,3+(k%2)*3);for(const [dx,dy] of [[-6,6],[2,10],[-2,16]])q(PA0,x+off*.5+dx,knee+dy-14,4,3);
+    c(G0,x+off+8,foot-6,x+off-8,foot-6,7,6);c(G1,x+off+7,foot-8,x+off-7,foot-8,3,3);for(let k=0;k<4;k++)q(BN,x+off-12+k*4,foot-2,2,2);};
+  // 巨臂
+  const arm=(sx,sy,a1,a2,front)=>{const ex=sx+Math.cos(a1*D2R)*28,ey=sy+Math.sin(a1*D2R)*28,hx=ex+Math.cos(a2*D2R)*26,hy=ey+Math.sin(a2*D2R)*26;
+    c(G0,sx,sy,ex,ey,15,11);c(front?G1:G0,sx+1,sy-1,ex+1,ey-1,12,9);if(front)c(G2,sx-3,sy-3,ex-3,ey-2,4,3);d(front?G2:G1,ex,ey,8);
+    c(G0,ex,ey,hx,hy,11,11);c(front?G1:G0,ex+1,ey-1,hx+1,hy-1,9,8);if(front)c(G2,ex-2,ey-2,hx-2,hy-3,3,2);
+    d(G0,hx,hy,12);d(front?G1:G0,hx+1,hy-1,10);if(front)d(G2,hx-2,hy-4,5);
+    const ux=Math.cos(a2*D2R),uy=Math.sin(a2*D2R);for(let k=-1;k<=1;k++){const fx=hx+ux*10-uy*k*6,fy=hy+uy*10+ux*k*6;q(BN0,fx-1,fy-1,3,4);q(BN,fx-1,fy-1,1,3);}};
+  // 后臂、后腿
+  const BA=A?[[-70,-50],[100,95],[100,100],[95,95]][i]:W?[86+sw*12,92+sw*12]:[88+b,94];
+  arm(104,46+b,BA[0],BA[1],false);
+  leg(88,bl,lb,PA0,PA);
+  // 躯干：宽肩窄腰
+  for(let y=24;y<=100;y++){const t=(y-24)/76,w=Math.round(y<38?20+Math.sqrt((y-24)/14)*16:36-t*12),cx=Math.round(74-(100-y)*.06);
+    q(G1,cx-w,y+b,w*2,1);q(G0,cx+w-10,y+b,10,1);if(y<84)q(G2,cx-w+4,y+b,Math.round(w*.6),1);}
+  l(G0,62,44+b,58,78+b,1);l(G0,52,54+b,72,56+b,1);l(G3,48,34+b,66,38+b,1);l(G0,74,66+b,74,84+b,1);for(const y of [68,76])l(G0,60,y+b,72,y+b,1);
+  // 破烂条纹衬衫
+  for(let y=80;y<=97;y++){const w=Math.round(27-(y-80)*.2);q(SH,73-w,y+b,w*2,1);}
+  for(let x=48;x<=98;x+=4)q(SH0,x,80+b,2,17);for(let x=48;x<=96;x+=6)q(G1,x,79+b,3,2+((x/6)%2)*3);
+  q(BN0,64,82+b,12,1);q(BN0,64,85+b,12,1);q(BN0,64,88+b,12,1);
   // 皮带
-  p('#2a1a0e',30,94+b,62,6);p('#5a3a20',31,95+b,60,3);p('#8a8e94',60,94+b,9,6);p('#2a1a0e',62,96+b,5,2);
-  // 背上骨刺
-  for(let k=0;k<6;k++){const bx=30+k*8,by=Math.round(44-Math.sin(k/5*Math.PI)*6-k*1.2)+b;poly(p,'#7a705e',[[bx-4,by+5],[bx+4,by+5],[bx-1,by-13-(k%2)*5]]);poly(p,BN,[[bx-2,by+4],[bx+2,by+4],[bx-1,by-11-(k%2)*5]]);}
-  // 肩背巨大红色肉瘤
-  disc(p,TU0,34,60+b,16);disc(p,TU,33,59+b,14);for(const [x,y,r] of [[26,52,5],[38,54,4],[30,66,5],[40,64,3],[22,60,3]]){disc(p,TU0,x,y+b,r);disc(p,TU2,x-1,y-1+b,r-2);}
-  for(let k=0;k<6;k++)ln(p,TU0,26+k*3,74+b,24+k*3,84+b,1);
+  q('#2a1a0c',44,96+b,60,6);q('#5e3e20',45,97+b,58,3);rr('#2a1a0c',68,95+b,12,8);q('#8a9098',69,96+b,10,6);q('#2a1a0c',71,98+b,6,2);
+  // 背上高耸骨刺
+  for(let k=0;k<6;k++){const bx=62+k*8,by=Math.round(30-Math.sin((k+1)/8*Math.PI)*8)+b,h=16+(k%3)*6+(k>1&&k<5?6:0);
+    g('#7a6e5a',[[bx-5,by+6],[bx+5,by+6],[bx+1,by-h]]);g(BN,[[bx-3,by+5],[bx+2,by+5],[bx+1,by-h+3]]);q('#fff8e8',bx,by-h+5,1,4);}
+  // 右肩巨大红色肉瘤 + 肉须
+  d(TU0,104,48+b,22);d(TU,103,47+b,20);for(const [x,y,r] of [[94,36,7],[110,36,6],[100,52,8],[114,48,6],[92,48,5],[106,62,6],[116,60,4]]){d(TU0,x,y+b,r);d(TU2,x-1,y-1+b,r-2);q('#f0a890',x-2,y-r+2+b,2,1);}
+  for(let k=0;k<7;k++){const x=94+k*4;l(TU0,x,66+b,x+(k%2?2:-2),92+b+(k%3)*3,1);}
   // 前腿
-  legS(78,ff,lf,PA,PA2);
-  // 大头（压在肩上，前伸）
-  const hx=92+(m==='atk'?[0,4,4,2][i]:0),hy=40+b+(m==='atk'?[-2,2,3,1][i]:0);
-  for(let y=-15;y<=15;y++){const w=Math.round(16*Math.sqrt(1-(y/15.5)**2));p(F1,hx-w,hy+y,w*2,1);p(F0,hx-w,hy+y,Math.round(w*.35),1);if(y<3)p(F2,hx-Math.round(w*.15),hy+y,Math.round(w*.7),1);}
-  for(let k=0;k<5;k++)p(F0,hx-9+k*4,hy-12+(k%2),2,2);
-  p(F0,hx+2,hy-8,13,3);p('#140a06',hx+4,hy-5,9,6);p('#ff3a3a',hx+6,hy-4,5,3);p(m==='atk'?'#ffffff':'#ffd0c0',hx+7,hy-4,2,1);
-  const op=m==='atk'&&(i===1||i===2)?3:0;
-  p(F0,hx-1,hy+3,19,10+op);p('#2a0606',hx+1,hy+5,16,5+op);for(let k=0;k<5;k++){p(BN,hx+2+k*3,hy+5,2,2+(k%2));p(BN,hx+2+k*3,hy+8+op,2,2);}
+  leg(58,fl,lf,PA,PA2);
+  // 大头（压在肩上、前伸）
+  const hx=18+(A?[0,-4,-4,-2][i]:0),hy=10+b+(A?[-2,2,3,1][i]:0);
+  for(let y=0;y<36;y++){const k=y<7?7-y:y>29?y-29:0,o=Math.round(k*k/7);q(G0,hx+o,hy+y,40-o*2,1);if(y>0&&y<35)q(G1,hx+o+1,hy+y,38-o*2,1);}q(G2,hx+4,hy+2,28,6);q(G3,hx+10,hy+2,12,2);q(G0,hx+30,hy+6,9,26);
+  q(G0,hx+2,hy+10,30,4);for(let k=0;k<6;k++)q(G0,hx+4+k*5,hy+4+(k%2),2,2);
+  q('#140a06',hx+4,hy+13,11,9);q('#ff3a3a',hx+6,hy+14,7,6);q(A?'#ffffff':'#ffd0c0',hx+7,hy+15,3,2);q('#ff8a7a',hx+3,hy+12,13,1);
+  q('#140a06',hx+20,hy+14,7,6);q('#c02a2a',hx+21,hy+15,4,3);
+  const op=A&&(i===1||i===2)?4:0;
+  q(G0,hx+3,hy+24,28,10+op);q('#2a0606',hx+4,hy+26,25,6+op);for(let k=0;k<7;k++){q(BN,hx+5+k*3.5,hy+26,2,3+(k%2));q(BN,hx+6+k*3.5,hy+29+op,2,3);}
   // 前臂 + 巨爪
-  const FA=m==='atk'?[[-130,-110],[-10,20],[40,70],[70,85]][i]:m==='walk'?[84+sw*12,92+sw*12]:[84+b,92];
-  armF(84,56+b,FA[0],FA[1],true);
+  const FA=A?[[-120,-100],[-170,170],[150,120],[110,100]][i]:W?[92-sw*12,88-sw*12]:[92+b,88];
+  arm(58,46+b,FA[0],FA[1],true);
 }
 // ====== 帧组装 ======
 const IDLE_P=[0,0,1,1].map(b=>({fb:-1,ff:1,lb:0,lf:0,bob:b,sw:0}));
@@ -689,14 +712,14 @@ function initSPR(){SPR={};
   SPR.cow1=frames(72,52,6,6,31,49,drCar1,WALK_P,'walk',{hi:2});sprDone('cow1');
   SPR.cow2=frames(72,52,6,6,33,49,drCar2,WALK_P,'walk',{hi:2});sprDone('cow2');
   SPR.cow3=frames(98,62,6,12,36,57,drCar3,WALK_P,'walk',{hi:2});sprDone('cow3');
-  SPR.rat=frames(52,52,6,6,23,50,drZomb,WALK_P,'walk',{mg:1});sprDone('rat');
-  SPR.beetle=frames(68,56,6,6,28,50,drBloat,WALK_P,'walk',{hi:2,mg:1});sprDone('beetle');
-  SPR.crow=frames(64,48,6,8,30,38,drVult,IDLE_P,'idle',{mg:1});sprDone('crow');
+  SPR.rat=frames(58,62,6,8,30,58,drZomb,WALK_P,'walk',{mg:1});sprDone('rat');
+  SPR.beetle=frames(74,68,10,10,38,62,drBloat,WALK_P,'walk',{hi:2,mg:1});sprDone('beetle');
+  SPR.crow=frames(70,56,10,12,34,46,drVult,IDLE_P,'idle',{mg:1});sprDone('crow');
   SPR.king=frames(170,176,12,22,79,162,drBoss,WALK_P,'walk',{hi:2});sprDone('king');
-  SPR.runner=frames(52,52,6,6,23,50,drRunner,WALK_P,'walk',{mg:1});sprDone('runner');
-  SPR.crawler=frames(56,40,6,6,30,38,drCrawl,WALK_P,'walk',{mg:1});sprDone('crawler');
-  SPR.spitter=frames(52,52,6,6,23,50,drSpit,WALK_P,'walk',{mg:1});sprDone('spitter');
-  SPR.brute=frames(70,58,6,6,30,52,drBrute,WALK_P,'walk',{hi:2,mg:1});sprDone('brute');
+  SPR.runner=frames(58,62,6,8,30,58,drRunner,WALK_P,'walk',{mg:1});sprDone('runner');
+  SPR.crawler=frames(64,48,8,8,34,42,drCrawl,WALK_P,'walk',{mg:1});sprDone('crawler');
+  SPR.spitter=frames(58,64,8,8,30,60,drSpit,WALK_P,'walk',{mg:1});sprDone('spitter');
+  SPR.brute=frames(74,72,10,14,34,66,drBrute,WALK_P,'walk',{hi:2,mg:1});sprDone('brute');
 }
 const TM=[.85,1.15,1.9],TS=[.95,1,1.05],MZ=[[15.5,12],[13.5,11.5],[17.5,20]].map(a=>[a[0]*SC,a[1]*SC]);
 const ANIM={
