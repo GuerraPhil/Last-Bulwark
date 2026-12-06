@@ -31,10 +31,21 @@ function kind(t) {
   if (f & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)) return "u";
   return "o";
 }
+// 只按语法判断"一定是 Lua 布尔值"的表达式。不能信任 TS 推断的 boolean 类型：
+// 例如 const pr=a&&!b 被推断为 boolean，但 a 为 null 时运行期值是 null 哨兵（Lua 中为真值），
+// 直接用作条件会把 null 当成 true（曾导致所有按钮常驻"按下"状态）。
+const CMP = new Set([K.EqualsEqualsToken, K.EqualsEqualsEqualsToken, K.ExclamationEqualsToken, K.ExclamationEqualsEqualsToken,
+  K.LessThanToken, K.LessThanEqualsToken, K.GreaterThanToken, K.GreaterThanEqualsToken, K.InstanceOfKeyword, K.InKeyword]);
 function isBool(ctx, node) {
-  const t = typeOf(ctx, node); if (!t) return false;
-  if (t.flags & ts.TypeFlags.BooleanLike) return true;
-  if (t.isUnion && t.isUnion()) return t.types.every((x) => x.flags & ts.TypeFlags.BooleanLike);
+  const e = skipParens(node);
+  if (!e) return false;
+  if (e.kind === K.TrueKeyword || e.kind === K.FalseKeyword) return true;
+  if (e.kind === K.PrefixUnaryExpression && e.operator === K.ExclamationToken) return true;
+  if (e.kind === K.BinaryExpression) {
+    const op = e.operatorToken.kind;
+    if (CMP.has(op)) return true;
+    if (op === K.AmpersandAmpersandToken || op === K.BarBarToken) return isBool(ctx, e.left) && isBool(ctx, e.right);
+  }
   return false;
 }
 function isNum(ctx, node) {
