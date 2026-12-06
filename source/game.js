@@ -15,17 +15,18 @@ const D2R=Math.PI/180;
 
 // ====== 存档 ======
 const KEY='last-bulwark-v1';
-const DEF=()=>({diff:'normal',seeds:0,tal:{},buffs:{},tp:0,gtal:{},maxL:1,camp:null,st:{},ach:{},seen:{},opt:{shake:true,fast:false,sfx:true,bgm:true},battle:null});
+const DEF=()=>({diff:'normal',seeds:0,tal:{},buffs:{},tp:0,gtal:{},endBest:{},maxL:1,camp:null,st:{},ach:{},seen:{},opt:{shake:true,fast:false,sfx:true,bgm:true},battle:null});
 let SAVE=DEF();
 try{const s=PF_storeGet(KEY); if(s){const o=JSON.parse(s);SAVE=Object.assign(DEF(),o);SAVE.opt=Object.assign(DEF().opt,o.opt||{});SAVE.st=o.st||{};SAVE.ach=o.ach||{};SAVE.seen=o.seen||{};if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}}}catch(e){}
 const persist=()=>{PF_storeSet(KEY,JSON.stringify(SAVE));};
 const T=id=>SAVE.tal[id]||0;
-const B=id=>(SAVE.buffs&&SAVE.buffs[id])||0;
+let ENDLESS=false,EBUF={};
+const B=id=>ENDLESS?(EBUF[id]||0):((SAVE.buffs&&SAVE.buffs[id])||0);
 // ====== 音频：音效节流（同名间隔 + 每 0.1 秒最多 8 个）与背景音乐切换 ======
 const SFXT={};let SFXW=0,SFXC=0;
 function sfx(n,v=1,gap=.06){if(SAVE.opt.sfx===false)return;const t=PF_now()/1000;if(t-SFXW>.1){SFXW=t;SFXC=0;}if(SFXC>=8)return;const l=SFXT[n];if(l!==undefined&&t-l<gap)return;SFXT[n]=t;SFXC++;PF_sfx(n,v*.85);}
 let BGMCUR='';
-function bgmTick(){let w='';if(SAVE.opt.bgm!==false){if(G&&(state==='play'||state==='paused')&&!G.over)w=G.enemies.some(e=>e.boss&&!e.dead)?'bgm_boss':'bgm_battle';else w='bgm_menu';}if(w!==BGMCUR){BGMCUR=w;PF_bgm(w,.5);}}
+function bgmTick(){let w='';if(SAVE.opt.bgm!==false){if(G&&(state==='play'||state==='paused'||state==='buffing')&&!G.over)w=G.enemies.some(e=>e.boss&&!e.dead)?'bgm_boss':'bgm_battle';else w='bgm_menu';}if(w!==BGMCUR){BGMCUR=w;PF_bgm(w,.5);}}
 // ====== 全局天赋（天赋点：每次通关获得，难度越高越多；不受重新开始/新游戏影响；每级幅度很小）======
 const TP_REW={easy:1,normal:2,hard:3,hell:5};
 const GTAL=[
@@ -1230,12 +1231,12 @@ const ENEMY={
   crow:{name:'腐鸦',hp:10,dmg:3,spd:42,atk:.9,range:8,gold:2,fly:true,desc:'头背长满红色肉瘤的变异乌鸦，成群扑向壁垒啄咬，近战部队够不着。第 4 夜开始出现。'},
   runner:{name:'疾跑者',hp:6,dmg:1.5,spd:62,atk:.7,range:16,gold:1,desc:'裹着破兜帽斗篷、背着绿光灯罐的感染者，黑洞洞的脸上一只红眼，跑得飞快，专挑落单的人。第 2 夜开始出现。'},
   crawler:{name:'爬行者',hp:9,dmg:1.2,spd:7,atk:1,range:14,gold:1,desc:'戴着防毒面具、背着罐子贴地爬行的光头感染者，个子矮，常被忽略。第 2 夜开始出现。'},
-  spitter:{name:'喷吐者',hp:38,dmg:4,spd:12,atk:2.2,range:110,gold:6,elite:true,ranged:true,desc:'【精英】肩背鼓起发光的酸液大囊，远远吐出腐蚀酸液，溅射一片，也会隔着距离腐蚀壁垒。 【技能·腐蚀酸雨】随机喷出一串酸液弹，落地形成冒泡的酸池，持续腐蚀站在里面的人。第 5 夜开始出现。'},
-  brute:{name:'铁甲暴尸',hp:90,dmg:8,spd:10,atk:1.6,range:22,gold:10,elite:true,armor:.3,desc:'【精英】戴尖刺骑士头盔、披钢护肩的大肚巨尸，受到的伤害降低 30%，一拳能砸倒好几个人。 【技能·暴怒咆哮】随机震天咆哮，击退并震晕前方的人，自身狂暴，攻速和移速提升。第 7 夜开始出现。'},
+  spitter:{name:'喷吐者',hp:52,dmg:5,spd:12,atk:2.2,range:110,gold:6,elite:true,ranged:true,desc:'【精英】肩背鼓起发光的酸液大囊，远远吐出腐蚀酸液，溅射一片，也会隔着距离腐蚀壁垒。 【技能·腐蚀酸雨】随机喷出一串酸液弹，落地形成冒泡的酸池，持续腐蚀站在里面的人。第 5 夜开始出现。'},
+  brute:{name:'铁甲暴尸',hp:125,dmg:10,spd:10,atk:1.6,range:22,gold:10,elite:true,armor:.3,desc:'【精英】戴尖刺骑士头盔、披钢护肩的大肚巨尸，受到的伤害降低 30%，一拳能砸倒好几个人。 【技能·暴怒咆哮】随机震天咆哮，击退并震晕前方的人，自身狂暴，攻速和移速提升。第 7 夜开始出现。'},
   king:{name:'尸山巨人',hp:4200,dmg:14,spd:5,atk:1.4,range:40,gold:200,boss:true,desc:'背生骨刺、肩扛巨大肉瘤的绿皮巨怪，一巴掌能拍翻一片。 【技能·骨刺地狱】怒吼砸地，三道骨刺从地下依次破土而出向前蔓延，刺伤并定住沿途的人。第 10 夜现身，困难与噩梦难度后期会成群出现。'},
   miner:{name:'矿工爬尸',hp:12,dmg:1.6,spd:11,atk:.9,range:14,gold:1,desc:'戴着头灯矿盔、背着氧气包的爬行感染者，贴地爬得比普通爬行者快，头灯在黑夜里一闪一闪。第 3 夜开始出现。'},
   hazmat:{name:'防化尸',hp:16,dmg:2,spd:13,atk:1,range:18,gold:2,desc:'穿着破烂防化服、戴防毒面具的感染者，背着毒罐。死亡时毒罐破裂，留下一小片毒雾，持续伤害靠近的人。第 4 夜开始出现。'},
-  toxic:{name:'毒罐重甲尸',hp:70,dmg:5,spd:11,atk:1.4,range:20,gold:8,elite:true,armor:.15,desc:'【精英】全身黑色重甲、绿光目镜，背着巨型毒液罐，受到的伤害降低 15%。 【技能·剧毒爆发】随机打开毒罐阀门，在周围喷出一大片剧毒烟雾，持续伤害范围内的人。第 6 夜开始出现。'},
+  toxic:{name:'毒罐重甲尸',hp:95,dmg:6.5,spd:11,atk:1.4,range:20,gold:8,elite:true,armor:.15,desc:'【精英】全身黑色重甲、绿光目镜，背着巨型毒液罐，受到的伤害降低 15%。 【技能·剧毒爆发】随机打开毒罐阀门，在周围喷出一大片剧毒烟雾，持续伤害范围内的人。第 6 夜开始出现。'},
   ogre:{name:'钢颅巨魔',hp:5200,dmg:16,spd:5.5,atk:1.5,range:40,gold:250,boss:true,desc:'戴铆钉钢盔、扛巨型钢护肩的绿皮巨魔，背后插满骨刺，缠着绷带的拳头能把墙砸穿。 【技能·裂地重踏】高高跃起砸向地面，落点一大片人被震飞、震晕。普通难度第 12 夜、困难与噩梦难度的后期夜晚现身。'},
 };
 const TT={
@@ -1267,7 +1268,7 @@ const BANTER=[
   '老鬼：还剩最后几夜，咬紧牙。','瞭望哨：地平线全是黑压压的一片。','老鬼：今晚之后，荒原就是我们的。','瞭望哨：天快亮了，最后一波来了！'];
 const BOSS_LINE='瞭望哨：那是……尸山巨人！所有人上墙！',OGRE_LINE='瞭望哨：地面在震……是钢颅巨魔！所有人上墙！';
 const bossLine=(L,d)=>bossOf(L,d).includes('ogre')?OGRE_LINE:BOSS_LINE;
-const banter=L=>isBossL(L)?bossLine(L):BANTER[clamp(L,1,BANTER.length)-1];
+const banter=L=>G&&G.endless?(G.wave%5===0?`第 ${G.wave} 波：地面在震动……Boss 来了！`:`第 ${G.wave} 波尸潮来袭！`+(G.wave%3===0?'守住这一波可以挑选增益。':'')):isBossL(L)?bossLine(L):BANTER[clamp(L,1,BANTER.length)-1];
 const ACH=[
   {id:'n1',name:'第一夜',desc:'守住第 1 夜',goal:1,stat:'maxWin',rew:3},
   {id:'n5',name:'坚守者',desc:'守住第 5 夜',goal:5,stat:'maxWin',rew:8},
@@ -1322,6 +1323,17 @@ function genLevel(L){
   return ev.sort((a,b)=>a.t-b.t);
 }
 
+// ====== 无尽模式 ======
+// 第 n 波：敌人种类按 n 解锁（同战役夜数），数量线性增长、血量随 G.L=n 成长；每 5 波出现 Boss，越往后越多
+function genWave(n,t0){const ev=[],dd=DF(),total=Math.round((14+n*5+Math.pow(n,1.3))*DR(dd.cnt,n)),dur=22+Math.min(n,25)*1.2,bursts=Math.max(3,Math.min(7,2+Math.round(n/3)));
+  for(let w=0;w<bursts;w++){const t=t0+w*(dur/bursts),k=Math.max(1,Math.round(total/bursts*(.6+.8*w/Math.max(1,bursts-1))));
+    for(let i=0;i<k;i++){const r=Math.random();let type='rat',acc=0;for(const [tp,pp] of MIX(n)){acc+=pp;if(r<acc){type=tp;break;}}ev.push({t:t+Math.random()*2.5,type,lane:(Math.random()*5)|0});}}
+  if(n%5===0){const nb=1+Math.floor(n/15);for(let k=0;k<nb;k++)ev.push({t:t0+6+k*20,type:(n/5+k)%2?'king':'ogre',lane:[2,1,3][k%3]});}
+  return ev.sort((a,b)=>a.t-b.t);}
+const endBest=()=>(SAVE.endBest&&SAVE.endBest[SAVE.diff])||0;
+function startEndless(){startLevel(1,false,true);}
+function nextWave(){G.wave++;G.L=G.wave;G.events=genWave(G.wave,G.t+6);G.evI=0;G.total=G.events.length;G.banter=4;sfx('start',.6);
+  if(G.wave%3===1&&G.wave>1){buffOpts=rollBuffs();if(buffOpts.length){state='buffing';show('buff');}}}
 // ====== 空间分桶 ======
 const CELL=48,BW=22,BH=12;
 const EB=Array.from({length:BW*BH},()=>[]), UB=Array.from({length:BW*BH},()=>[]);
@@ -1371,10 +1383,11 @@ function steer(o,dx,dy,sp,dt){
   if(o.vx>1)o.face=1;else if(o.vx<-1)o.face=-1;
 }
 const halt=o=>{o.vx=0;o.vy=0;};
-function startLevel(L,keep){
+function startLevel(L,keep,endless){
+  ENDLESS=!!endless;if(ENDLESS)EBUF={};
   if(!keep){SAVE.battle=null;persist();}
   if(!DIFF[SAVE.diff])SAVE.diff='normal';const dfc=DIFF[keep&&SAVE.battle&&SAVE.battle.diff||SAVE.diff];
-  const fenceMax=Math.round((100+50*T('fence'))*dfc.fence*(1+.15*B('fence'))*(1+.015*GT('g_fence'))),camp=SAVE.camp;
+  const fenceMax=Math.round((100+50*T('fence'))*dfc.fence*(1+.15*B('fence'))*(1+.015*GT('g_fence'))),camp=ENDLESS?null:SAVE.camp;
   const mkB=s=>s&&UNIT[s.type]&&unlocked(s.type)?{type:s.type,lvl:clamp(s.lvl|0,1,3),timer:UNIT[s.type].every*.7,pulse:.3}:null;
   const grid=Array.from({length:ROWS},()=>Array.from({length:COLS},()=>null)),cg=camp&&camp.grid;
   if(cg&&cg.length===ROWS&&cg[0]&&cg[0].length===COLS){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)grid[r][c]=mkB(cg[r][c]);}
@@ -1387,7 +1400,8 @@ function startLevel(L,keep){
      grid,tur,units:[],enemies:[],proj:[],rk:[],ep:[],parts:[],rings:[],fx:[],dying:[],timers:[],gfx:[],domes:[],pools:[],spikes:[],
      kills:0,sel:'chick',bought,paused:false,speed:SAVE.opt.fast?2:1,slow:0,turMenu:-1,
      cdP:0,cdS:0,armed:false,info:null,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,decals:[],hitFlash:0,statT:0};
-  G.events=genLevel(L);G.total=G.events.length; state='play'; drag=null; hideAll();sfx('start',.8);
+  if(ENDLESS){G.endless=true;G.wave=1;G.events=genWave(1,3);G.banter=4;}else G.events=genLevel(L);
+  G.total=G.events.length; state='play'; drag=null; hideAll();sfx('start',.8);
 }
 const costOf=t=>Math.round(UNIT[t].cost*Math.pow(1.35,G.bought[t])*Math.pow(.92,B('cheap')));
 const PROD=[[[1,1,1]],[[1,1/1.6,1],[2,1.4,1]],[[1,.5,1],[2,1/1.2,1],[3,1.2,1]]],TIERC=['#c4ccd4','#46e0e8','#e8c040'];
@@ -1582,7 +1596,7 @@ function update(dt){
     stMax('turMax',tus.length);stMax('turKinds',(()=>{const o={};for(const t of tus)o[t.k]=1;return Object.keys(o).length;})());if(tus.some(t=>t.lvl>=3))stMax('tur3',1);checkAch();}
   if(!G.over){
     if(G.fence<=0){G.over=true;G.won=false;G.endT=1.2;sfx('lose',1,1);}
-    else if(G.evI>=G.events.length&&G.enemies.length===0){G.over=true;G.won=true;G.endT=3.2;G.cheer=true;sfx('win',1,1);}
+    else if(G.evI>=G.events.length&&G.enemies.length===0){if(G.endless)nextWave();else{G.over=true;G.won=true;G.endT=3.2;G.cheer=true;sfx('win',1,1);}}
   }else{G.endT-=dt;if(G.endT<=0&&state==='play')finish();}
 }
 function damageFence(d){sfx('wall_hit',.55,.15);G.fence=Math.max(0,G.fence-d);G.shake=Math.min(1,G.shake+.15);G.hitFlash=.15;}
@@ -1824,6 +1838,10 @@ function drawProd(x,y,b){if(!b.tm)return;const L=PROD[b.lvl-1],d=UNIT[b.type],bx
 
 // ====== 结算 ======
 function finish(){
+  if(G.endless){state='result';const w=G.wave-1,dd=DF(),earned=Math.round((Math.floor(G.kills/5)+w*2)*dd.rew),tpg=Math.floor(w/10);
+    SAVE.seeds+=earned;stAdd('chips',earned);if(tpg)SAVE.tp=(SAVE.tp||0)+tpg;if(!SAVE.endBest)SAVE.endBest={};const best=w>endBest();if(best)SAVE.endBest[SAVE.diff]=w;SAVE.battle=null;checkAch();persist();
+    resultInfo={title:`无尽模式 · 撑过 ${w} 波`,endless:true,text:`${dd.name}难度，消灭敌人 ${G.kills} 个，回收芯片 ${earned} 枚`+(tpg?`，获得天赋点 ${tpg} 点`:'')+`。${best?'刷新了最高纪录！':`最高纪录：${endBest()} 波。`}每撑过 10 波可得 1 个天赋点。`,next:1,nextLabel:'再来一局'};
+    ENDLESS=false;show('result');return;}
   state='result'; const L=G.L,ML=maxLv(), earned=Math.round((Math.floor(G.kills/5)+(G.won?3+L:0))*DF().rew),final=G.won&&L>=ML;
   SAVE.seeds+=earned; stAdd('chips',earned); if(G.won&&L>=SAVE.maxL&&L<ML)SAVE.maxL=L+1;
   const tpGain=final?(TP_REW[G.diff]||2):0;if(tpGain)SAVE.tp=(SAVE.tp||0)+tpGain;
@@ -1859,10 +1877,10 @@ const BUFFS=[
 let buffOpts=[];
 function rollBuffs(){const pool=BUFFS.filter(b=>B(b.id)<b.max&&(!b.req||b.req()));const out=[];
   while(out.length<3&&pool.length){const i=(Math.random()*pool.length)|0;out.push(pool[i]);pool.splice(i,1);}return out;}
-function takeBuff(b){sfx('buff');if(!SAVE.buffs)SAVE.buffs={};SAVE.buffs[b.id]=B(b.id)+1;persist();toast(`获得增益：<b>${b.name}</b>`);show('result');}
+function takeBuff(b){sfx('buff');if(ENDLESS&&G&&G.endless){EBUF[b.id]=(EBUF[b.id]||0)+1;toast(`获得增益：<b>${b.name}</b>`);hideAll();state='play';return;}if(!SAVE.buffs)SAVE.buffs={};SAVE.buffs[b.id]=B(b.id)+1;persist();toast(`获得增益：<b>${b.name}</b>`);show('result');}
 function drawBuffUI(){
-  uDim();const c=uCard(800,380);let y=c.y+40;uTitle(resultInfo?resultInfo.title:'守住了',c,y);y+=32;
-  uText('选择一项增益，本轮之后的每一夜都生效',c.x+c.w/2,y,UC.muted,15,'center');y+=26;
+  uDim();const c=uCard(800,380);let y=c.y+40;uTitle(G&&G.endless?`撑过了第 ${G.wave-1} 波`:resultInfo?resultInfo.title:'守住了',c,y);y+=32;
+  uText(G&&G.endless?'选择一项增益，本局无尽模式内一直生效':'选择一项增益，本轮之后的每一夜都生效',c.x+c.w/2,y,UC.muted,15,'center');y+=26;
   const cw=230,ch=230,gap=20,x0=c.x+c.w/2-(cw*3+gap*2)/2,tt=PF_now()/1000;
   buffOpts.forEach((b,i)=>{const x=x0+i*(cw+gap),n=B(b.id);
     uFrame(x,y,cw,ch,UC.dark,b.col,2);uRect(b.col,x+2,y+2,cw-4,4);
@@ -1887,9 +1905,9 @@ const OVS=['menu','select','shop','result','buff','gtal','codex','ach','help','s
 let pickL=1,backTo='menu',resultInfo=null;
 function hideAll(){GUI.screen=null;GUI.press=null;}
 function show(id){GUI.screen=id;GUI.scrollY=0;GUI.press=null;GUI.codexFi=0;}
-function goMenu(){state='menu';G=null;drag=null;show('menu');}
+function goMenu(){state='menu';ENDLESS=false;G=null;drag=null;show('menu');}
 const hasProg=()=>!!(SAVE.battle||SAVE.camp||SAVE.maxL>1||SAVE.seeds>0||Object.keys(SAVE.tal).some(k=>SAVE.tal[k]>0));
-function newGame(){const k=DEF();for(const f of ['ach','seen','st','opt','tp','gtal'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
+function newGame(){const k=DEF();for(const f of ['ach','seen','st','opt','tp','gtal','endBest'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
 function toast(html){GUI.toastQ.push(html);}
 function tickToast(dt){
   if(GUI.toastT>0){GUI.toastT-=dt;if(GUI.toastT<=0)GUI.toastCur=null;}
@@ -1945,13 +1963,14 @@ function uMini(img,x,y,w,h,flip,maxK){ctx.save();if(flip){ctx.translate(x*2+w,0)
 // ---- 各界面
 function drawMenuUI(){
   ctx.fillStyle='rgba(5,6,10,.3)';ctx.fillRect(W*.25,0,W*.5,H);ctx.fillStyle='rgba(5,6,10,.15)';ctx.fillRect(W*.12,0,W*.13,H);ctx.fillRect(W*.75,0,W*.13,H);
-  const pr=hasProg(),cw=560,ch=pr?458:408,c=uCard(cw,ch,'rgba(26,32,38,.9)');let y=c.y+60;
+  const pr=hasProg(),cw=560,ch=pr?508:458,c=uCard(cw,ch,'rgba(26,32,38,.9)');let y=c.y+60;
   PF_letterSpacing(ctx,6);uText('终焉壁垒',c.x+c.w/2+8,y,UC.edge,66,'center');uText('终焉壁垒',c.x+c.w/2+4,y-4,UC.rust,66,'center');uText('终焉壁垒',c.x+c.w/2,y-8,UC.gold,66,'center');
   PF_letterSpacing(ctx,22);uText('亡潮',c.x+c.w/2+11,y+52,UC.leaf,26,'center',2);PF_letterSpacing(ctx,0);
   y+=86;uText('2049 年，灰烬瘟疫烧光了文明。尸潮夜夜冲击荒原上的第七避难所。',c.x+c.w/2,y,UC.muted,14,'center');
   y+=22;const bx=c.x+(c.w-440)/2,bw=215;
   if(pr){const bt=SAVE.battle;uBtn('mResume',bt?`继续战斗 · 第 ${bt.L} 夜`:`继续征程 · 最远第 ${SAVE.maxL} 夜`,bx,y,440,44,()=>{if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;show('select');}},'',22);y+=50;}
   uBtn('mStart','开始游戏',bx,y,440,44,()=>{const go=()=>{newGame();show('select');};if(hasProg())ask('开始新游戏','开始新游戏会把一切重置：营房、炮塔、芯片、避难所升级、已解锁的夜晚和未完成的战斗都会清空（成就、图鉴、天赋和存档槽里的存档保留）。','重新开始',go);else go();},'',22);y+=50;
+  uBtn('mEndless',`无尽模式 · ${DIFF[SAVE.diff]?DIFF[SAVE.diff].name:'普通'} · 最高 ${endBest()} 波`,bx,y,440,44,()=>{if(!DIFF[SAVE.diff])SAVE.diff='normal';startEndless();},'cy',20);y+=50;
   const grid=[['mGtal',`天赋${SAVE.tp?'（'+SAVE.tp+' 点）':''}`,'alt',()=>{backTo='menu';show('gtal');}],['mCodex','图鉴','cy',()=>show('codex')],['mAch','成就','cy',()=>show('ach')],['mSlots','存档','ghost',()=>{slotsFrom='menu';show('slots');}],
     ['mHelp','玩法说明','ghost',()=>show('help')],['mSet','设置','ghost',()=>show('settings')]];
   grid.forEach(([k,l,cl,fn],i)=>uBtn(k,l,bx+(i%2)*(bw+10),y+Math.floor(i/2)*42,bw,36,fn,cl,17));
@@ -2026,6 +2045,8 @@ function drawShopUI(){
 function drawResultUI(){
   uDim();const R=resultInfo||{title:'',text:'',next:1,nextLabel:'再战一次'};const nl=uWrap(R.text,16,540).length;const c=uCard(620,170+nl*24);let y=c.y+40;uTitle(R.title,c,y);y+=34;
   const lh=uPara(R.text,c.x+40,y,c.w-80,UC.ink,16,24,'center');y+=lh+20;
+  if(R.endless){const b1=170,b3=120,gap=10,tx=c.x+c.w/2-(b1+b3+gap)/2;
+    uBtn('rNext','再来一局',tx,y,b1,40,startEndless);uBtn('rHome','主菜单',tx+b1+gap,y,b3,40,goMenu,'ghost');return;}
   if(R.final){const b1=170,b3=120,gap=10,tx=c.x+c.w/2-(b1+b3+gap)/2;
     uBtn('rNext','重新开始',tx,y,b1,40,restartRun);uBtn('rHome','主菜单',tx+b1+gap,y,b3,40,goMenu,'ghost');return;}
   const b1=170,b2=150,b3=120,gap=10,tx=c.x+c.w/2-(b1+b2+b3+gap*2)/2;
@@ -2098,7 +2119,7 @@ function drawAchUI(){
     return Math.ceil(ACH.length/2)*(rh+6);});
   uBtn('bAchBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
-const HELP=[['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 3 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。'],
+const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 10 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 3 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。'],
   ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）；也可以把营房拖到底栏松手拆除。'],
   ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 3 级）或拆除。'],
   ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤。需先在避难所升级里解锁。'],
@@ -2197,7 +2218,7 @@ function snapshot(){const strip=o=>{const c={};for(const k in o){const v=o[k];if
   return{L:G.L,diff:G.diff,t:G.t,events:G.events,evI:G.evI,gold:G.gold,fence:G.fence,fenceMax:G.fenceMax,total:G.total,kills:G.kills,slow:G.slow,cdP:G.cdP,cdS:G.cdS,speed:G.speed,
     bought:Object.assign({},G.bought),grid:G.grid.map(r=>r.map(h=>h?{type:h.type,lvl:h.lvl,timer:h.timer,tm:h.tm}:null)),tur:G.tur.map(t=>t?{k:t.k,lvl:t.lvl}:null),
     units:G.units.map(strip),enemies:G.enemies.map(strip)};}
-function saveBattle(){if(!G||G.over)return false;SAVE.battle=snapshot();persist();return true;}
+function saveBattle(){if(!G||G.over||G.endless)return false;SAVE.battle=snapshot();persist();return true;}
 function resumeBattle(){const b=SAVE.battle;if(!b)return;startLevel(b.L,true);
   Object.assign(G,{t:b.t,events:b.events,evI:b.evI,gold:b.gold,fence:b.fence,fenceMax:b.fenceMax,total:b.total,kills:b.kills,slow:b.slow,cdP:b.cdP,cdS:b.cdS,speed:b.speed,banter:0,bought:Object.assign({},b.bought)});
   G.grid=b.grid.map(r=>r.map(h=>h?{type:h.type,lvl:h.lvl,timer:h.timer||0,tm:h.tm,pulse:0}:null));G.tur=b.tur.map(t=>t?newTur(t.k,t.lvl):null);
@@ -2783,7 +2804,7 @@ function draw(){
   for(const a of ASH){a.y+=a.v*.016;a.x-=a.v*.01;if(a.y>H){a.y=-2;a.x=Math.random()*W;}if(a.x<0)a.x=W;P('rgba(200,190,180,.4)',a.x,a.y,a.s,a.s);}
   // 顶栏
   P('rgba(5,8,10,.72)',0,0,W,HUD_H);P('#05080a',0,HUD_H-2,W,2);
-  txt(`第 ${G.L}/${maxLv()} 夜`,10,15,'#e8c040',19);{const d=DF(),bx=G.L>=10?104:94;P('#05080a',bx,6,30,17);P(d.col,bx+1,7,28,15);txt(d.name,bx+15,15,'#0b0e12',12,'center');}
+  txt(G.endless?`无尽 ${G.wave} 波`:`第 ${G.L}/${maxLv()} 夜`,10,15,'#e8c040',19);{const d=DF(),bx=G.endless?(G.wave>=10?104:94):G.L>=10?104:94;P('#05080a',bx,6,30,17);P(d.col,bx+1,7,28,15);txt(d.name,bx+15,15,'#0b0e12',12,'center');}
   P('#05080a',134,10,166,10);P('#1a2026',136,12,162,6);P(hpR>.3?'#46e0e8':'#ff3a3a',136,12,162*hpR,6);P('rgba(255,255,255,.3)',136,12,162*hpR,1);txt('壁垒',306,15,'#e8c040',14);
   ctx.drawImage(ICON.coin,352,8,14,14);txt(`${G.gold}`,371,15,'#e8c040',19);
   txt(`我军 ${G.units.length}`,450,15,'#46e0e8',16);txt(`敌人 ${G.enemies.length}`,545,15,'#8ef04a',16);txt(`炮塔 ${turCount()}/5`,635,15,'#ffb040',16);

@@ -190,22 +190,30 @@ def menu_fill(put, b, ch):
         if bar >= 8: put(snare() * .5, t0 + 2 * b, .25)
         for k in range(4): put(hat(), t0 + k * b + b * .5, .12 if bar >= 4 else 0)
     put(filt(N(16 * 4 * b), 'band', [200, 900]) * .05, 0, 1.)                    # 风声
-mel_b = [69, 72, 76, 74, 72, 71, 72, 69, 67, 69, 71, 72, 74, 72, 71, 67]
+def bell(m, d=1.6):
+    f = note(m); x = osc(f, d, 'tri') * .6 + osc(f * 2.76, d) * .25 + osc(f * 5.4, d) * .1
+    return x * env(d * SR, .002, d * .5)
 def battle_fill(put, b, ch):
-    prog = [[45, 48, 52], [41, 45, 48], [48, 52, 55], [43, 47, 50], [45, 48, 52], [41, 45, 48], [43, 47, 50], [40, 44, 47]]
+    # 阴沉压抑的战斗曲：D 小调、92 BPM，低音脉冲 + 心跳鼓 + 阴暗和声铺底 + 稀疏的诡异钟声
+    prog = [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]]   # Dm Bb Gm A
+    motif = [74, 75, 74, 70, 69, 70, 74, 72]
     for bar in range(16):
-        c = prog[bar % 8]; t0 = bar * 4 * b
-        put(padc([m + 12 for m in c], 4 * b, 1600), t0, .28)
+        c = prog[(bar // 2) % 4]; t0 = bar * 4 * b
+        if bar % 2 == 0: put(padc([c[0], c[1], c[2], c[0] + 12], 8 * b, 900), t0, .42)
+        put(padc([38, 45], 4 * b, 400), t0, .3)                                   # 低音持续音
         for k in range(8):
-            put(bassn(c[0] - 12 + (12 if k in (3, 7) else 0), b * .48, 700, 1.6), t0 + k * b * .5, .42)
-        for k in range(16): put(arpn(c[k % 3] + 24 + (12 if k % 8 == 6 else 0), b * .24), t0 + k * b * .25, .16)
-        for k in range(4): put(kick(), t0 + k * b, .7)
-        if bar % 4 == 3: put(kick(), t0 + 3.5 * b, .5)
-        put(snare(), t0 + b, .55); put(snare(), t0 + 3 * b, .55)
-        if bar % 4 == 3: [put(snare() * .6, t0 + 3 * b + k * b * .25, .4) for k in range(1, 4)]
-        for k in range(8): put(hat(k % 2 == 1 and k == 7), t0 + k * b * .5, .3)
-        if bar >= 8:
-            for k in range(2): put(lead(mel_b[(bar - 8) * 2 + k] + 0, b * 1.9, 'square', .5), t0 + k * 2 * b, .2)
+            acc = 1. if k % 4 == 0 else .55
+            put(bassn(c[0] - 24 + (12 if k == 6 else 0), b * .45, 350, 1.8), t0 + k * b * .5, .34 * acc)
+        put(kick(), t0, .62); put(kick(), t0 + .5 * b, .42)                       # 心跳
+        put(kick(), t0 + 2 * b, .55); put(kick(), t0 + 2.5 * b, .35)
+        if bar >= 4: put(snare() * .7, t0 + 3 * b, .3)
+        for k in range(16):
+            if k % 2 == 1 or bar >= 8: put(hat(), t0 + k * b * .25 + (.03 if k % 2 else 0), .07 + (.04 if k % 4 == 2 else 0))
+        if bar % 4 == 3: [put(tom(f), t0 + 3 * b + k * b * .25, .35) for k, f in enumerate([140, 120, 100, 80])]
+        if bar >= 4 and bar % 2 == 1:
+            for k in range(2): put(reverb(bell(motif[(bar * 2 + k) % 8] - 12, 1.8), .8, .45), t0 + k * 2 * b + b, .16)
+        if bar % 8 == 6: put(clank((420, 690, 1130), 1.2) * .8, t0 + 1.5 * b, .18)
+    put(filt(N(16 * 4 * b), 'band', [150, 700]) * .06, 0, 1.)                      # 风声
 def boss_fill(put, b, ch):
     prog = [40, 40, 41, 40, 40, 40, 43, 41]   # E 弗里几亚
     for bar in range(16):
@@ -221,7 +229,7 @@ def boss_fill(put, b, ch):
         if bar % 2 == 1:
             sire = osc(gl(note(r + 24), note(r + 25), 4 * b), 4 * b, 'saw') * adsr(4 * b * SR, .3, .2, .6, .6) * .5
             put(filt(sire, 'lp', 2500), t0, .14)
-music = {'bgm_menu': song(76, 16, None, menu_fill), 'bgm_battle': song(126, 16, None, battle_fill), 'bgm_boss': song(144, 16, None, boss_fill)}
+music = {'bgm_menu': song(76, 16, None, menu_fill), 'bgm_battle': song(92, 16, None, battle_fill), 'bgm_boss': song(144, 16, None, boss_fill)}
 for k, v in music.items(): S[k] = norm(sat(v * 1.2, 1.3), .8)
 
 def write_wav(path, x):
