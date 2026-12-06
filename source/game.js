@@ -1940,7 +1940,7 @@ const GUI={screen:null,hits:[],press:null,scrollY:0,scrollMax:0,view:null,toastQ
 const OVS=['menu','select','shop','result','buff','gtal','endsel','codex','ach','help','settings','pause','slots'];
 let pickL=1,backTo='menu',resultInfo=null;
 function hideAll(){GUI.screen=null;GUI.press=null;}
-function show(id){GUI.screen=id;GUI.scrollY=0;GUI.press=null;GUI.codexFi=0;}
+function show(id){GUI.screen=id;GUI.scrollY=0;GUI.press=null;GUI.codexFi=0;GUI.pcw=0;GUI.pch=0;}
 function goMenu(){state='menu';ENDLESS=false;TUTP=false;G=null;drag=null;show('menu');}
 const hasProg=()=>!!(SAVE.battle||SAVE.camp||SAVE.maxL>1||SAVE.seeds>0||Object.keys(SAVE.tal).some(k=>SAVE.tal[k]>0));
 function newGame(){const k=DEF();for(const f of ['ach','seen','st','opt','tp','gtal','endBest'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
@@ -1999,12 +1999,14 @@ function uMini(img,x,y,w,h,flip,maxK){ctx.save();if(flip){ctx.translate(x*2+w,0)
 // ---- 各界面
 function drawMenuUI(){
   ctx.fillStyle='rgba(5,6,10,.3)';ctx.fillRect(W*.25,0,W*.5,H);ctx.fillStyle='rgba(5,6,10,.15)';ctx.fillRect(W*.12,0,W*.13,H);ctx.fillRect(W*.75,0,W*.13,H);
-  const pr=hasProg(),cw=560,ch=pr?508:458,c=uCard(cw,ch,'rgba(26,32,38,.9)');let y=c.y+60;
+  const pr=hasProg(),cw=560,ch=470,c=uCard(cw,ch,'rgba(26,32,38,.9)');let y=c.y+60;
   PF_letterSpacing(ctx,6);uText('终焉壁垒',c.x+c.w/2+8,y,UC.edge,66,'center');uText('终焉壁垒',c.x+c.w/2+4,y-4,UC.rust,66,'center');uText('终焉壁垒',c.x+c.w/2,y-8,UC.gold,66,'center');
   PF_letterSpacing(ctx,22);uText('亡潮',c.x+c.w/2+11,y+52,UC.leaf,26,'center',2);PF_letterSpacing(ctx,0);
   y+=86;uText('2049 年，灰烬瘟疫烧光了文明。尸潮夜夜冲击荒原上的第七避难所。',c.x+c.w/2,y,UC.muted,14,'center');
   y+=22;const bx=c.x+(c.w-440)/2,bw=215;
-  if(pr){const bt=SAVE.battle;uBtn('mResume',bt?`继续战斗 · 第 ${bt.L} 夜`:`继续征程 · 最远第 ${SAVE.maxL} 夜`,bx,y,440,44,()=>{if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;show('select');}},'',22);y+=50;}
+  // 面板高度固定：无论有没有进度都保留「继续」这一行，避免存档状态变化时整个面板上下跳动
+  if(!pr){uBtn('mResume','继续征程 · 暂无进度',bx,y,440,44,null,'ghost',22,true);y+=50;}
+  else{const bt=SAVE.battle;uBtn('mResume',bt?`继续战斗 · 第 ${bt.L} 夜`:`继续征程 · 最远第 ${SAVE.maxL} 夜`,bx,y,440,44,()=>{if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;show('select');}},'',22);y+=50;}
   uBtn('mStart','开始游戏',bx,y,440,44,()=>{const go=()=>{newGame();show('select');};if(hasProg())ask('开始新游戏','开始新游戏会把一切重置：营房、炮塔、芯片、避难所升级、已解锁的夜晚和未完成的战斗都会清空（成就、图鉴、天赋和存档槽里的存档保留）。','重新开始',go);else go();},'',22);y+=50;
   uBtn('mEndless','无尽模式',bx,y,215,44,()=>show('endsel'),'cy',20);uBtn('mTut',SAVE.tutDone?'新手教学':'新手教学（推荐）',bx+225,y,215,44,startTutorial,'cy',20);y+=50;
   const grid=[['mGtal',`天赋${SAVE.tp?'（'+SAVE.tp+' 点）':''}`,'alt',()=>{backTo='menu';show('gtal');}],['mCodex','图鉴','cy',()=>show('codex')],['mAch','成就','cy',()=>show('ach')],['mSlots','存档','ghost',()=>{slotsFrom='menu';show('slots');}],
@@ -2244,7 +2246,10 @@ function drawToast(){
 function drawUI(dt){
   GUI.hits=[];GUI.view=null;
   // 界面放大：按上一帧面板尺寸，在不超出屏幕的前提下最多放大 1.22 倍（手机上更易读）
-  const cw=GUI.ncw||0,chh=GUI.nch||0;GUI.uz=cw>0&&GUI.screen!=='menu'?clamp(Math.min((W-24)/cw,(H-14)/chh),1,1.22):1;GUI.ncw=0;GUI.nch=0;
+  // 面板尺寸记在 pcw/pch 里跨帧保留：引擎在点击时可能额外渲染一帧，若用刚清零的尺寸会算出不同的放大倍数，整个面板就会跳一下
+  if(GUI.ncw){GUI.pcw=GUI.ncw;GUI.pch=GUI.nch;}
+  const cw=GUI.pcw||0,chh=GUI.pch||0,tz=cw>0&&GUI.screen!=='menu'?clamp(Math.min((W-24)/cw,(H-14)/chh),1,1.22):1;
+  GUI.uz=tz;GUI.ncw=0;GUI.nch=0;
   const uz=GUI.uz;ctx.save();ctx.translate(W/2,H/2);ctx.scale(uz,uz);ctx.translate(-W/2,-H/2);
   drawUIInner(dt);ctx.restore();
 }
