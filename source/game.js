@@ -1936,17 +1936,17 @@ function uMini(img,x,y,w,h,flip,maxK){ctx.save();if(flip){ctx.translate(x*2+w,0)
 // ---- 各界面
 function drawMenuUI(){
   ctx.fillStyle='rgba(5,6,10,.3)';ctx.fillRect(W*.25,0,W*.5,H);ctx.fillStyle='rgba(5,6,10,.15)';ctx.fillRect(W*.12,0,W*.13,H);ctx.fillRect(W*.75,0,W*.13,H);
-  const pr=hasProg(),cw=560,ch=pr?500:450,c=uCard(cw,ch,'rgba(26,32,38,.9)');let y=c.y+60;
+  const pr=hasProg(),cw=560,ch=pr?458:408,c=uCard(cw,ch,'rgba(26,32,38,.9)');let y=c.y+60;
   PF_letterSpacing(ctx,6);uText('终焉壁垒',c.x+c.w/2+8,y,UC.edge,66,'center');uText('终焉壁垒',c.x+c.w/2+4,y-4,UC.rust,66,'center');uText('终焉壁垒',c.x+c.w/2,y-8,UC.gold,66,'center');
   PF_letterSpacing(ctx,22);uText('亡潮',c.x+c.w/2+11,y+52,UC.leaf,26,'center',2);PF_letterSpacing(ctx,0);
   y+=86;uText('2049 年，灰烬瘟疫烧光了文明。尸潮夜夜冲击荒原上的第七避难所。',c.x+c.w/2,y,UC.muted,14,'center');
   y+=22;const bx=c.x+(c.w-440)/2,bw=215;
   if(pr){const bt=SAVE.battle;uBtn('mResume',bt?`继续战斗 · 第 ${bt.L} 夜`:`继续征程 · 最远第 ${SAVE.maxL} 夜`,bx,y,440,44,()=>{if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;show('select');}},'',22);y+=50;}
   uBtn('mStart','开始游戏',bx,y,440,44,()=>{const go=()=>{newGame();show('select');};if(hasProg())ask('开始新游戏','开始新游戏会把一切重置：营房、炮塔、芯片、避难所升级、已解锁的夜晚和未完成的战斗都会清空（成就、图鉴、天赋和存档槽里的存档保留）。','重新开始',go);else go();},'',22);y+=50;
-  const grid=[['mShop','避难所升级','alt',()=>{backTo='menu';show('shop');}],['mGtal',`天赋${SAVE.tp?'（'+SAVE.tp+' 点）':''}`,'alt',()=>{backTo='menu';show('gtal');}],['mCodex','图鉴','cy',()=>show('codex')],['mAch','成就','cy',()=>show('ach')],['mSlots','存档','ghost',()=>{slotsFrom='menu';show('slots');}],
-    ['mHelp','玩法说明','ghost',()=>show('help')],['mSet','设置','ghost',()=>show('settings')],['mDiff','出征准备','ghost',()=>{pickL=SAVE.maxL;show('select');}]];
+  const grid=[['mGtal',`天赋${SAVE.tp?'（'+SAVE.tp+' 点）':''}`,'alt',()=>{backTo='menu';show('gtal');}],['mCodex','图鉴','cy',()=>show('codex')],['mAch','成就','cy',()=>show('ach')],['mSlots','存档','ghost',()=>{slotsFrom='menu';show('slots');}],
+    ['mHelp','玩法说明','ghost',()=>show('help')],['mSet','设置','ghost',()=>show('settings')]];
   grid.forEach(([k,l,cl,fn],i)=>uBtn(k,l,bx+(i%2)*(bw+10),y+Math.floor(i/2)*42,bw,36,fn,cl,17));
-  y+=176;const done=ACH.filter(a=>SAVE.ach[a.id]).length;
+  y+=134;const done=ACH.filter(a=>SAVE.ach[a.id]).length;
   uText(`芯片 ${SAVE.seeds} 枚　·　天赋点 ${SAVE.tp||0}　·　成就 ${done}/${ACH.length}　·　最远第 ${SAVE.maxL} 夜`,c.x+c.w/2,y,UC.muted,14,'center');
 }
 function drawSelectUI(){
