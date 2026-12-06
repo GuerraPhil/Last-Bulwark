@@ -1249,8 +1249,8 @@ const TAL=[
   {cat:'troop',id:'dmg',name:'改装武器',desc:'全军攻击 +15%',max:5,cost:5},
   {cat:'def',id:'fence',name:'加固壁垒',desc:'壁垒耐久 +50',max:5,cost:4},
   {cat:'def',id:'tur',name:'炮塔改装',desc:'所有炮塔伤害 +25%',max:3,cost:6},
-  {cat:'logi',id:'purse',name:'战备库存',desc:'开局废料 +30',max:5,cost:4},
-  {cat:'logi',id:'bounty',name:'回收协议',desc:'击杀获得废料 +40%',max:3,cost:8},
+  {cat:'logi',id:'purse',name:'战备库存',desc:'开局金币 +30',max:5,cost:4},
+  {cat:'logi',id:'bounty',name:'回收协议',desc:'击杀获得金币 +40%',max:3,cost:8},
   {cat:'skill',id:'pumpkin',name:'迫击炮',desc:'点战场呼叫炮击，范围爆炸',max:1,cost:12},
   {cat:'skill',id:'storm',name:'震爆弹',desc:'全场敌人减速 5 秒并受伤',max:1,cost:16},
 ];
@@ -1381,7 +1381,7 @@ function startLevel(L,keep){
   G={L,diff:keep&&SAVE.battle&&SAVE.battle.diff||SAVE.diff,t:0,events:null,evI:0,gold:Math.round((90+30*T('purse'))*dfc.gold)+40*B('gold')+3*GT('g_gold'),fence:fenceMax,fenceMax,
      grid,tur,units:[],enemies:[],proj:[],rk:[],ep:[],parts:[],rings:[],fx:[],dying:[],timers:[],gfx:[],domes:[],pools:[],spikes:[],
      kills:0,sel:'chick',bought,paused:false,speed:SAVE.opt.fast?2:1,slow:0,turMenu:-1,
-     cdP:0,cdS:0,armed:false,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,decals:[],hitFlash:0,statT:0};
+     cdP:0,cdS:0,armed:false,info:null,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,decals:[],hitFlash:0,statT:0};
   G.events=genLevel(L);G.total=G.events.length; state='play'; drag=null; hideAll();
 }
 const costOf=t=>Math.round(UNIT[t].cost*Math.pow(1.35,G.bought[t])*Math.pow(.92,B('cheap')));
@@ -1390,11 +1390,11 @@ const outCount=b=>(1+(b.type==='chick'?T('brood'):0))*(1<<(b.lvl-1));
 
 
 
-function mkEnt(kind,x,y,face,spd){return{kind,x,y,ly:y,seed:Math.random()*10,dead:false,at:Math.random()*2,wp:Math.random()*4,atkT:-1,hf:0,mv:false,face,muzzle:0,vx:spd*face*.5,vy:0};}
+function mkEnt(kind,x,y,face,spd){return{kind,x,y,ly:y,ofs:rand(-14,14),seed:Math.random()*10,dead:false,at:Math.random()*2,wp:Math.random()*4,atkT:-1,hf:0,mv:false,face,muzzle:0,vx:spd*face*.5,vy:0};}
 function spawnUnit(type,r,tier=1){
   if(G.units.length>=400) return;
   const d=UNIT[type],tm=TM[tier-1],gt=1+.01*GT('g_'+type),hm=(1+0.15*T('hp'))*tm*(1+.12*B('hp'))*gt,dm=(1+0.15*T('dmg'))*tm*(1+.12*B('dmg'))*gt,y=rowY(r)+rand(-26,26);
-  G.units.push(Object.assign(mkEnt(type,SPAWN_X+rand(0,12),y,1,d.spd),{sk:type+tier,tier,hp:d.hp*hm,dmg:d.dmg*dm,range:d.range*(tier===3&&d.ranged?1.25:1),spd:d.spd*TS[tier-1]*(1+.1*B('move'))*rand(.9,1.1),atk:d.atk/(1+.1*B('atk')),
+  G.units.push(Object.assign(mkEnt(type,SPAWN_X+rand(0,22),y,1,d.spd),{sk:type+tier,tier,hp:d.hp*hm,dmg:d.dmg*dm,range:d.range*(tier===3&&d.ranged?1.25:1),spd:d.spd*TS[tier-1]*(1+.1*B('move'))*rand(.9,1.1),atk:d.atk/(1+.1*B('atk')),
     air:d.air,ranged:d.ranged,knock:d.knock,cd:rand(0,.5),rt:0,tgt:null}));
 }
 function spawnEnemy(ev){
@@ -1531,7 +1531,7 @@ function update(dt){
       if(!u.tgt){u.rt=.8+Math.random()*.4;u.tgt=nearest(EB,u.x,u.y,340,u.air?null:groundOnly);}}
     const t=u.tgt;
     if(t&&!t.dead){const dx=t.x-u.x,dy=t.y-u.y,d=hyp(dx,dy)||1,reach=u.range+(t.boss?36:9);
-      if(d>reach)steer(u,dx,dy,u.spd,dt);
+      if(d>reach)steer(u,dx,dy+(d>reach*2?u.ofs:u.ofs*.4),u.spd,dt);
       else{halt(u);if(u.cd<=0){u.cd=u.atk;u.face=dx>=0?1:-1;startAtk(u,t);}}
     }else steer(u,1,clamp((u.ly-u.y)/60,-.4,.4),u.spd,dt);
     if(u.x>W+30){u.dead=true;continue;} u.y=clamp(u.y,FIELD_T+24,FIELD_B-6);
@@ -1550,12 +1550,13 @@ function update(dt){
     e.rt-=dt; if(e.rt<=0||!e.tgt||e.tgt.dead){e.rt=.3;e.tgt=nearest(UB,e.x,e.y,Math.max(e.boss?84:64,e.range+30));}
     const t=e.tgt;
     if(t&&!t.dead){const dx=t.x-e.x,dy=t.y-e.y,d=hyp(dx,dy)||1,reach=e.range+(e.boss?30:6);
-      if(d>reach)steer(e,dx,dy,sp,dt);
+      if(d>reach)steer(e,dx,dy+(d>reach*2?e.ofs:e.ofs*.4),sp,dt);
       else{halt(e);if(e.cd<=0){e.cd=e.atk;e.face=dx>=0?1:-1;startAtk(e,t);}}
     }else if(e.x>stopX)steer(e,-1,0,sp,dt);
     else{halt(e);if(e.cd<=0){e.cd=e.atk;e.face=-1;startAtk(e,'fence');}}
     e.y=clamp(e.y,FIELD_T+24,FIELD_B-6);
   }
+  separate(dt);
   updTurrets(dt);updRockets(dt);
   for(const p of G.proj){if(p.delay>0){p.delay-=dt;continue;}const t=p.t;if(t.dead){p.dead=true;continue;}const dx=t.x-p.x,dy=aimY(t)-p.y,d=hyp(dx,dy);
     if(d<10){hitEnemy(t,p.dmg);p.dead=true;burst(p.x,p.y,p.tur?'#ffb040':'#ffd070',p.tur?4:2,40);}else{const v=p.tur?480:340;p.x+=dx/d*v*dt;p.y+=dy/d*v*dt;p.a=Math.atan2(dy,dx);}}
@@ -2090,8 +2091,8 @@ function drawAchUI(){
   uBtn('bAchBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
 const HELP=[['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 3 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。'],
-  ['拆除：','把营房拖到底栏松手，返还一半造价。'],
-  ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔升级，最高 3 级。'],
+  ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）；也可以把营房拖到底栏松手拆除。'],
+  ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 3 级）或拆除。'],
   ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤。需先在避难所升级里解锁。'],
   ['跨夜保留：','守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。'],['芯片：','消灭敌人、过关和达成成就都能拿芯片，用于避难所升级。']];
 function drawHelpUI(){
@@ -2211,8 +2212,9 @@ function gameDown(p){
   if(inR(p,BTN.menu)){openPause();return;}
   if(inR(p,BTN.pause)){G.paused=!G.paused;return;}
   if(inR(p,BTN.speed)){G.speed=G.speed===1?2:1;return;}
+  if(G.info&&infoClick(p))return;
   if(G.turMenu>=0){const m=menuRect(G.turMenu),i=G.turMenu;G.turMenu=-1;
-    if(inR(p,m)){TKS.forEach((k,j)=>{if(inR(p,menuBtn(m,j))){const c=turCost(k);if(!G.tur[i]&&turCount()<TUR_MAX&&G.gold>=c){G.gold-=c;G.tur[i]=newTur(k,1);
+    if(inR(p,m)){TKS.forEach((k,j)=>{if(inR(p,menuBtn(m,j))){const c=turCost(k);if(!G.tur[i]&&turCount()<TUR_MAX&&G.gold>=c){G.gold-=c;G.tur[i]=newTur(k,1);G.tur[i].spent=c;
       burst(TURX,laneY(i),'#9aa2aa',14,70);burst(TURX,laneY(i),TPAL[k][3],8,50);}}});}
     return;}
   for(const b of BTN.build)if(inR(p,b)){if(unlocked(b.t)){G.sel=b.t;G.armed=false;}return;}
@@ -2222,7 +2224,7 @@ function gameDown(p){
   const ts=turSlotAt(p);
   if(ts>=0){const tu=G.tur[ts],y=laneY(ts);
     if(!tu){if(turCount()<TUR_MAX)G.turMenu=ts;}
-    else if(tu.lvl<3){const c=upCost(tu.k,tu.lvl);if(G.gold>=c){G.gold-=c;tu.lvl++;burst(TURX,y-4,'#e8c040',16,70);}}
+    else G.info={k:'tur',i:ts};
     return;}
   const cell=cellAt(p); if(!cell)return; const b=G.grid[cell.r][cell.c];
   if(b){drag={from:cell,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false};}
@@ -2235,11 +2237,64 @@ function gameUp(p){
   const a=G.grid[f.r][f.c]; if(!a)return;
   if(moved&&p.y>=BAR_T-2){const n=1<<(a.lvl-1);G.gold+=refundOf(a);G.bought[a.type]=Math.max(0,G.bought[a.type]-n);G.grid[f.r][f.c]=null;
     burst(GX[f.c]+27,rowY(f.r)+9,'#ff5a4a',14,70);return;}
-  const to=cellAt(p); if(!to||(to.r===f.r&&to.c===f.c))return;
+  const to=cellAt(p); if(!moved){G.info={k:'hut',r:f.r,c:f.c};return;} if(!to||(to.r===f.r&&to.c===f.c))return;
   const b=G.grid[to.r][to.c];
   if(b&&b.type===a.type&&b.lvl===a.lvl&&a.lvl<3){b.lvl++;b.pulse=.4;G.grid[f.r][f.c]=null;burst(GX[to.c]+27,rowY(to.r),'#46e0e8',18,80);}
   else{G.grid[to.r][to.c]=a;G.grid[f.r][f.c]=b;}
 }
+// ====== 营房 / 炮塔信息面板 ======
+const unitStat=(t,tier)=>{const d=UNIT[t],tm=TM[tier-1],gt=1+.01*GT('g_'+t);return{hp:d.hp*tm*(1+.15*T('hp'))*(1+.12*B('hp'))*gt,dmg:d.dmg*tm*(1+.15*T('dmg'))*(1+.12*B('dmg'))*gt};};
+const prodSpd=()=>1+.1*T('brood')+.1*B('prod')+.01*GT('g_prod');
+const tuSpent=tu=>tu.spent||(TT[tu.k].cost+(tu.lvl>=2?upCost(tu.k,1):0)+(tu.lvl>=3?upCost(tu.k,2):0));
+const tuRefund=tu=>Math.round(tuSpent(tu)*.5);
+function tuStats(tu){const k=tu.k,m=turMult(tu.lvl,k);
+  if(k==='gun')return[`单发伤害 ${(3*m).toFixed(1)}`,`射速 每 0.6 秒 1 发`,`射程 ${TT[k].range}`,`对地 / 对空`];
+  if(k==='flame')return[`灼烧伤害 ${(.7*m/.15).toFixed(1)} / 秒`,`扇形持续喷火${tu.lvl>=3?'（双喷口）':''}`,`射程 ${TT[k].range}`,`只能打地面`];
+  if(k==='tesla')return[`电弧伤害 ${(7*m).toFixed(1)}`,`每 1.3 秒 · 连锁 ${2+tu.lvl} 个`,`射程 ${TT[k].range}`,`对地 / 对空`];
+  return[`单枚伤害 ${(7*m).toFixed(1)}（范围）`,`每 3.2 秒齐射 ${tu.lvl*2} 枚`,`射程 ${TT[k].range}`,`对地 / 对空`];}
+function infoRect(){const I=G.info;if(!I)return null;
+  if(I.k==='hut'){const L=PROD[G.grid[I.r][I.c].lvl-1].length;const h=96+L*36;return{x:FENCE_X+WALL_W+12,y:clamp(CY(I.r)+27-h/2,FIELD_T+4,FIELD_B-h-4),w:330,h};}
+  return{x:FENCE_X+WALL_W+12,y:clamp(laneY(I.i)-62,FIELD_T+4,FIELD_B-128),w:300,h:124};}
+function infoBtns(m){const I=G.info,bs=[];
+  if(I.k==='hut')bs.push({id:'del',x:m.x+m.w-118,y:m.y+m.h-34,w:108,h:26});
+  else{const tu=G.tur[I.i];if(tu.lvl<3)bs.push({id:'up',x:m.x+m.w-232,y:m.y+m.h-34,w:112,h:26});bs.push({id:'del',x:m.x+m.w-112,y:m.y+m.h-34,w:102,h:26});}
+  bs.push({id:'x',x:m.x+m.w-24,y:m.y+4,w:20,h:20});return bs;}
+function infoValid(){const I=G.info;if(!I)return false;if(I.k==='hut'?!G.grid[I.r][I.c]:!G.tur[I.i]){G.info=null;return false;}return true;}
+function infoClick(p){if(!infoValid())return false;const m=infoRect();if(!inR(p,m)){G.info=null;return false;}
+  const I=G.info;for(const b of infoBtns(m)){if(!inR(p,b))continue;
+    if(b.id==='x')G.info=null;
+    else if(b.id==='del'&&I.k==='hut'){const a=G.grid[I.r][I.c],n=1<<(a.lvl-1);G.gold+=refundOf(a);G.bought[a.type]=Math.max(0,G.bought[a.type]-n);G.grid[I.r][I.c]=null;burst(GX[I.c]+27,rowY(I.r)+9,'#ff5a4a',14,70);G.info=null;}
+    else if(b.id==='del'){const tu=G.tur[I.i];G.gold+=tuRefund(tu);G.tur[I.i]=null;burst(TURX,laneY(I.i),'#ff5a4a',14,70);G.info=null;}
+    else if(b.id==='up'){const tu=G.tur[I.i],c=upCost(tu.k,tu.lvl);if(G.gold>=c){G.gold-=c;tu.spent=tuSpent(tu)+c;tu.lvl++;burst(TURX,laneY(I.i)-4,'#e8c040',16,70);}}}
+  return true;}
+function drawInfo(){if(!infoValid())return;const m=infoRect(),I=G.info;
+  P('#05080a',m.x-2,m.y-2,m.w+4,m.h+4);P('#1a2026',m.x,m.y,m.w,m.h);P('#e8c040',m.x,m.y,m.w,2);
+  if(I.k==='hut'){const b=G.grid[I.r][I.c],d=UNIT[b.type],L=PROD[b.lvl-1],ps=prodSpd();P('#05080a',m.x-8,CY(I.r)+23,8,8);
+    txt(`${d.name} · ${b.lvl} 级`,m.x+10,m.y+15,'#e8c040',16);txt(b.lvl<3?'拖到同类同级营房上可合并升级':'已满级',m.x+10,m.y+33,'#8a96a0',12);
+    L.forEach((l,j)=>{const y=m.y+48+j*36,tier=l[0],st=unitStat(b.type,tier),iv=d.every*l[1]/ps,q=Math.min(1,b.tm?b.tm[j]/iv:0);
+      P('#11161b',m.x+8,y,m.w-16,32);P(TIERC[tier-1],m.x+8,y,3,32);
+      txt(`${tier} 阶${d.cn}`,m.x+18,y+9,TIERC[tier-1],14);txt(`每 ${iv.toFixed(1)} 秒出 ${l[2]} 个`,m.x+120,y+9,'#e6eef0',13);
+      txt(`生命 ${st.hp.toFixed(1)} · 攻击 ${st.dmg.toFixed(1)}`,m.x+18,y+24,'#8a96a0',12);P('#2a3036',m.x+200,y+21,m.w-216,4);P(TIERC[tier-1],m.x+200,y+21,(m.w-216)*q,4);});}
+  else{const tu=G.tur[I.i],st=tuStats(tu);P('#05080a',m.x-8,laneY(I.i)-4,8,8);
+    txt(`${TT[tu.k].name} · ${tu.lvl} 级`,m.x+10,m.y+15,'#e8c040',16);
+    st.forEach((s,j)=>txt(s,m.x+10+(j%2)*146,m.y+38+Math.floor(j/2)*20,j<2?'#e6eef0':'#8a96a0',13));}
+  for(const b of infoBtns(m)){if(b.id==='x'){P('#2a323a',b.x,b.y,b.w,b.h);txt('×',b.x+b.w/2,b.y+b.h/2,'#e6eef0',16,'center');continue;}
+    let label,col,ok=true;
+    if(b.id==='up'){const tu=G.tur[I.i],c=upCost(tu.k,tu.lvl);ok=G.gold>=c;label=`升级 ${c} 金币`;col=ok?'#3a5a2a':'#2a3036';}
+    else{label=`拆除 +${I.k==='hut'?refundOf(G.grid[I.r][I.c]):tuRefund(G.tur[I.i])} 金币`;col='#5a2a24';}
+    P('#05080a',b.x-1,b.y-1,b.w+2,b.h+2);P(col,b.x,b.y,b.w,b.h);P('rgba(255,255,255,.1)',b.x,b.y,b.w,2);txt(label,b.x+b.w/2,b.y+b.h/2,ok?'#e6eef0':'#6a747e',13,'center');}}
+// ====== 站位分散：同阵营（以及敌我之间较弱）互相推开，避免叠在一起 ======
+const AB=Array.from({length:BW*BH},()=>[]);
+const sepR=o=>Math.max(7,ANIM[o.kind].sh*SC*.72);
+function separate(dt){const all=[];for(const u of G.units)if(!u.dead)all.push(u);for(const e of G.enemies)if(!e.dead&&!(e.hop>0))all.push(e);fill(AB,all);
+  const k=Math.min(1,dt*10);
+  for(const o of all){if(o.chg>0)continue;const ro=sepR(o),cx=clamp(o.x/CELL|0,0,BW-1),cy=clamp(o.y/CELL|0,0,BH-1);let px=0,py=0;
+    for(let yy=Math.max(0,cy-1);yy<=Math.min(BH-1,cy+1);yy++)for(let xx=Math.max(0,cx-2);xx<=Math.min(BW-1,cx+2);xx++)for(const v of AB[xx+yy*BW]){
+      if(v===o||v.dead||!!v.fly!==!!o.fly)continue;const same=(v.tier!==undefined)===(o.tier!==undefined),mn=(ro+sepR(v))*(same?1:.6);
+      const dx=o.x-v.x,dy=(o.y-v.y)*1.4,d=hyp(dx,dy);if(d>=mn)continue;
+      if(d<.01){const a=(o.seed*7.3)%6.283;px+=Math.cos(a)*mn*.5;py+=Math.sin(a)*mn*.5;continue;}
+      const f=(mn-d)/d*.5*(v.boss&&!o.boss?1.6:o.boss&&!v.boss?.25:1);px+=dx*f;py+=dy*f/1.4*1.3;}
+    if(px||py){o.x+=clamp(px,-6,6)*k;o.y=clamp(o.y+clamp(py,-6,6)*k,FIELD_T+24,FIELD_B-6);}}}
 // 平台输入入口（逻辑坐标）
 function uiP(x,y){const z=GUI.uz||1;return{x:(x-W/2)/z+W/2,y:(y-H/2)/z+H/2};}
 function GAME_down(x,y){const p={x,y};if(uiActive()){uiDown(uiP(x,y));return;}gameDown(p);}
@@ -2699,10 +2754,11 @@ function draw(){
   if(hpR<.3&&Math.random()<.4)P('#ffb040',FENCE_X+Math.random()*WALL_W,FIELD_T+Math.random()*(FIELD_B-FIELD_T),1.5,1.5);
   if(G.hitFlash>0)P('rgba(255,58,58,.35)',FENCE_X-2,FIELD_T,WALL_W+4,FIELD_B-FIELD_T);
   if(G.turMenu>=0)drawTurMenu(G.turMenu);
+  drawInfo();
   // 拖拽
   if(drag&&drag.moved){const b=G.grid[drag.from.r][drag.from.c];
     if(b){const del=drag.y>=BAR_T-2;ctx.globalAlpha=.8;drawHut(drag.x-27,drag.y-27,b.type,b.lvl,0);ctx.globalAlpha=1;
-      if(del){P('rgba(255,58,58,.25)',0,BAR_T,W,H-BAR_T);txt(`松手拆除，返还 ${refundOf(b)} 废料`,drag.x,drag.y-28,'#ff5a4a',14,'center');}
+      if(del){P('rgba(255,58,58,.25)',0,BAR_T,W,H-BAR_T);txt(`松手拆除，返还 ${refundOf(b)} 金币`,drag.x,drag.y-28,'#ff5a4a',14,'center');}
       else{const to=cellAt(drag);if(to){const o=G.grid[to.r][to.c],ok=o&&o.type===b.type&&o.lvl===b.lvl&&b.lvl<3;
         P(ok?'rgba(142,240,74,.45)':'rgba(255,255,255,.18)',GX[to.c],CY(to.r),CS,CS);if(ok)txt('合并',GX[to.c]+27,CY(to.r)-10,'#8ef04a',13,'center');}}}}
   ctx.setTransform(S,0,0,S,OX,OY);
@@ -2742,7 +2798,7 @@ function draw(){
   ab(BTN.pumpkin,ICON.strike,T('pumpkin')>0,G.cdP,CDP(),'迫击炮',G.armed);
   ab(BTN.storm,ICON.emp,T('storm')>0,G.cdS,CDS(),'震爆弹',G.slow>0);
   txt('点地基建营房 · 点围墙选炮塔',888,BAR_T+10,'#a4b0ba',15);txt('拖动同级营房合并，解锁高阶兵',888,BAR_T+26,'#a4b0ba',15);
-  txt('拖到底栏拆除 · 点炮塔升级',888,BAR_T+42,'#a4b0ba',15);
+  txt('点营房/炮塔查看属性、升级、拆除',888,BAR_T+42,'#a4b0ba',15);
   if(G.paused){P('rgba(0,0,0,.4)',FENCE_X+WALL_W,FIELD_T,W-FENCE_X,FIELD_B-FIELD_T);txt('已暂停，仍可建造',(W+FENCE_X)/2,258,'#e6eef0',24,'center');}
   if(G.over)txt(G.won?'守住了！':'壁垒失守……',(W+FENCE_X)/2,250,G.won?'#8ef04a':'#ff3a3a',36,'center');
   ctx.restore();
