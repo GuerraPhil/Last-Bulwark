@@ -19,7 +19,8 @@ const DEF=()=>({diff:'normal',seeds:0,tal:{},buffs:{},tp:0,gtal:{},endBest:{},ma
 let SAVE=DEF();
 try{const s=PF_storeGet(KEY); if(s){const o=JSON.parse(s);SAVE=Object.assign(DEF(),o);SAVE.opt=Object.assign(DEF().opt,o.opt||{});SAVE.st=o.st||{};SAVE.ach=o.ach||{};SAVE.seen=o.seen||{};if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}}}catch(e){}
 const persist=()=>{PF_storeSet(KEY,JSON.stringify(SAVE));};
-const T=id=>SAVE.tal[id]||0;
+let TUTP=false;
+const T=id=>(id==='pumpkin'&&TUTP)?1:(SAVE.tal[id]||0);
 let ENDLESS=false,EBUF={};
 const B=id=>ENDLESS?(EBUF[id]||0):((SAVE.buffs&&SAVE.buffs[id])||0);
 // ====== 音频：音效节流（同名间隔 + 每 0.1 秒最多 8 个）与背景音乐切换 ======
@@ -1330,10 +1331,41 @@ function genWave(n,t0){const ev=[],dd=DF(),total=Math.round((14+n*5+Math.pow(n,1
     for(let i=0;i<k;i++){const r=Math.random();let type='rat',acc=0;for(const [tp,pp] of MIX(n)){acc+=pp;if(r<acc){type=tp;break;}}ev.push({t:t+Math.random()*2.5,type,lane:(Math.random()*5)|0});}}
   if(n%5===0){const nb=1+Math.floor(n/15);for(let k=0;k<nb;k++)ev.push({t:t0+6+k*20,type:(n/5+k)%2?'king':'ogre',lane:[2,1,3][k%3]});}
   return ev.sort((a,b)=>a.t-b.t);}
-const endBest=()=>(SAVE.endBest&&SAVE.endBest[SAVE.diff])||0;
+const endDiff=()=>DIFF[SAVE.endDiff]?SAVE.endDiff:'normal',endBest=d=>(SAVE.endBest&&SAVE.endBest[d||endDiff()])||0;
 function startEndless(){startLevel(1,false,true);}
 function nextWave(){G.wave++;G.L=G.wave;G.events=genWave(G.wave,G.t+6);G.evI=0;G.total=G.events.length;G.banter=4;sfx('start',.6);
   if(G.wave%3===1&&G.wave>1){buffOpts=rollBuffs();if(buffOpts.length){state='buffing';show('buff');}}}
+// ====== 新手教学 ======
+const TUT=[
+  {tap:1,text:'欢迎来到第七避难所！尸潮会从右边涌来，攻击左边的壁垒。左上角的蓝条是壁垒耐久，归零就失败。'},
+  {tap:1,text:'左边这些方格是营房地基。营房会自动派兵出门迎战。建造要花金币，金币显示在顶栏。'},
+  {text:'在底栏选中「拾荒营」（已默认选中），然后点一块空地基建造营房。',tg:()=>[BTN.build[0],cellR(0,0)],enter:()=>{G.sel='chick';tutGold(60);},done:()=>hutN()>=1},
+  {text:'营房建好了，拾荒者会定时出门。第一批丧尸来了——看看他们怎么打。',enter:()=>{for(const b of G.grid.flat())if(b)b.tm=[UNIT[b.type].every*.9];tutSpawn([['rat',1],['rat',2],['rat',3],['rat',2]],1.5,600,.8);},done:()=>G.kills>=4},
+  {text:'击杀敌人会掉金币。再建一座拾荒营。',tg:()=>[cellR(0,1),cellR(1,0)],enter:()=>tutGold(70),done:()=>hutN()>=2},
+  {text:'按住一座营房，拖到另一座同类同级的营房上松手，就能合并升级：原来的兵照常生产、速度更快，还会额外生产更强的 2 阶兵。',tg:()=>hutRects(),done:()=>G.grid.flat().some(b=>b&&b.lvl>=2)},
+  {text:'点一下营房，可以查看各阶兵种的生产速度和属性，也能在这里拆除营房。',tg:()=>hutRects(),done:()=>G.info&&G.info.k==='hut'},
+  {text:'点围墙上的黄黑条纹空位可以建造炮塔，最多 5 座。先建一座机枪塔。',tg:()=>[slotR(2)],enter:()=>{tutGold(120);G.info=null;},done:()=>turCount()>=1},
+  {text:'点已有的炮塔，可以查看属性、升级或拆除。把它升到 2 级。',tg:()=>G.tur.map((t,i)=>t?slotR(i):null).filter(r=>!!r),enter:()=>{tutGold(200);G.turMenu=-1;},done:()=>G.tur.some(t=>t&&t.lvl>=2)},
+  {text:'底栏的「迫击炮」是主动技能（正式游戏里在避难所升级中解锁）。点按钮，再点战场上的丧尸群标定炮击点。',tg:()=>[BTN.pumpkin],enter:()=>{TUTP=true;G.cdP=0;G.info=null;tutSpawn([['rat',1],['rat',1],['rat',2],['rat',2],['rat',3],['crawler',2]],.5,700,.15);},done:()=>G.cdP>0},
+  {text:'最后一波来袭，里面有跑得飞快的疾跑者和皮糙肉厚的臃肿者。守住它，教学就完成了！',enter:()=>{tutGold(150);tutSpawn([['rat',0],['rat',1],['rat',2],['rat',3],['rat',4],['runner',1],['runner',3],['crawler',2],['beetle',2],['rat',1],['rat',3],['runner',0],['beetle',4]],3,860,.9);},done:()=>G.evI>=G.events.length&&G.enemies.length===0,last:1},
+];
+const cellR=(r,c)=>({x:GX[c]-3,y:CY(r)-3,w:CS+6,h:CS+6}),slotR=i=>({x:FENCE_X-6,y:laneY(i)-22,w:WALL_W+12,h:44});
+const hutN=()=>G.grid.flat().filter(b=>!!b).length;
+function hutRects(){const o=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(G.grid[r][c])o.push(cellR(r,c));return o;}
+function tutGold(n){if(G.gold<n)G.gold=n;}
+function tutSpawn(list,t0,x,gap){list.forEach(([type,lane],k)=>G.events.push({t:G.t+t0+k*(gap||1.1),type,lane,x}));G.total=G.events.length;}
+function startTutorial(){TUTP=false;startLevel(1,false,'tut');G.tut=true;G.step=-1;G.banter=0;G.events=[];G.evI=0;G.total=0;G.fence=G.fenceMax=Math.max(G.fenceMax,200);G.gold=60;tutNext();}
+function tutNext(){G.step++;const s=TUT[G.step];if(!s)return;G.stepT=0;if(s.enter)s.enter();if(G.step>0)sfx('coin',.5,.1);}
+function tutTick(dt){const s=TUT[G.step];if(!s)return;G.stepT+=dt;if(!s.tap&&s.done&&s.done()){if(s.last){G.over=true;G.won=true;G.endT=2.5;G.cheer=true;sfx('win',1,1);}else tutNext();}}
+function drawTutorial(tt){const s=TUT[G.step];if(!s)return;
+  if(s.tg){const pl=.5+.5*Math.sin(tt*6);for(const r of s.tg()){if(!r)continue;ctx.globalAlpha=.55+.45*pl;ctx.strokeStyle='#e8c040';ctx.lineWidth=3;ctx.strokeRect(r.x-2-pl*2,r.y-2-pl*2,r.w+4+pl*4,r.h+4+pl*4);
+    ctx.fillStyle='#e8c040';const ax=r.x+r.w/2,ay=r.y-10-pl*5;ctx.beginPath();ctx.moveTo(ax-7,ay-8);ctx.lineTo(ax+7,ay-8);ctx.lineTo(ax,ay);ctx.closePath();ctx.fill();}ctx.globalAlpha=1;}
+  const w=600,x=(W+FENCE_X)/2-w/2+10,ls=uWrap(s.text,15,w-40),h=44+ls.length*22,y=FIELD_T+Math.min(150,8+G.step*0)+0;
+  const py=s.tg&&s.tg().some(r=>r&&r.y<y+h+20&&r.x+r.w>x)?FIELD_B-h-10:FIELD_T+14;
+  P('#05080a',x-2,py-2,w+4,h+4);P('rgba(20,26,32,.95)',x,py,w,h);P('#e8c040',x,py,4,h);
+  txt(`新手教学 ${G.step+1}/${TUT.length}`,x+16,py+14,'#e8c040',13);
+  ls.forEach((l,i)=>txt(l,x+16,py+34+i*22,'#e6eef0',15));
+  if(s.tap)txt('点击任意处继续',x+w-12,py+14,'#8ef04a',13,'right');}
 // ====== 空间分桶 ======
 const CELL=48,BW=22,BH=12;
 const EB=Array.from({length:BW*BH},()=>[]), UB=Array.from({length:BW*BH},()=>[]);
@@ -1386,7 +1418,7 @@ const halt=o=>{o.vx=0;o.vy=0;};
 function startLevel(L,keep,endless){
   ENDLESS=!!endless;if(ENDLESS)EBUF={};
   if(!keep){SAVE.battle=null;persist();}
-  if(!DIFF[SAVE.diff])SAVE.diff='normal';const dfc=DIFF[keep&&SAVE.battle&&SAVE.battle.diff||SAVE.diff];
+  if(!DIFF[SAVE.diff])SAVE.diff='normal';const RD=endless==='tut'?'normal':endless?endDiff():(keep&&SAVE.battle&&SAVE.battle.diff||SAVE.diff),dfc=DIFF[RD];
   const fenceMax=Math.round((100+50*T('fence'))*dfc.fence*(1+.15*B('fence'))*(1+.015*GT('g_fence'))),camp=ENDLESS?null:SAVE.camp;
   const mkB=s=>s&&UNIT[s.type]&&unlocked(s.type)?{type:s.type,lvl:clamp(s.lvl|0,1,3),timer:UNIT[s.type].every*.7,pulse:.3}:null;
   const grid=Array.from({length:ROWS},()=>Array.from({length:COLS},()=>null)),cg=camp&&camp.grid;
@@ -1396,11 +1428,11 @@ function startLevel(L,keep,endless){
     if(typeof s==='number')return newTur('gun',clamp(s,1,3));return TT[s.k]?newTur(s.k,clamp(s.l|0,1,3)):null;});
   const bought={chick:0,goose:0,rabbit:0,cow:0};
   if(camp&&camp.bought)for(const k in bought)bought[k]=camp.bought[k]|0;
-  G={L,diff:keep&&SAVE.battle&&SAVE.battle.diff||SAVE.diff,t:0,events:null,evI:0,gold:Math.round((90+30*T('purse'))*dfc.gold)+40*B('gold')+3*GT('g_gold'),fence:fenceMax,fenceMax,
+  G={L,diff:RD,t:0,events:null,evI:0,gold:Math.round((90+30*T('purse'))*dfc.gold)+40*B('gold')+3*GT('g_gold'),fence:fenceMax,fenceMax,
      grid,tur,units:[],enemies:[],proj:[],rk:[],ep:[],parts:[],rings:[],fx:[],dying:[],timers:[],gfx:[],domes:[],pools:[],spikes:[],
      kills:0,sel:'chick',bought,paused:false,speed:SAVE.opt.fast?2:1,slow:0,turMenu:-1,
      cdP:0,cdS:0,armed:false,info:null,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,decals:[],hitFlash:0,statT:0};
-  if(ENDLESS){G.endless=true;G.wave=1;G.events=genWave(1,3);G.banter=4;}else G.events=genLevel(L);
+  if(endless==='tut')G.events=[];else if(ENDLESS){G.endless=true;G.wave=1;G.events=genWave(1,3);G.banter=4;}else G.events=genLevel(L);
   G.total=G.events.length; state='play'; drag=null; hideAll();sfx('start',.8);
 }
 const costOf=t=>Math.round(UNIT[t].cost*Math.pow(1.35,G.bought[t])*Math.pow(.92,B('cheap')));
@@ -1420,7 +1452,7 @@ function spawnUnit(type,r,tier=1){
 function spawnEnemy(ev){
   const d=ENEMY[ev.type],df=DF(),sc=1+0.15*(G.L-1)+0.1*Math.max(0,G.L-10),hs=sc*DR(df.hp,G.L);
   if(!SAVE.seen[ev.type]){SAVE.seen[ev.type]=1;if(ev.type!=='rat')toast(`新敌人：<b>${d.name}</b>（已收录图鉴）`);}
-  const e=Object.assign(mkEnt(ev.type,W+18,laneY(ev.lane)+(d.boss?0:rand(-38,38)),-1,d.spd),{hp:d.hp*hs,maxhp:d.hp*hs,dmg:d.dmg*(d.boss?1:sc)*DR(df.dmg,G.L),
+  const e=Object.assign(mkEnt(ev.type,ev.x||W+18,laneY(ev.lane)+(d.boss?0:rand(-38,38)),-1,d.spd),{hp:d.hp*hs,maxhp:d.hp*hs,dmg:d.dmg*(d.boss?1:sc)*DR(df.dmg,G.L),
     spd:d.spd*df.spd*rand(.9,1.1),atk:d.atk,range:d.range,gold:d.gold,fly:!!d.fly,boss:!!d.boss,elite:!!d.elite,armor:d.armor||0,ranged:!!d.ranged,cd:0,rt:0,tgt:null});
   if(!d.boss&&G.L>=2&&Math.random()<df.mut*(1+0.04*(G.L-2))){e.mut=true;e.hp*=3;e.maxhp*=3;e.dmg*=1.8;e.spd*=1.35;e.atk*=.7;e.armor=1-(1-e.armor)*.85;e.gold*=4;
     if(!G.mutSeen){G.mutSeen=true;sfx('mutant');toast('<b>变异丧尸</b>出现！浑身泛绿光，血量、攻击、速度大幅强化');}}
@@ -1596,6 +1628,7 @@ function update(dt){
     stMax('turMax',tus.length);stMax('turKinds',(()=>{const o={};for(const t of tus)o[t.k]=1;return Object.keys(o).length;})());if(tus.some(t=>t.lvl>=3))stMax('tur3',1);checkAch();}
   if(!G.over){
     if(G.fence<=0){G.over=true;G.won=false;G.endT=1.2;sfx('lose',1,1);}
+    else if(G.tut){tutTick(dt);}
     else if(G.evI>=G.events.length&&G.enemies.length===0){if(G.endless)nextWave();else{G.over=true;G.won=true;G.endT=3.2;G.cheer=true;sfx('win',1,1);}}
   }else{G.endT-=dt;if(G.endT<=0&&state==='play')finish();}
 }
@@ -1838,9 +1871,12 @@ function drawProd(x,y,b){if(!b.tm)return;const L=PROD[b.lvl-1],d=UNIT[b.type],bx
 
 // ====== 结算 ======
 function finish(){
+  if(G.tut){state='result';TUTP=false;ENDLESS=false;const first=G.won&&!SAVE.tutDone;if(first){SAVE.tutDone=1;SAVE.seeds+=10;}persist();
+    resultInfo=G.won?{title:'教学完成！',tut:true,text:'你已经掌握了基本玩法。'+(first?'奖励 10 枚芯片。':'')+'正式游戏里：营房最高合并到 3 级，3 阶兵会随机释放专属技能；每守住一夜可以挑选一项增益；芯片用来在避难所升级，通关获得的天赋点永久有效。还可以试试没有终点的无尽模式。'}
+      :{title:'壁垒被攻破了',tut:true,text:'别灰心，再来一次教学吧。'};show('result');return;}
   if(G.endless){state='result';const w=G.wave-1,dd=DF(),earned=Math.round((Math.floor(G.kills/5)+w*2)*dd.rew),tpg=Math.floor(w/10);
-    SAVE.seeds+=earned;stAdd('chips',earned);if(tpg)SAVE.tp=(SAVE.tp||0)+tpg;if(!SAVE.endBest)SAVE.endBest={};const best=w>endBest();if(best)SAVE.endBest[SAVE.diff]=w;SAVE.battle=null;checkAch();persist();
-    resultInfo={title:`无尽模式 · 撑过 ${w} 波`,endless:true,text:`${dd.name}难度，消灭敌人 ${G.kills} 个，回收芯片 ${earned} 枚`+(tpg?`，获得天赋点 ${tpg} 点`:'')+`。${best?'刷新了最高纪录！':`最高纪录：${endBest()} 波。`}每撑过 10 波可得 1 个天赋点。`,next:1,nextLabel:'再来一局'};
+    SAVE.seeds+=earned;stAdd('chips',earned);if(tpg)SAVE.tp=(SAVE.tp||0)+tpg;if(!SAVE.endBest)SAVE.endBest={};const best=w>endBest(G.diff);if(best)SAVE.endBest[G.diff]=w;SAVE.battle=null;checkAch();persist();
+    resultInfo={title:`无尽模式 · 撑过 ${w} 波`,endless:true,text:`${dd.name}难度，消灭敌人 ${G.kills} 个，回收芯片 ${earned} 枚`+(tpg?`，获得天赋点 ${tpg} 点`:'')+`。${best?'刷新了最高纪录！':`最高纪录：${endBest(G.diff)} 波。`}每撑过 10 波可得 1 个天赋点。`,next:1,nextLabel:'再来一局'};
     ENDLESS=false;show('result');return;}
   state='result'; const L=G.L,ML=maxLv(), earned=Math.round((Math.floor(G.kills/5)+(G.won?3+L:0))*DF().rew),final=G.won&&L>=ML;
   SAVE.seeds+=earned; stAdd('chips',earned); if(G.won&&L>=SAVE.maxL&&L<ML)SAVE.maxL=L+1;
@@ -1901,11 +1937,11 @@ function drawBuffUI(){
 const UC={bg:'#0b0e12',ink:'#e6eef0',panel:'#1a2026',edge:'#05080a',inner:'#2a323a',gold:'#e8c040',rust:'#c0602e',leaf:'#8ef04a',muted:'#8a96a0',dim:'#46505a',cyan:'#46e0e8',dark:'#11161b'};
 const BTNC={'':UC.gold,alt:UC.leaf,cy:UC.cyan,ghost:UC.dim};
 const GUI={screen:null,hits:[],press:null,scrollY:0,scrollMax:0,view:null,toastQ:[],toastT:0,toastCur:null,ask:null,codexFi:0,codexAcc:0};
-const OVS=['menu','select','shop','result','buff','gtal','codex','ach','help','settings','pause','slots'];
+const OVS=['menu','select','shop','result','buff','gtal','endsel','codex','ach','help','settings','pause','slots'];
 let pickL=1,backTo='menu',resultInfo=null;
 function hideAll(){GUI.screen=null;GUI.press=null;}
 function show(id){GUI.screen=id;GUI.scrollY=0;GUI.press=null;GUI.codexFi=0;}
-function goMenu(){state='menu';ENDLESS=false;G=null;drag=null;show('menu');}
+function goMenu(){state='menu';ENDLESS=false;TUTP=false;G=null;drag=null;show('menu');}
 const hasProg=()=>!!(SAVE.battle||SAVE.camp||SAVE.maxL>1||SAVE.seeds>0||Object.keys(SAVE.tal).some(k=>SAVE.tal[k]>0));
 function newGame(){const k=DEF();for(const f of ['ach','seen','st','opt','tp','gtal','endBest'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
 function toast(html){GUI.toastQ.push(html);}
@@ -1970,9 +2006,9 @@ function drawMenuUI(){
   y+=22;const bx=c.x+(c.w-440)/2,bw=215;
   if(pr){const bt=SAVE.battle;uBtn('mResume',bt?`继续战斗 · 第 ${bt.L} 夜`:`继续征程 · 最远第 ${SAVE.maxL} 夜`,bx,y,440,44,()=>{if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;show('select');}},'',22);y+=50;}
   uBtn('mStart','开始游戏',bx,y,440,44,()=>{const go=()=>{newGame();show('select');};if(hasProg())ask('开始新游戏','开始新游戏会把一切重置：营房、炮塔、芯片、避难所升级、已解锁的夜晚和未完成的战斗都会清空（成就、图鉴、天赋和存档槽里的存档保留）。','重新开始',go);else go();},'',22);y+=50;
-  uBtn('mEndless',`无尽模式 · ${DIFF[SAVE.diff]?DIFF[SAVE.diff].name:'普通'} · 最高 ${endBest()} 波`,bx,y,440,44,()=>{if(!DIFF[SAVE.diff])SAVE.diff='normal';startEndless();},'cy',20);y+=50;
+  uBtn('mEndless','无尽模式',bx,y,215,44,()=>show('endsel'),'cy',20);uBtn('mTut',SAVE.tutDone?'新手教学':'新手教学（推荐）',bx+225,y,215,44,startTutorial,'cy',20);y+=50;
   const grid=[['mGtal',`天赋${SAVE.tp?'（'+SAVE.tp+' 点）':''}`,'alt',()=>{backTo='menu';show('gtal');}],['mCodex','图鉴','cy',()=>show('codex')],['mAch','成就','cy',()=>show('ach')],['mSlots','存档','ghost',()=>{slotsFrom='menu';show('slots');}],
-    ['mHelp','玩法说明','ghost',()=>show('help')],['mSet','设置','ghost',()=>show('settings')]];
+    ['mHelp','玩法说明','ghost',()=>show('help')],['mSet','设置','ghost',()=>{setFrom='menu';show('settings');}]];
   grid.forEach(([k,l,cl,fn],i)=>uBtn(k,l,bx+(i%2)*(bw+10),y+Math.floor(i/2)*42,bw,36,fn,cl,17));
   y+=134;const done=ACH.filter(a=>SAVE.ach[a.id]).length;
   uText(`芯片 ${SAVE.seeds} 枚　·　天赋点 ${SAVE.tp||0}　·　成就 ${done}/${ACH.length}　·　最远第 ${SAVE.maxL} 夜`,c.x+c.w/2,y,UC.muted,14,'center');
@@ -2042,9 +2078,23 @@ function drawShopUI(){
     return list.length?(yy-y0)+rowH[rowH.length-1]:0;});
   uBtn('bShopBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show(backTo));
 }
+function drawEndSelUI(){
+  uDim();const c=uCard(660,380);let y=c.y+34;uTitle('无尽模式',c,y);y+=30;
+  uText('从空营地开始，一波接一波守下去，没有终点。',c.x+c.w/2,y,UC.muted,14,'center');y+=24;
+  const ed=endDiff(),dw=110,dg=10,dx0=c.x+c.w/2-(dw*4+dg*3)/2;
+  DK.forEach((k,i)=>{const d=DIFF[k],on=k===ed,x=dx0+i*(dw+dg);uRect(d.col,x,y,dw,40);uRect(on?d.col:UC.dark,x+2,y+2,dw-4,36);uText(d.name,x+dw/2,y+15,on?'#0b0e12':d.col,16,'center');
+    uText(`最高 ${endBest(k)} 波`,x+dw/2,y+31,on?'#0b0e12':UC.muted,11,'center');uHit('ed'+k,x,y,dw,40,()=>{SAVE.endDiff=k;persist();});});
+  y+=52;const d=DIFF[ed];uFrame(c.x+40,y,c.w-80,150,UC.dark);
+  uPara(d.desc.split('。').slice(1).join('。'),c.x+56,y+12,c.w-112,UC.ink,14,20,'center');
+  uPara('每 5 波出现 Boss，越往后越多；每撑过 3 波挑选一项本局增益。避难所升级和天赋生效，战役的营房、炮塔和增益不带入。失守后按撑过的波数结算芯片，每 10 波另得 1 个天赋点。',c.x+56,y+62,c.w-112,UC.muted,13,19,'center');
+  y+=166;const b1=200,b2=140,gap=12,tx=c.x+c.w/2-(b1+b2+gap)/2;
+  uBtn('esGo',`开始 · ${d.name}`,tx,y,b1,40,startEndless);uBtn('esBack','返回',tx+b1+gap,y,b2,40,()=>show('menu'),'ghost');
+}
 function drawResultUI(){
   uDim();const R=resultInfo||{title:'',text:'',next:1,nextLabel:'再战一次'};const nl=uWrap(R.text,16,540).length;const c=uCard(620,170+nl*24);let y=c.y+40;uTitle(R.title,c,y);y+=34;
   const lh=uPara(R.text,c.x+40,y,c.w-80,UC.ink,16,24,'center');y+=lh+20;
+  if(R.tut){const b1=170,b3=120,gap=10,tx=c.x+c.w/2-(b1+b3+gap)/2;
+    uBtn('rNext',G&&G.won?'开始游戏':'重新教学',tx,y,b1,40,()=>{if(G&&G.won){G=null;state='menu';pickL=SAVE.maxL;show('select');}else startTutorial();});uBtn('rHome','主菜单',tx+b1+gap,y,b3,40,goMenu,'ghost');return;}
   if(R.endless){const b1=170,b3=120,gap=10,tx=c.x+c.w/2-(b1+b3+gap)/2;
     uBtn('rNext','再来一局',tx,y,b1,40,startEndless);uBtn('rHome','主菜单',tx+b1+gap,y,b3,40,goMenu,'ghost');return;}
   if(R.final){const b1=170,b3=120,gap=10,tx=c.x+c.w/2-(b1+b3+gap)/2;
@@ -2130,21 +2180,25 @@ function drawHelpUI(){
   uScroll(vx,y,vw,vh,y0=>{let yy=y0+4;for(const [b,t] of HELP){uRect(UC.ink,vx+4,yy+10,4,4);yy+=PF_drawRich(ctx,[[b,UC.gold],[t,UC.ink]],vx+16,yy,vw-24,15,24)+6;}return yy-y0;});
   uBtn('bHelpBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
+let setFrom='menu';
 function drawSettingsUI(){
-  uDim();const c=uCard(460,404);let y=c.y+34;uTitle('设置',c,y);y+=28;
+  uDim();const c=uCard(460,setFrom==='pause'?352:404);let y=c.y+34;uTitle('设置',c,y);y+=28;
   const row=(label,key,btnLabel,fn,cls)=>{const x=c.x+40,w=c.w-80;uFrame(x,y,w,44,UC.dark);uText(label,x+12,y+22,UC.ink,16);uBtn(key,btnLabel,x+w-84,y+6,74,30,fn,cls,15);y+=52;};
   row('背景音乐','oBgm',SAVE.opt.bgm!==false?'开':'关',()=>{SAVE.opt.bgm=SAVE.opt.bgm===false;persist();});
   row('音效','oSfx',SAVE.opt.sfx!==false?'开':'关',()=>{SAVE.opt.sfx=SAVE.opt.sfx===false;persist();});
   row('屏幕震动','oShake',SAVE.opt.shake?'开':'关',()=>{SAVE.opt.shake=!SAVE.opt.shake;persist();});
   row('开局默认两倍速','oFast',SAVE.opt.fast?'开':'关',()=>{SAVE.opt.fast=!SAVE.opt.fast;persist();});
-  row('清空全部进度','oReset','清空',()=>ask('清空进度','清空所有芯片、升级、营房、成就和图鉴记录？此操作无法撤销。','清空',()=>{const opt=SAVE.opt;SAVE=DEF();SAVE.opt=opt;persist();pickL=1;toast('进度已清空');}),'ghost');
-  uBtn('bSetBack','返回',c.x+c.w/2-60,y+6,120,40,()=>show('menu'));
+  if(setFrom!=='pause')row('清空全部进度','oReset','清空',()=>ask('清空进度','清空所有芯片、升级、营房、成就和图鉴记录？此操作无法撤销。','清空',()=>{const opt=SAVE.opt;SAVE=DEF();SAVE.opt=opt;persist();pickL=1;toast('进度已清空');}),'ghost');
+  uBtn('bSetBack','返回',c.x+c.w/2-60,y+6,120,40,()=>{show(setFrom==='pause'?'pause':'menu');setFrom='menu';});
 }
 function drawPauseUI(){
-  uDim();const c=uCard(360,350);let y=c.y+34;uTitle('暂停',c,y);y+=28;
-  uText(`第 ${G.L} 夜 · 已消灭 ${G.kills} 个敌人`,c.x+c.w/2,y,UC.muted,14,'center');y+=18;
+  const spec=G.endless||G.tut;uDim();const c=uCard(360,spec?306:398);let y=c.y+34;uTitle('暂停',c,y);y+=28;
+  uText(G.tut?'新手教学':G.endless?`无尽模式 · 第 ${G.wave} 波 · 已消灭 ${G.kills} 个`:`第 ${G.L} 夜 · 已消灭 ${G.kills} 个敌人`,c.x+c.w/2,y,UC.muted,14,'center');y+=18;
   const x=c.x+24,w=c.w-48;
   uBtn('pResume','继续战斗',x,y,w,40,()=>{hideAll();state='play';});y+=48;
+  uBtn('pSet','设置',x,y,w,40,()=>{setFrom='pause';show('settings');},'cy');y+=48;
+  if(spec){uBtn('pRestart',G.tut?'重新开始教学':'重新开始本局',x,y,w,40,()=>{if(G.tut)startTutorial();else startEndless();},'ghost');y+=48;
+    uBtn('pHome',G.tut?'退出教学':'放弃本局并返回主菜单',x,y,w,40,()=>{if(G.endless&&!G.over){G.fence=0;G.over=true;G.won=false;finish();}else goMenu();},'ghost');return;}
   uBtn('pSave','保存游戏',x,y,w,40,()=>{if(saveBattle())toast('战斗进度已保存，可在主菜单「继续战斗」');},'alt');y+=48;
   uBtn('pSlots','存档',x,y,w,40,()=>{slotsFrom='pause';show('slots');},'cy');y+=48;
   uBtn('pRestart','重开本夜',x,y,w,40,()=>startLevel(G.L),'ghost');y+=48;
@@ -2197,7 +2251,7 @@ function drawUI(dt){
 function drawUIInner(dt){
   if(GUI.screen==='codex'){GUI.codexAcc+=dt;if(GUI.codexAcc>=.14){GUI.codexAcc=0;GUI.codexFi++;}}
   const s=GUI.screen;
-  if(s==='menu')drawMenuUI();else if(s==='select')drawSelectUI();else if(s==='shop')drawShopUI();else if(s==='result')drawResultUI();else if(s==='buff')drawBuffUI();else if(s==='gtal')drawGtalUI();
+  if(s==='menu')drawMenuUI();else if(s==='select')drawSelectUI();else if(s==='shop')drawShopUI();else if(s==='result')drawResultUI();else if(s==='buff')drawBuffUI();else if(s==='gtal')drawGtalUI();else if(s==='endsel')drawEndSelUI();
   else if(s==='codex')drawCodexUI();else if(s==='ach')drawAchUI();else if(s==='help')drawHelpUI();else if(s==='settings')drawSettingsUI();
   else if(s==='pause'&&G)drawPauseUI();else if(s==='slots')drawSlotsUI();
   if(GUI.ask)drawAskUI();
@@ -2218,7 +2272,7 @@ function snapshot(){const strip=o=>{const c={};for(const k in o){const v=o[k];if
   return{L:G.L,diff:G.diff,t:G.t,events:G.events,evI:G.evI,gold:G.gold,fence:G.fence,fenceMax:G.fenceMax,total:G.total,kills:G.kills,slow:G.slow,cdP:G.cdP,cdS:G.cdS,speed:G.speed,
     bought:Object.assign({},G.bought),grid:G.grid.map(r=>r.map(h=>h?{type:h.type,lvl:h.lvl,timer:h.timer,tm:h.tm}:null)),tur:G.tur.map(t=>t?{k:t.k,lvl:t.lvl}:null),
     units:G.units.map(strip),enemies:G.enemies.map(strip)};}
-function saveBattle(){if(!G||G.over||G.endless)return false;SAVE.battle=snapshot();persist();return true;}
+function saveBattle(){if(!G||G.over||G.endless||G.tut)return false;SAVE.battle=snapshot();persist();return true;}
 function resumeBattle(){const b=SAVE.battle;if(!b)return;startLevel(b.L,true);
   Object.assign(G,{t:b.t,events:b.events,evI:b.evI,gold:b.gold,fence:b.fence,fenceMax:b.fenceMax,total:b.total,kills:b.kills,slow:b.slow,cdP:b.cdP,cdS:b.cdS,speed:b.speed,banter:0,bought:Object.assign({},b.bought)});
   G.grid=b.grid.map(r=>r.map(h=>h?{type:h.type,lvl:h.lvl,timer:h.timer||0,tm:h.tm,pulse:0}:null));G.tur=b.tur.map(t=>t?newTur(t.k,t.lvl):null);
@@ -2243,6 +2297,7 @@ function gameDown(p){
   if(inR(p,BTN.menu)){openPause();return;}
   if(inR(p,BTN.pause)){G.paused=!G.paused;return;}
   if(inR(p,BTN.speed)){G.speed=G.speed===1?2:1;return;}
+  if(G.tut&&TUT[G.step]&&TUT[G.step].tap&&!inR(p,BTN.menu)&&!inR(p,BTN.pause)&&!inR(p,BTN.speed)){tutNext();return;}
   if(G.info&&infoClick(p))return;
   if(G.turMenu>=0){const m=menuRect(G.turMenu),i=G.turMenu;G.turMenu=-1;
     if(inR(p,m)){TKS.forEach((k,j)=>{if(inR(p,menuBtn(m,j))){const c=turCost(k);if(G.gold<c)sfx('deny');if(!G.tur[i]&&turCount()<TUR_MAX&&G.gold>=c){G.gold-=c;G.tur[i]=newTur(k,1);G.tur[i].spent=c;sfx('build');
@@ -2800,11 +2855,12 @@ function draw(){
     txt(banter(G.L),584,FIELD_T+24,'#e6eef0',15,'center');ctx.globalAlpha=1;}
   if(G.armed)txt('点击战场，标定炮击点',584,FIELD_T+56,'#ff5a4a',16,'center');
   drawBossWarn();
+  if(G.tut&&!G.over)drawTutorial(tt);
   if(G.flash>0)P(`rgba(200,250,255,${G.flash*.6})`,0,0,W,H);
   for(const a of ASH){a.y+=a.v*.016;a.x-=a.v*.01;if(a.y>H){a.y=-2;a.x=Math.random()*W;}if(a.x<0)a.x=W;P('rgba(200,190,180,.4)',a.x,a.y,a.s,a.s);}
   // 顶栏
   P('rgba(5,8,10,.72)',0,0,W,HUD_H);P('#05080a',0,HUD_H-2,W,2);
-  txt(G.endless?`无尽 ${G.wave} 波`:`第 ${G.L}/${maxLv()} 夜`,10,15,'#e8c040',19);{const d=DF(),bx=G.endless?(G.wave>=10?104:94):G.L>=10?104:94;P('#05080a',bx,6,30,17);P(d.col,bx+1,7,28,15);txt(d.name,bx+15,15,'#0b0e12',12,'center');}
+  txt(G.tut?'新手教学':G.endless?`无尽 ${G.wave} 波`:`第 ${G.L}/${maxLv()} 夜`,10,15,'#e8c040',19);{const d=DF(),bx=G.endless?(G.wave>=10?104:94):G.L>=10?104:94;P('#05080a',bx,6,30,17);P(d.col,bx+1,7,28,15);txt(d.name,bx+15,15,'#0b0e12',12,'center');}
   P('#05080a',134,10,166,10);P('#1a2026',136,12,162,6);P(hpR>.3?'#46e0e8':'#ff3a3a',136,12,162*hpR,6);P('rgba(255,255,255,.3)',136,12,162*hpR,1);txt('壁垒',306,15,'#e8c040',14);
   ctx.drawImage(ICON.coin,352,8,14,14);txt(`${G.gold}`,371,15,'#e8c040',19);
   txt(`我军 ${G.units.length}`,450,15,'#46e0e8',16);txt(`敌人 ${G.enemies.length}`,545,15,'#8ef04a',16);txt(`炮塔 ${turCount()}/5`,635,15,'#ffb040',16);
