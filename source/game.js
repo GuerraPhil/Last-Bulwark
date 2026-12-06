@@ -700,6 +700,125 @@ function drBoss(p,f,m,i){// 参考图8：巨型绿皮肌肉怪、背上一排骨
   const FA=m==='atk'?[[-130,-110],[-10,20],[40,70],[70,85]][i]:m==='walk'?[84+sw*12,92+sw*12]:[84+b,92];
   armF(84,56+b,FA[0],FA[1],true);
 }
+// 防化尸（普通怪）
+function drHazmat(p,f,m,i){// 参考图：黄色防化兜帽+生化标志、黑色防毒面具+红色圆眼、前置滤罐、带血破防化服、迷彩背包+红色毒罐、深灰手套
+  const Y0='#5e4c14',Y1='#94802a',Y2='#bea53e',Y3='#dcc66a',BL='#7a2a1a',BL2='#9a3a22',M0='#141618',M1='#2a2d30',M2='#464a4e',GL='#3a3c3e',GL2='#5a5c5e',RE='#ff3a2a';
+  hum(p,f,m,i,{lb:['#7a6a22','#5e4c14','#2a2620','#16130f'],lf:['#94802a','#6e5a1a','#36302a','#1e1a14'],
+    pre:c=>{const cx=c.cx,ty=c.ty;
+      // 迷彩背包 + 红色毒罐
+      p('#1c1e16',cx-14,ty-6,10,15);p('#4e5a36',cx-13,ty-5,8,13);p('#6a5a36',cx-12,ty-3,3,3);p('#3a4426',cx-9,ty+1,3,4);p('#6e7a4a',cx-13,ty-5,8,1);p('#7a3a2a',cx-11,ty+4,2,2);
+      p('#1c1210',cx-16,ty-11,7,8);p('#8a3424',cx-15,ty-10,5,6);p('#b04a32',cx-15,ty-10,2,6);p('#5a2014',cx-15,ty-5,5,1);p('#6a6e72',cx-14,ty-12,3,2);
+      const h=arm(p,cx-1,c.sh,c.m==='walk'?50+c.sw*15:60,7,Y0,Y0,GL);p(GL2,h.x-1,h.y-1,2,1);},
+    body:c=>{const cx=c.cx,ty=c.ty;for(let r=0;r<c.th+1;r++){const o=r<2?1:0;p(Y1,cx-6+o,ty+r,13-o,1);p(Y0,cx-6+o,ty+r,2,1);}
+      p(Y2,cx+2,ty+2,3,c.th-3);p(Y3,cx+2,ty+2,1,3);p(M1,cx-6,ty+5,13,2);p(M2,cx+1,ty+5,2,2);
+      p(BL,cx-3,ty+2,3,2);p(BL2,cx-3,ty+2,1,1);p(BL,cx+3,ty+8,2,3);p(BL,cx-5,ty+9,2,2);
+      for(const x of [-5,-1,4])p(Y0,cx+x,ty+c.th,2,2);p('#2a2420',cx-5,35,11,1);},
+    head:c=>{const hx=c.cx+3+(c.m==='atk'&&c.i>0&&c.i<3?2:0),hy=c.hy;
+      // 防化兜帽（顶部圆角）
+      p(Y1,hx-9,hy+1,18,14);for(let r=0;r<3;r++)p(Y1,hx-9+(3-r),hy-2+r,18-(3-r)*2,1);p(Y1,hx-5,hy-3,10,1);
+      p(Y0,hx-9,hy+3,2,12);p(Y2,hx-5,hy-2,9,2);p(Y3,hx-3,hy-2,4,1);p(Y0,hx-8,hy+13,16,2);
+      // 生化标志
+      p('#3a3010',hx-3,hy+1,1,1);p('#3a3010',hx-1,hy,2,1);p('#3a3010',hx+2,hy+1,1,1);p('#3a3010',hx-1,hy+2,2,1);
+      // 防毒面具 + 红色圆眼
+      p(M0,hx-3,hy+3,11,11);p(M1,hx-2,hy+4,9,9);p(M2,hx-2,hy+4,9,1);
+      for(const ex of [hx-1,hx+4]){p(M0,ex-1,hy+5,4,4);p(RE,ex,hy+6,2,2);p('#ffb0a0',ex,hy+6,1,1);}
+      // 前置滤罐
+      disc(p,M0,hx+6,hy+11,3);disc(p,M2,hx+6,hy+11,2);p(M0,hx+5,hy+10,1,1);p(M0,hx+7,hy+11,1,1);p(M0,hx+6,hy+12,1,1);p(GL2,hx+5,hy+9,2,1);
+      p(BL,hx-8,hy+7,2,3);},
+    post:c=>{const h=arm(p,c.cx+2,c.sh,c.m==='atk'?[-40,0,25,40][c.i]:c.m==='walk'?35-c.sw*15:45,7,Y1,Y2,GL);p(GL,h.x-2,h.y-2,5,5);p(GL2,h.x-1,h.y-2,3,1);p(M0,h.x+1,h.y+1,2,1);}});}
+// 矿工爬尸（普通怪）
+function drMiner(p,f,m,i){// 参考图：绿皮爬行丧尸、灰色头盔+青色头灯、破烂灰白工装+青色条纹、背后氧气背包+软管、黄白眼、张嘴
+  const S0='#34502a',S1='#5a843e',S2='#7ea85a',S3='#a2c47e',H0='#24282c',H1='#464c52',H2='#6a7076',H3='#8e949a',C0='#1a6a72',C1='#46e0e8',C2='#d0fcff',U0='#4a4e4c',U1='#8a8e8a',U2='#b8bcb6';
+  const ph=m==='walk'?i:0,lun=m==='atk'?[-2,4,3,1][i]:0,b=m==='idle'?[0,0,1,1][i]:0;
+  const armD=OW((sx,sy,k,c0,c1)=>{const ex=sx+5+[3,0,-2,0][(ph+k)%4],ey=sy-3+[0,1,0,-1][(ph+k)%4],hx=sx+11+[4,1,-1,1][(ph+k)%4]+lun,hy=31;
+    ln(p,c0,sx,sy,ex,ey,4);ln(p,c1,ex,ey,hx,hy,4);p(c1,hx-1,hy-1,5,2);p(S3,hx+3,hy,2,1);p(S3,hx+3,hy-1,1,1);});
+  armD(22+lun,23-b,2,U0,S0);
+  // 背后圆柱氧气瓶 + 软管
+  p('#16181a',8,14-b,13,8);p(H1,9,15-b,11,6);p(H2,9,15-b,11,1);p(H0,9,20-b,11,1);p(C1,11,17-b,2,2);p(C2,11,17-b,1,1);p(H3,19,15-b,1,5);ln(p,'#2a2e30',20,16-b,27,20-b,2);
+  // 身体（破烂灰白工装 + 青色条纹）
+  for(let x=4;x<=29;x++){const h=Math.round(6+3*Math.sin((x-4)/25*Math.PI));p(U1,x+Math.round(lun*.5),31-h-b,1,h);p(U0,x+Math.round(lun*.5),31-b-1,1,1);}
+  p(U2,9,23-b,12,2);p(C1,13,26-b,9,1);p(C0,13,27-b,9,1);p(S1,5,26-b,4,3);p(U0,19,27-b,1,4);p('#3a3028',4,29-b,8,2);p('#7a2a1a',16,24-b,2,2);
+  // 大头 + 矿盔 + 头灯
+  const hx=34+lun,hy=10-b+(m==='atk'?[1,-2,-1,0][i]:0);
+  p(S1,hx-7,hy+2,15,14);p(S1,hx-6,hy+16,13,1);p(S0,hx-7,hy+3,2,12);p(S2,hx+4,hy+4,3,8);p(S3,hx+5,hy+4,1,3);
+  p(H0,hx-9,hy-4,17,7);p(H1,hx-8,hy-3,15,5);p(H2,hx-7,hy-3,12,1);p(H3,hx-5,hy-3,4,1);p(H0,hx-10,hy+2,20,2);p(H2,hx-9,hy+2,18,1);
+  disc(p,H0,hx+5,hy-1,3);disc(p,C0,hx+5,hy-1,2);p(C1,hx+4,hy-2,3,2);p(C2,hx+4,hy-2,1,1);
+  p('#14100c',hx-3,hy+6,4,4);p('#e8e0a0',hx-2,hy+7,2,2);p('#ffffff',hx-2,hy+7,1,1);p('#14100c',hx+3,hy+6,4,4);p('#e8e0a0',hx+4,hy+7,2,2);
+  const op=m==='atk'&&i>=1&&i<=2;p('#2a0a08',hx-2,hy+11,9,op?5:4);p('#a83a2a',hx-1,hy+13+(op?1:0),6,1);for(let k=0;k<4;k++)p('#d8d0a8',hx-1+k*2,hy+11,1,1);p(S0,hx-4,hy+3,2,1);
+  armD(25+lun,25-b,0,U1,S1);
+}
+// 毒罐重甲尸（精英）
+function drToxic(p,f,m,i){// 参考图：黑色重甲丧尸、绿色目镜头盔、防毒面具、背后巨型绿色毒液罐、滴落绿液、灰绿色爪
+  const A0='#121416',A1='#26292c',A2='#3e4246',A3='#5a5f64',G0='#2a6a10',G1='#58c020',G2='#9cf04a',G3='#e0ffb0',SK='#7a8a6a',SK0='#56644a';
+  const glo=[0,1,1,0][i];
+  hum(p,f,m,i,{lb:[A2,A1,'#22201c',A0],lf:[A3,A2,'#2e2a24',A1],
+    pre:c=>{const cx=c.cx,ty=c.ty;
+      // 背后巨型毒液罐
+      p(A0,cx-15,ty-14,12,20);p(A0,cx-14,ty-15,10,1);p(A0,cx-14,ty+6,10,1);p(A2,cx-14,ty-15,10,3);p(A3,cx-13,ty-15,8,1);p(A2,cx-14,ty+4,10,3);
+      p(G0,cx-14,ty-12,10,16);p(G1,cx-13,ty-11+glo,8,14-glo);p(G2,cx-13,ty-11+glo,2,13-glo);p(G3,cx-12,ty-10+glo,1,4);p(G0,cx-6,ty-11,1,14);
+      p(A3,cx-11,ty-18,4,3);p(A1,cx-10,ty-19,2,1);ln(p,A1,cx-3,ty-8,cx+2,ty-4,2);
+      p(G1,cx-13,ty+7,1,3);p(G2,cx-13,ty+10,1,1);
+      const h=arm(p,cx-1,c.sh,c.m==='walk'?50+c.sw*15:60,7,A1,A1,SK0);p(SK,h.x-1,h.y,2,1);},
+    body:c=>{const cx=c.cx,ty=c.ty;p(A1,cx-7,ty,15,c.th+1);p(A0,cx-7,ty,2,c.th+1);p(A2,cx-4,ty+1,9,4);p(A3,cx-4,ty+1,9,1);p(A2,cx-4,ty+6,9,3);
+      p(G1,cx-1,ty+2,3,1);p(G1,cx+1,ty+5,1,4);p(G2,cx+1,ty+9,1,1);p(G0,cx+5,ty+3,1,5);for(const x of [-6,-2,3])p(A0,cx+x,ty+c.th,2,2);p('#1a1a18',cx-6,35,13,1);},
+    head:c=>{const hx=c.cx+3+(c.m==='atk'&&c.i>0&&c.i<3?2:0),hy=c.hy;
+      p(A0,hx-8,hy,17,14);p(A0,hx-7,hy-1,15,1);p(A0,hx-6,hy-2,13,1);p(A0,hx-4,hy-3,9,1);p(A1,hx-7,hy,15,13);p(A1,hx-6,hy-1,13,1);p(A1,hx-4,hy-2,9,1);p(A2,hx-5,hy-1,11,2);p(A3,hx-3,hy-2,5,1);
+      p(A0,hx-6,hy+3,15,4);p(G1,hx-5,hy+4,13,2);p(G3,hx-4,hy+4,4,1);p(G2,hx+5,hy+4,2,1);
+      p(A0,hx-1,hy+8,10,6);p(A2,hx,hy+9,8,4);disc(p,A0,hx+3,hy+12,2);disc(p,A3,hx+3,hy+12,1);p(G1,hx+7,hy+12,2,3);p(G2,hx+8,hy+15,1,2);
+      p(A3,hx-8,hy+5,2,4);},
+    post:c=>{const h=arm(p,c.cx+2,c.sh,c.m==='atk'?[-40,0,25,40][c.i]:c.m==='walk'?35-c.sw*15:45,7,A2,A3,SK);p(SK,h.x-2,h.y-2,5,5);p(SK0,h.x-2,h.y+2,5,1);p('#d8d0a8',h.x+2,h.y-2,1,1);p('#d8d0a8',h.x+2,h.y+1,1,1);p(G1,h.x-1,h.y+3,1,3);p(G2,h.x-1,h.y+6,1,1);}});}
+// 钢颅巨魔（Boss）
+function drOgre(p,f,m,i){// 参考图：绿皮巨魔、铆钉钢盔+红眼、獠牙、前肩巨型钢护肩+红色三角标、锁链、背上骨刺、缠绷带的前臂+铁护腕、深灰破裤
+  const F0='#34452a',F1='#5a7046',F2='#7c9260',ST0='#3a3e44',ST1='#6a7078',ST2='#9aa0a8',ST3='#c4cad0',RD='#c03a2a',BN='#d8d0bc',BN0='#a89e88',PA0='#2a2e34',PA='#40454c',PA2='#585e66',BE='#4a3220',BE2='#6a4a30',CH='#7a7e84',BD='#b8ae98';
+  let b=0,fb=0,ff=0,lb=0,lf=0,sw=0;
+  if(m==='walk'){b=[1,0,1,0][i];sw=[1,0,-1,0][i];const Wk=[[-6,6,0,0],[0,0,4,0],[6,-6,0,0],[0,0,0,4]][i];fb=Wk[0];ff=Wk[1];lb=Wk[2];lf=Wk[3];}
+  else if(m==='idle')b=[0,1,2,1][i];else b=[-2,3,4,1][i];
+  const legS=OW((x,off,lift,c0,c1)=>{const hip=96+b,knee=116-lift*.5,foot=138-lift;
+    cap(p,c0,x,hip,x+off*.5,knee,14,10);cap(p,c1,x-5,hip,x+off*.5-4,knee,4,3);cap(p,c0,x+off*.5,knee,x+off,foot-12,10,10);
+    p(PA0,x+off*.5-7,knee-2,7,6);p(c1,x+off*.5-6,knee-1,5,4);
+    cap(p,F0,x+off-7,foot-6,x+off+9,foot-5,7,6);cap(p,F1,x+off-6,foot-8,x+off+8,foot-7,3,2);for(let k=0;k<3;k++)p(BN,x+off+8+k*3,foot-2,2,2);});
+  const armF=OW((sx,sy,a1,a2,front)=>{const ex=sx+Math.cos(a1*D2R)*24,ey=sy+Math.sin(a1*D2R)*24,hx=ex+Math.cos(a2*D2R)*22,hy=ey+Math.sin(a2*D2R)*22;
+    cap(p,F0,sx,sy,ex,ey,13,10);cap(p,front?F1:F0,sx-1,sy-1,ex-1,ey-1,11,8);if(front)cap(p,F2,sx+1,sy-3,ex+1,ey-3,4,2);
+    cap(p,F0,ex,ey,hx,hy,10,10);cap(p,front?F1:F0,ex-1,ey-1,hx-1,hy-1,8,8);
+    if(front){for(let k=1;k<4;k++){const t=k/4.5,bx=ex+(hx-ex)*t,by=ey+(hy-ey)*t;disc(p,BD,bx,by,8);disc(p,BN,bx-1,by-2,4);}
+      const wx=ex+(hx-ex)*.78,wy=ey+(hy-ey)*.78;disc(p,ST0,wx,wy,10);disc(p,ST1,wx,wy,9);disc(p,ST2,wx-2,wy-3,4);for(let k=0;k<4;k++)p(ST3,wx-6+k*4,wy-1,1,1);}
+    disc(p,F0,hx,hy,11);disc(p,front?F1:F0,hx-1,hy-1,9);if(front)disc(p,F2,hx-3,hy-4,4);
+    const ux=Math.cos(a2*D2R),uy=Math.sin(a2*D2R);for(let k=-1;k<=1;k++){const cx2=hx+ux*9-uy*k*5,cy2=hy+uy*9+ux*k*5;p(F0,cx2-2,cy2-2,4,4);p(BN0,cx2-1,cy2-1,2,2);}});
+  // 后臂 + 后腿
+  const BA=m==='atk'?[[-60,-40],[70,80],[80,95],[85,95]][i]:m==='walk'?[95-sw*14,100-sw*14]:[96+b,102];
+  armF(42,54+b,BA[0],BA[1],false);
+  legS(48,fb,lb,PA0,PA);
+  // 背上骨刺
+  for(let k=0;k<5;k++){const bx=26+k*9,by=40-Math.sin(k/4*Math.PI)*6+b,a=(-150+k*18)*D2R,L=14+(k%2)*6,tx=bx+Math.cos(a)*L,ty=by+Math.sin(a)*L;
+    ln(p,'#5a5040',bx,by,tx,ty,6);ln(p,BN0,bx,by,tx,ty,4);ln(p,BN,bx,by-1,tx,ty-1,2);disc(p,BN0,tx,ty,3);disc(p,BN,tx-1,ty-1,2);}
+  // 躯干：宽背、大肚
+  for(let y=36;y<=98;y++){const t=(y-36)/62,w=Math.round(y<46?22+Math.sqrt(Math.max(0,(y-36)/10))*14:36-t*6+Math.sin(t*Math.PI)*6),c=Math.round(62+(98-y)*.1);
+    p(F1,c-w,y+b,w*2,1);p(F0,c-w,y+b,Math.round(w*.35),1);if(y<86)p(F2,c+Math.round(w*.1),y+b,Math.round(w*.5),1);}
+  for(const [x,y] of [[52,62],[70,74],[46,82]]){p('#5a1a12',x,y+b,4,3);p('#8a2a1a',x,y+b,2,1);}
+  // 斜挎锁链 + 皮带
+  for(let k=0;k<9;k++){const x=40+k*5,y=50+k*4.5+b;p('#1a1c1e',x-1,y-1,5,4);p(CH,x,y,3,2);p(ST3,x,y,1,1);}
+  p(BE,32,92+b,62,7);p(BE2,33,93+b,60,2);p(ST1,60,91+b,10,8);p(ST3,62,93+b,6,4);p(ST0,63,94+b,4,2);
+  // 后肩巨型钢护肩 + 红色三角标（盖在后肩上）
+  const sx=48,sy=48+b;
+  for(let y=-16;y<=14;y++){const w=Math.round(20*Math.sqrt(Math.max(0,1-(y/16)**2)));p('#14161a',sx-w-1,sy+y,w*2+2,1);p(ST1,sx-w,sy+y,w*2,1);p(ST0,sx-w,sy+y,Math.round(w*.3),1);if(y<0)p(ST2,sx-Math.round(w*.2),sy+y,Math.round(w*.7),1);}
+  p(ST3,sx-4,sy-15,10,1);p(ST0,sx-20,sy+10,40,3);for(const [x,y] of [[-14,-6],[14,-6],[-16,4],[16,4],[0,-12]]){p('#1a1c1e',sx+x,sy+y,3,3);p(ST3,sx+x,sy+y,2,2);}
+  poly(p,'#2a0a08',[[sx-1,sy-9],[sx+9,sy+6],[sx-10,sy+6]]);poly(p,RD,[[sx-1,sy-6],[sx+6,sy+4],[sx-7,sy+4]]);poly(p,ST1,[[sx-1,sy-1],[sx+2,sy+3],[sx-4,sy+3]]);
+  // 前腿
+  legS(78,ff,lf,PA,PA2);
+  // 大头 + 铆钉钢盔
+  const hx=94+(m==='atk'?[0,4,4,2][i]:0),hy=42+b+(m==='atk'?[-2,2,3,1][i]:0);
+  for(let y=-12;y<=16;y++){const w=Math.round(17*Math.sqrt(Math.max(0,1-(y/16.5)**2)));p(F1,hx-w,hy+y,w*2,1);p(F0,hx-w,hy+y,Math.round(w*.35),1);}
+  for(let y=-21;y<=-2;y++){const w=Math.round(20*Math.sqrt(Math.max(0,1-((y+2)/19)**2)));p(ST1,hx-w,hy+y,w*2,1);p(ST0,hx-w,hy+y,Math.round(w*.3),1);if(y<-8)p(ST2,hx-Math.round(w*.1),hy+y,Math.round(w*.5),1);}
+  p(ST3,hx+2,hy-18,7,1);p(ST0,hx-20,hy-2,40,3);p(ST2,hx-19,hy-2,38,1);
+  for(let k=0;k<6;k++){const rx=hx-14+k*6;p('#1a1c1e',rx,hy-7,3,3);p(ST3,rx,hy-7,2,2);}
+  p('#140a06',hx+2,hy+1,13,5);p('#ff3a3a',hx+4,hy+2,3,2);p('#ff3a3a',hx+10,hy+2,3,2);p(m==='atk'?'#ffffff':'#ffd0c0',hx+4,hy+2,1,1);p(m==='atk'?'#ffffff':'#ffd0c0',hx+10,hy+2,1,1);
+  const op=m==='atk'&&(i===1||i===2)?3:0;
+  p(F0,hx+1,hy+7,17,9+op);p('#2a0606',hx+3,hy+9,13,4+op);for(let k=0;k<4;k++){p(BN,hx+4+k*3,hy+9,2,2);p(BN,hx+4+k*3,hy+11+op,2,2);}p(BN,hx+2,hy+12+op,2,4);p(BN,hx+15,hy+12+op,2,4);
+  // 前臂
+  const FA=m==='atk'?[[-130,-110],[-10,20],[40,70],[70,85]][i]:m==='walk'?[84+sw*12,92+sw*12]:[84+b,92];
+  armF(80,60+b,FA[0],FA[1],true);
+
+}
 // ====== 帧组装 ======
 const IDLE_P=[0,0,1,1].map(b=>({fb:-1,ff:1,lb:0,lf:0,bob:b,sw:0}));
 const WALK_P=[{fb:-3,ff:3,lb:0,lf:0,bob:0,sw:1},{fb:0,ff:0,lb:2,lf:0,bob:-1,sw:0},{fb:3,ff:-3,lb:0,lf:0,bob:0,sw:-1},{fb:0,ff:0,lb:0,lf:2,bob:-1,sw:0}];
@@ -737,6 +856,10 @@ function initSPR(){SPR={};
   SPR.crawler=frames(56,40,6,6,30,38,drCrawl,WALK_P,'walk',{mg:1,ic:26});sprDone('crawler');
   SPR.spitter=frames(52,52,6,6,23,50,drSpit,WALK_P,'walk',{mg:1,ic:26});sprDone('spitter');
   SPR.brute=frames(70,58,6,6,30,52,drBrute,WALK_P,'walk',{mg:1,ic:26});sprDone('brute');
+  SPR.miner=frames(60,42,8,8,32,40,drMiner,WALK_P,'walk',{mg:1,ic:26});sprDone('miner');
+  SPR.hazmat=frames(52,52,6,6,23,50,drHazmat,WALK_P,'walk',{mg:1,ic:26});sprDone('hazmat');
+  SPR.toxic=frames(58,60,8,12,25,56,drToxic,WALK_P,'walk',{mg:1,ic:26});SPR.toxic.sc=1.12;sprDone('toxic');
+  SPR.ogre=frames(160,172,12,22,74,160,drOgre,WALK_P,'walk',{ic:26});sprDone('ogre');
 }
 const TM=[.85,1.15,1.9],TS=[1,.86,.74],MZ=[[15.5,12],[13.5,11.5],[17.5,20]].map(a=>[a[0]*SC,a[1]*SC]);
 const ANIM={
@@ -749,6 +872,7 @@ const ANIM={
   crow:{dur:.36,hit:.14,stride:1,br:8,sh:12,hover:true},
   king:{dur:.9,hit:.5,stride:3.75,br:2,sh:46},
   runner:{dur:.3,hit:.12,stride:9,br:4,sh:10},crawler:{dur:.4,hit:.2,stride:5,br:2,sh:18},spitter:{dur:.6,hit:.32,stride:6,br:2.5,sh:12},brute:{dur:.55,hit:.28,stride:6,br:2,sh:24},
+  miner:{dur:.4,hit:.2,stride:5,br:2,sh:18},hazmat:{dur:.42,hit:.2,stride:6,br:2.5,sh:10},toxic:{dur:.55,hit:.28,stride:6,br:2,sh:16},ogre:{dur:.9,hit:.5,stride:3.75,br:2,sh:46},
 };
 
 // ====== 营房（4 种 × 3 级，结构层次复杂，带少量废土痕迹）======
@@ -1104,6 +1228,10 @@ const ENEMY={
   spitter:{name:'喷吐者',hp:38,dmg:4,spd:12,atk:2.2,range:110,gold:6,elite:true,ranged:true,desc:'【精英】肩背鼓起发光的酸液大囊，远远吐出腐蚀酸液，溅射一片，也会隔着距离腐蚀壁垒。 【技能·腐蚀酸雨】随机喷出一串酸液弹，落地形成冒泡的酸池，持续腐蚀站在里面的人。第 5 夜开始出现。'},
   brute:{name:'铁甲暴尸',hp:90,dmg:8,spd:10,atk:1.6,range:22,gold:10,elite:true,armor:.3,desc:'【精英】戴尖刺骑士头盔、披钢护肩的大肚巨尸，受到的伤害降低 30%，一拳能砸倒好几个人。 【技能·暴怒咆哮】随机震天咆哮，击退并震晕前方的人，自身狂暴，攻速和移速提升。第 7 夜开始出现。'},
   king:{name:'尸山巨人',hp:4200,dmg:14,spd:5,atk:1.4,range:40,gold:200,boss:true,desc:'背生骨刺、肩扛巨大肉瘤的绿皮巨怪，一巴掌能拍翻一片。 【技能·骨刺地狱】怒吼砸地，三道骨刺从地下依次破土而出向前蔓延，刺伤并定住沿途的人。第 10 夜现身。'},
+  miner:{name:'矿工爬尸',hp:12,dmg:1.6,spd:11,atk:.9,range:14,gold:1,desc:'戴着头灯矿盔、背着氧气包的爬行感染者，贴地爬得比普通爬行者快，头灯在黑夜里一闪一闪。第 3 夜开始出现。'},
+  hazmat:{name:'防化尸',hp:16,dmg:2,spd:13,atk:1,range:18,gold:2,desc:'穿着破烂防化服、戴防毒面具的感染者，背着毒罐。死亡时毒罐破裂，留下一小片毒雾，持续伤害靠近的人。第 4 夜开始出现。'},
+  toxic:{name:'毒罐重甲尸',hp:70,dmg:5,spd:11,atk:1.4,range:20,gold:8,elite:true,armor:.15,desc:'【精英】全身黑色重甲、绿光目镜，背着巨型毒液罐，受到的伤害降低 15%。 【技能·剧毒爆发】随机打开毒罐阀门，在周围喷出一大片剧毒烟雾，持续伤害范围内的人。第 6 夜开始出现。'},
+  ogre:{name:'钢颅巨魔',hp:5200,dmg:16,spd:5.5,atk:1.5,range:40,gold:250,boss:true,desc:'戴铆钉钢盔、扛巨型钢护肩的绿皮巨魔，背后插满骨刺，缠着绷带的拳头能把墙砸穿。 【技能·裂地重踏】高高跃起砸向地面，落点一大片人被震飞、震晕。最后一夜现身。'},
 };
 const TT={
   gun:{name:'机枪塔',cost:80,range:300,desc:'沙袋掩体里的机枪，远程单体连射，地面空中都能打。升级：双管 → 四管。'},
@@ -1132,8 +1260,9 @@ const BANTER=[
   '老鬼：撑过今晚，就有水喝。','瞭望哨：南边的烟柱越来越近了。','老鬼：弹药省着用，今晚还长。','瞭望哨：尸群的脚步声震得墙都在抖。',
   '老鬼：别看它们的眼睛，开枪就是。','瞭望哨：远处有绿光在闪，是变异的东西。','老鬼：墙后面就是孩子们，守住。','瞭望哨：沙暴停了，可尸群没停。',
   '老鬼：还剩最后几夜，咬紧牙。','瞭望哨：地平线全是黑压压的一片。','老鬼：今晚之后，荒原就是我们的。','瞭望哨：天快亮了，最后一波来了！'];
-const BOSS_LINE='瞭望哨：那是……尸山巨人！所有人上墙！';
-const banter=L=>isBossL(L)?BOSS_LINE:BANTER[clamp(L,1,BANTER.length)-1];
+const BOSS_LINE='瞭望哨：那是……尸山巨人！所有人上墙！',OGRE_LINE='瞭望哨：地面在震……是钢颅巨魔！所有人上墙！';
+const bossLine=(L,d)=>bossOf(L,d).includes('ogre')?OGRE_LINE:BOSS_LINE;
+const banter=L=>isBossL(L)?bossLine(L):BANTER[clamp(L,1,BANTER.length)-1];
 const ACH=[
   {id:'n1',name:'第一夜',desc:'守住第 1 夜',goal:1,stat:'maxWin',rew:3},
   {id:'n5',name:'坚守者',desc:'守住第 5 夜',goal:5,stat:'maxWin',rew:8},
@@ -1164,11 +1293,13 @@ const DIFF={
   hard:{mut:0.065,name:'困难',col:'#ffb040',hp:1.25,dmg:1.2,cnt:1.25,spd:1.06,elite:1.6,gold:1,kg:.85,fence:.85,rew:1.3,desc:'共 15 夜。敌人血更厚、打得更疼、数量更多，精英更常见；击杀金币更少。芯片奖励 ×1.3。'},
   hell:{mut:0.09,name:'噩梦',col:'#ff5a4a',hp:1.6,dmg:1.4,cnt:1.5,spd:1.12,elite:2.4,gold:.9,kg:.75,fence:.75,rew:1.8,desc:'共 20 夜。尸潮铺天盖地、更快更狠，精英成群，城墙更薄、金币更少。芯片奖励 ×1.8。'}};
 const LVN={easy:10,normal:12,hard:15,hell:20},maxLv=d=>LVN[d||(G&&G.diff)||SAVE.diff]||12,isBossL=(L,d)=>L===maxLv(d)||L%10===0;
+// 第 10 夜：尸山巨人；最后一夜：钢颅巨魔（简单难度第 10 夜即最后一夜，两只都会出现）
+const bossOf=(L,d)=>{const ml=maxLv(d),o=[];if(L===10&&L!==ml)o.push('king');if(L===ml){if(ml===10)o.push('king');o.push('ogre');}else if(L%10===0&&L!==10)o.push('ogre');return o;};
 const waveTotal=(L,dd)=>Math.round(20*Math.pow(1.5,Math.min(L,10)-1)*(1+.1*Math.max(0,L-10))*DR(dd.cnt,L));
 const DK=['easy','normal','hard','hell'],DF=()=>DIFF[(G&&G.diff)||SAVE.diff]||DIFF.normal;
 // 前两夜难度效果逐步生效（第 1 夜 50%、第 2 夜 75%、第 3 夜起 100%），避免一开局就卡死
 const DR=(v,L)=>1+(v-1)*Math.min(1,(L+1)/4);
-const MIX=L=>{const a=[];if(L>=4)a.push(['crow',.12+L*.012]);if(L>=3)a.push(['beetle',.2+L*.01]);if(L>=2){a.push(['runner',.06+L*.008]);a.push(['crawler',.06]);}const el=DF().elite;if(L>=5)a.push(['spitter',(.01+(L-5)*.008)*el]);if(L>=7)a.push(['brute',(.012+(L-7)*.01)*el]);return a;};
+const MIX=L=>{const a=[];if(L>=4)a.push(['crow',.12+L*.012]);if(L>=3)a.push(['beetle',.2+L*.01]);if(L>=2){a.push(['runner',.06+L*.008]);a.push(['crawler',.06]);}const el=DF().elite;if(L>=3)a.push(['miner',.05+L*.003]);if(L>=4)a.push(['hazmat',.05+L*.004]);if(L>=6)a.push(['toxic',(.01+(L-6)*.008)*el]);if(L>=5)a.push(['spitter',(.01+(L-5)*.008)*el]);if(L>=7)a.push(['brute',(.012+(L-7)*.01)*el]);return a;};
 function genLevel(L){
   const ev=[], total=waveTotal(L,DF()), dur=35+Math.min(L,12)*3, waves=Math.max(4,Math.round(dur/7));
   for(let w=0;w<waves;w++){
@@ -1179,7 +1310,7 @@ function genLevel(L){
       ev.push({t:t+Math.random()*2.5,type,lane:(Math.random()*5)|0});
     }
   }
-  if(isBossL(L)) ev.push({t:13,type:'king',lane:2});
+  bossOf(L).forEach((t,k)=>ev.push({t:13+k*32,type:t,lane:2}));
   return ev.sort((a,b)=>a.t-b.t);
 }
 
@@ -1289,6 +1420,7 @@ function hitEnemy(e,dmg){
     burst(e.x,e.y-9,e.kind==='crow'?'#3a2e24':e.kind==='beetle'?'#b0bc8a':'#8ef04a',e.boss?80:6);
     if(e.kind==='crow')burst(e.x,e.y-36,'#8a3a2e',4,60);
     if(e.kind==='rat')burst(e.x,e.y-9,'#5e7a52',3,50);
+    if(e.kind==='hazmat'){G.pools.push({x:e.x,y:e.y+2,r:18,life:2.6,max:2.6,dmg:e.dmg*.3});G.gfx.push({k:'gas',x:e.x,y:e.y-8,life:2.4,max:2.4,r:24});burst(e.x,e.y-12,'#b04a32',5,60);}
     if(e.boss){G.shake=1;G.flash=.4;}}
 }
 function hitUnit(u,dmg){if(u.dead)return;dmg*=Math.pow(.92,B('armor'));if(u.tier===3&&u.kind==='goose')dmg*=.5;if(G.domes.length&&domeCover(u)){dmg*=.4;if(Math.random()<.5)sparks(u.x,u.y-14,'#d0fcff',2,50);}u.hp-=dmg;u.hf=.08;if(u.hp<=0){u.dead=true;if(u.kind==='cow'){carBoom(u);return;}addDecal('h',u.x,u.y+1,1);addDying(u);burst(u.x,u.y-9,u.kind==='chick'?'#c0602e':u.kind==='rabbit'?'#3f7a2a':u.kind==='cow'?'#e8c040':'#9aa2aa',4,50);}}
@@ -1405,8 +1537,9 @@ function update(dt){
   for(const e of G.enemies){ if(e.dead)continue; const A=ANIM[e.kind];
     e.cd-=dt; e.at+=dt*(G.slow>0?.5:1); e.hf=Math.max(0,e.hf-dt); e.mv=false; if(e.skT!==undefined)e.skT-=dt;
     if(e.rage>0){e.rage-=dt;e.cd-=dt*.8;if(Math.random()<dt*14&&G.parts.length<900)G.parts.push({x:e.x+rand(-10,10),y:e.y-rand(10,44)*SC,vx:rand(-6,6),vy:-rand(20,40),life:.5,col:Math.random()<.5?'#ff3a2a':'#ff8a3a',g:-20});}
+    if(e.hop>0){e.hop-=dt;halt(e);continue;}
     if(e.stun>0){e.stun-=dt;halt(e);e.atkT=-1;continue;}
-    if(e.boss){if(e.skT===undefined)e.skT=5;if(e.skT<=0&&e.atkT<0&&G.units.some(u=>!u.dead&&u.x<e.x&&e.x-u.x<300)){castBoss(e);e.atkT=0;e.hit=true;}}
+    if(e.boss){if(e.skT===undefined)e.skT=5;if(e.skT<=0&&e.atkT<0&&G.units.some(u=>!u.dead&&u.x<e.x&&e.x-u.x<(e.kind==='ogre'?170:300))){if(e.kind==='ogre')castOgre(e);else{castBoss(e);e.atkT=0;e.hit=true;}}}
     if(e.atkT>=0){halt(e);e.atkT+=dt*sf;if(!e.hit&&e.atkT>=A.hit){e.hit=true;enemyStrike(e);}if(e.atkT>=A.dur)e.atkT=-1;continue;}
     if(e.slowT>0)e.slowT-=dt;
     const sp=e.spd*sf*(e.slowT>0?.4:1)*(e.rage>0?1.4:1), stopX=FENCE_X+WALL_W+14+(e.boss?45:0)+(e.ranged?70:0);
@@ -1468,6 +1601,8 @@ const SKL={
   spitter:{name:'腐蚀酸雨',col:'#8ef04a',cd:10,p:.4},
   brute:{name:'暴怒咆哮',col:'#ff3a3a',cd:11,p:.35},
   king:{name:'骨刺地狱',col:'#e0d8c4',cd:9,p:1},
+  toxic:{name:'剧毒爆发',col:'#8ef04a',cd:11,p:.35},
+  ogre:{name:'裂地重踏',col:'#ff8a3a',cd:10,p:1},
 };
 function after(d,f){G.timers.push({d,f});}
 function callout(o,s,col){G.fx.push({k:'call',x:o.x,y:o.y-(o.boss?150:o.kind==='cow'?56:46)*SC,s,col,life:1.2,max:1.2});}
@@ -1535,11 +1670,21 @@ function castEnemySkill(e,t){
     const tx=t==='fence'?FENCE_X+WALL_W+30:t.x,ty=t==='fence'?e.y:t.y,sx=e.x+8*e.face,sy=e.y-22;
     for(let k=0;k<5;k++){const ax=tx+rand(-34,34),ay=ty+rand(-22,22);G.ep.push({x:sx,y:sy,sx,sy,tx:ax,ty:ay,k:-k*.1,dur:Math.max(.35,hyp(ax-sx,ay-sy)/150),dmg:e.dmg*.6,fence:false,pool:true,big:true});}
     sparks(sx,sy,'#b8ff50',8,70);return true;}
+  if(e.kind==='toxic'){skillUse(e);// 剧毒爆发：打开毒罐阀门，在周围喷出大片剧毒烟雾
+    G.pools.push({x:e.x,y:e.y+2,r:36,life:4.2,max:4.2,dmg:e.dmg*.4});G.gfx.push({k:'gas',x:e.x,y:e.y-8,life:4.2,max:4.2,r:50});
+    G.rings.push({x:e.x,y:e.y-10,life:.4,max:.4,col:'#8ef04a',rr:40});sparks(e.x-10*e.face,e.y-40*SC,'#b8ff50',14,90);smoke(e.x,e.y-20,10,'#4a7a2a');return true;}
   if(e.kind==='brute'){skillUse(e);// 暴怒咆哮：震耳咆哮击退并震晕前方人类，自身进入狂暴
     e.rage=5;G.shake=Math.max(G.shake,.5);G.fx.push({k:'roar',x:e.x+10*e.face,y:e.y-34*SC,dir:e.face,life:.8,max:.8});
     for(const u of G.units){if(u.dead||!inFront(e,u,80,32))continue;hitUnit(u,e.dmg*.6);if(!u.dead){u.x+=26*e.face;u.stun=Math.max(u.stun||0,1.1);}}
     dust(e.x,e.y,34,'#6a4a3a');return true;}
   return false;}
+function castOgre(e){skillUse(e);// 裂地重踏：高高跃起，砸向前方落点，冲击波震飞并震晕大片人类
+  const lx=Math.max(FENCE_X+WALL_W+70,e.x-60),ly=e.y;e.hop=.7;e.atkT=-1;G.gfx.push({k:'warn',x:lx,y:ly,r:96,life:.7,max:.7});dust(e.x,e.y,50,'#5a4a3a');
+  after(.7,()=>{if(!e.dead)e.x=lx;G.shake=1;G.flash=Math.max(G.flash,.12);radialCrack(lx,ly,12,70,'#ff8a3a');dust(lx,ly,110,'#5a4a3a');boomFx(lx,ly-6,30);
+    G.gfx.push({k:'shock',x:lx,y:ly,r:120,life:.5,max:.5,col:'#ffb040'});
+    for(let k=0;k<10;k++){const a=k/10*6.283,x=lx+Math.cos(a)*rand(30,80),y=ly+Math.sin(a)*rand(12,30);G.gfx.push({k:'rock',x,y,life:.6,max:.6,h:rand(10,16),seed:Math.random()});}
+    for(const u of G.units){if(u.dead)continue;const dx=u.x-lx,dy=(u.y-ly)*1.8,d=hyp(dx,dy);if(d>100)continue;hitUnit(u,e.dmg*1.3*(1-d/200));
+      if(!u.dead){u.x+=(dx>=0?1:-1)*(40-d*.25);u.stun=Math.max(u.stun||0,.9);}}});}
 function castBoss(e){skillUse(e);// 骨刺地狱：怒吼砸地，三道骨刺从地下依次破土而出向前蔓延
   G.shake=Math.max(G.shake,.8);radialCrack(e.x-20,e.y,8,40,'#ff5a3a');dust(e.x-20,e.y,60,'#5a4a3a');
   for(const dy of [-56,0,56])for(let i=0;i<11;i++){const x=e.x-40-i*24,y=e.y+dy*(i+2)/12+rand(-4,4);if(x<FENCE_X+WALL_W+10)break;
@@ -1556,7 +1701,7 @@ function updPools(dt){for(const p of G.pools){p.life-=dt;p.tk=(p.tk||0)-dt;
   const tm=G.timers;G.timers=[];for(const a of tm){a.d-=dt;if(a.d<=0)a.f();else G.timers.push(a);}}
 
 // —— 死亡动画 ——
-const DSTYLE={chick:'fall',goose:'fall',rabbit:'fall',cow:'wreck',rat:'zfall',runner:'zfall',spitter:'zfall',crawler:'flat',beetle:'pop',crow:'crow',brute:'kneel',king:'boss'};
+const DSTYLE={miner:'flat',hazmat:'zfall',toxic:'kneel',ogre:'boss',chick:'fall',goose:'fall',rabbit:'fall',cow:'wreck',rat:'zfall',runner:'zfall',spitter:'zfall',crawler:'flat',beetle:'pop',crow:'crow',brute:'kneel',king:'boss'};
 const DDUR={fall:1.15,wreck:1.7,zfall:1.35,flat:1,pop:1.1,crow:1.3,kneel:1.7,boss:3};
 function addDying(o){
   if(G.dying.length>200)G.dying.shift();
@@ -1619,6 +1764,7 @@ function drawGroundFx(tt){
     if(g.k==='crack'){for(const s of g.segs){if(q*2<s[4]*.6)continue;seg('#0a0806',2.2,s[0],s[1],s[2],s[3],Math.min(1,g.life/.3));seg(g.col,.9,s[0],s[1],s[2],s[3],(1-q)*1.2);}}
     else if(g.k==='dust'){const r=g.r*(.4+.6*eo(q));oval(g.col,g.x,g.y,r,r*.32,(1-q)*.55);oval('#c8b898',g.x,g.y-1,r*.6,r*.18,(1-q)*.3);}
     else if(g.k==='shock'){ctx.strokeStyle=g.col||'#fff0c0';ctx.lineWidth=2.5*(1-q)+.5;ctx.globalAlpha=1-q;ctx.beginPath();ctx.ellipse(g.x,g.y,g.r*eo(q),g.r*eo(q)*.35,0,0,6.29);ctx.stroke();}
+    else if(g.k==='warn'){const pl=.5+.5*Math.sin(tt*30),r=g.r*(.5+.5*eo(Math.min(1,q*1.6)));oval('#ff3a2a',g.x,g.y,r,r*.36,.12+.1*pl);ctx.globalAlpha=.6+.3*pl;ctx.strokeStyle='#ff3a2a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(g.x,g.y,g.r,g.r*.36,0,0,6.29);ctx.stroke();ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(g.x,g.y,r,r*.36,0,0,6.29);ctx.stroke();}
     else if(g.k==='scorch'){oval('#141210',g.x,g.y,7,2.5,.5*(1-q));if(q<.3)oval('#ff8a3a',g.x,g.y,4,1.5,.6*(1-q/.3));}
     else if(g.k==='mark'){const pl=.5+.5*Math.sin(tt*24);ctx.globalAlpha=.4+.4*pl;ctx.strokeStyle='#ff3a2a';ctx.lineWidth=1.2;
       ctx.beginPath();ctx.moveTo(g.x-5,g.y-2);ctx.lineTo(g.x-1,g.y);ctx.lineTo(g.x+5,g.y-1.5);ctx.moveTo(g.x-1,g.y);ctx.lineTo(g.x+1,g.y+2.5);ctx.stroke();oval('#ff3a2a',g.x,g.y,6*q+2,(6*q+2)*.35,.15+.15*pl);}
@@ -1812,16 +1958,16 @@ function drawSelectUI(){
   const lg=ML>12?4:6,lw=Math.min(40,Math.floor((c.w-60)/ML)-lg),lx0=c.x+c.w/2-(lw*ML+lg*(ML-1))/2;
   for(let i0=1;i0<=ML;i0++){const i=i0;const x=lx0+(i-1)*(lw+lg);uChip('lv'+i,`${i}`,x,y,lw,34,()=>{pickL=i;},i===pickL,UC.cyan,UC.ink,16,i>SAVE.maxL);}
   y+=44;
-  const L=pickL,dd=DIFF[SAVE.diff],total=waveTotal(L,dd),kinds=['rat'];if(L>=2)kinds.push('runner','crawler');if(L>=3)kinds.push('beetle');if(L>=4)kinds.push('crow');if(L>=5)kinds.push('spitter');if(L>=7)kinds.push('brute');if(isBossL(L,SAVE.diff))kinds.push('king');
+  const L=pickL,dd=DIFF[SAVE.diff],total=waveTotal(L,dd),kinds=['rat'];if(L>=2)kinds.push('runner','crawler');if(L>=3)kinds.push('beetle');if(L>=4)kinds.push('crow');if(L>=5)kinds.push('spitter');if(L>=3)kinds.push('miner');if(L>=4)kinds.push('hazmat');if(L>=6)kinds.push('toxic');if(L>=7)kinds.push('brute');for(const t of bossOf(L,SAVE.diff))kinds.push(t);
   const bw=640,bh=196,bxx=c.x+(c.w-bw)/2;uFrame(bxx,y,bw,bh,UC.dark);
   uFont(17);const p1=`第 ${L} 夜 · `,p3=` · 预计尸潮约 ${total} 只`,w1=ctx.measureText(p1).width,w2=ctx.measureText(dd.name).width,w3=ctx.measureText(p3).width,sx=bxx+bw/2-(w1+w2+w3)/2;
   uText(p1,sx,y+18,UC.gold,17);uText(dd.name,sx+w1,y+18,dd.col,17);uText(p3,sx+w1+w2,y+18,UC.gold,17);
   uText(dd.desc,bxx+bw/2,y+40,UC.muted,13,'center');
   const n=kinds.length,cw=66,cg=8,cx0=bxx+bw/2-(cw*n+cg*(n-1))/2;
-  kinds.forEach((t,i)=>{const x=cx0+i*(cw+cg);uFrame(x,y+54,cw,54,'#262d34');let img=trimC(SPR[t].idle[0].c);if(!SAVE.seen[t])img=darkOf(img);uMini(img,x+1,y+55,cw-2,52,true,t==='king'?1:2);
+  kinds.forEach((t,i)=>{const x=cx0+i*(cw+cg);uFrame(x,y+54,cw,54,'#262d34');let img=trimC(SPR[t].idle[0].c);if(!SAVE.seen[t])img=darkOf(img);uMini(img,x+1,y+55,cw-2,52,true,t==='king'||t==='ogre'?1:2);
     uText(SAVE.seen[t]?ENEMY[t].name:'？？？',x+cw/2,y+118,UC.muted,12,'center');});
-  uPara(isBossL(L,SAVE.diff)?BOSS_LINE:BANTER[clamp(L,1,BANTER.length)-1],bxx+16,y+132,bw-32,UC.muted,14,20,'center');
-  if(isBossL(L,SAVE.diff))uText('警告：尸山巨人将在今夜出现！',bxx+bw/2,y+176,'#ff5a4a',14,'center');
+  uPara(isBossL(L,SAVE.diff)?bossLine(L,SAVE.diff):BANTER[clamp(L,1,BANTER.length)-1],bxx+16,y+132,bw-32,UC.muted,14,20,'center');
+  if(isBossL(L,SAVE.diff))uText(`警告：${bossOf(L,SAVE.diff).map(t=>ENEMY[t].name).join('、')}将在今夜出现！`,bxx+bw/2,y+176,'#ff5a4a',14,'center');
   y+=bh+12;
   const b1=190,b2=150,b3=150,gap=10,tx=c.x+c.w/2-(b1+b2+b3+gap*2)/2;
   uBtn('bStart',`出发 · 第 ${pickL} 夜`,tx,y,b1,40,()=>startLevel(pickL));
@@ -1876,7 +2022,7 @@ function drawResultUI(){
   uBtn('rHome','主菜单',tx+b1+b2+gap*2,y,b3,40,goMenu,'ghost');
 }
 // ---- 图鉴
-const ELIST=['rat','runner','crawler','beetle','crow','spitter','brute','king'];
+const ELIST=['rat','runner','crawler','miner','hazmat','beetle','crow','spitter','toxic','brute','king','ogre'];
 const CTABS=[['unit','我方'],['enemy','敌方'],['tur','炮塔'],['hut','营房']];
 let codexTab='unit';
 const darkCache=new Map(),trimCache=new Map();
@@ -1892,7 +2038,7 @@ function codexEntries(){
     seq,ax:S1.ax,ay:S1.ay,k:t==='cow'?.9:1.3,tl:16};});
   if(codexTab==='enemy')return ELIST.map(t=>{const e=ENEMY[t],SP=SPR[t],ok=DEV_CODEX_ALL||!!SAVE.seen[t];const seq=[];for(const a of [SP.idle,SP.idle,SP.walk,SP.walk,SP.atk])for(const f of a)seq.push(f.c);return{name:ok?e.name:'？？？',
     desc:ok?e.desc:'尚未遭遇。',stats:ok?`生命 ${e.hp} · 攻击 ${e.dmg} · 移速 ${spdTag(e.spd)}${e.fly?' · 飞行':''}`:'',lock:!ok,flip:true,
-    seq,ax:SP.ax,ay:SP.ay,k:t==='king'?.45:t==='beetle'||t==='brute'?1.05:1.3,fy:t==='crow'?-10:0};});
+    seq,ax:SP.ax,ay:SP.ay,k:t==='king'||t==='ogre'?.45:t==='beetle'||t==='brute'||t==='toxic'?1.05:1.3,fy:t==='crow'?-10:0};});
   if(codexTab==='tur')return TKS.map(k=>({name:TT[k].name,desc:TT[k].desc,stats:`造价 ${TT[k].cost} 起 · 射程 ${TT[k].range}`,seq:[0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,2,2].map(l=>TCOMP[k][l]),fit:true,tur:true}));
   return TYPES.map(t=>({name:UNIT[t].name,desc:'1 级 → 2 级 → 3 级，外观随等级变化。',stats:`造价 ${UNIT[t].cost} 起 · 每 ${UNIT[t].every} 秒出兵`,seq:[0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,2,2].map(l=>HUT[t][l][0]),ax:40,ay:84,k:1,hut:true}));
 }
@@ -2495,15 +2641,15 @@ function draw(){
   const ground=G.units.concat(G.enemies.filter(e=>!e.fly));
   ctx.fillStyle='rgba(0,0,0,.35)';
   for(const o of ground){const s=ANIM[o.kind].sh*SC;ctx.fillRect(Math.round(o.x-s*.75),Math.round(o.y-1.5),s*1.5,3);}
-  for(const o of ground)if(o.elite){const a=.35+.25*Math.sin(tt*6+o.seed);ctx.strokeStyle=`rgba(255,60,40,${a.toFixed(2)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(o.x,o.y,(o.kind==='brute'?16:12)*SC,4.5*SC,0,0,6.29);ctx.stroke();}
+  for(const o of ground)if(o.elite){const a=.35+.25*Math.sin(tt*6+o.seed);ctx.strokeStyle=`rgba(255,60,40,${a.toFixed(2)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(o.x,o.y,(o.kind==='brute'||o.kind==='toxic'?16:12)*SC,4.5*SC,0,0,6.29);ctx.stroke();}
   for(const o of ground)if(o.mut){const a=.22+.12*Math.sin(tt*5+o.seed);ctx.fillStyle=`rgba(120,255,70,${a.toFixed(2)})`;ctx.beginPath();ctx.ellipse(o.x,o.y,15,5,0,0,6.29);ctx.fill();}
   const layer=ground.concat(PROPS);layer.sort((a,b)=>(a.prop?a.by:a.y)-(b.prop?b.by:b.y));
-  for(const o of layer){if(o.prop){ctx.drawImage(o.c,o.x,o.y,o.c.width/Z,o.c.height/Z);continue;}drawEnt(o);
+  for(const o of layer){if(o.prop){ctx.drawImage(o.c,o.x,o.y,o.c.width/Z,o.c.height/Z);continue;}drawEnt(o,o.hop>0?-Math.sin((1-o.hop/.7)*Math.PI)*40:0);
     if(o.muzzle>0){const mx=o.x+(o.mzx||13.5*SC)*o.face,my=o.y-(o.mzy||15*SC);P('rgba(255,176,64,.45)',mx-4.5,my-4.5,9,9);P('#fff0a0',mx-2.25,my-1.5,4.5,3);P('#ffffff',mx-.75,my-.75,1.5,1.5);}
     if(o.boss&&Math.random()<.3)P('#8ef04a',o.x-22+Math.random()*44,o.y-60*SC+Math.random()*15,1.5,2.25);}
   for(const e of G.enemies)if(e.mut){const hh=((e.kind==='brute'?50:40)+(e.fly?27:0))*SC;P('#05080a',e.x-11,e.y-hh,22,3.5);P('#0e2a08',e.x-10,e.y-hh+.75,20,2);P('#8dff52',e.x-10,e.y-hh+.75,20*Math.max(0,e.hp)/e.maxhp,2);
     if(Math.random()<.25)P('#b4ff8a',e.x-8+Math.random()*16,e.y-((e.fly?27:0)+8+Math.random()*26)*SC,1.5,1.5);}
-  for(const o of ground)if(o.elite&&!o.mut){const hh=(o.kind==='brute'?46:36)*SC;P('#05080a',o.x-11,o.y-hh,22,3.5);P('#3a0a0a',o.x-10,o.y-hh+.75,20,2);P('#ff3a3a',o.x-10,o.y-hh+.75,20*Math.max(0,o.hp)/o.maxhp,2);}
+  for(const o of ground)if(o.elite&&!o.mut){const hh=(o.kind==='brute'?46:o.kind==='toxic'?50:36)*SC;P('#05080a',o.x-11,o.y-hh,22,3.5);P('#3a0a0a',o.x-10,o.y-hh+.75,20,2);P('#ff3a3a',o.x-10,o.y-hh+.75,20*Math.max(0,o.hp)/o.maxhp,2);}
   for(const o of ground){if(o.stun>0){const hy=o.y-(o.boss?150:o.kind==='brute'?56:44)*SC;for(let i=0;i<3;i++){const a=tt*7+i*2.094;P(i===1?'#ffffff':'#ffd84a',o.x+Math.cos(a)*7-1,hy+Math.sin(a)*2.5-1,2.25,2.25);}}
     if(o.rage>0)oval('#ff3a2a',o.x,o.y,18*SC,5*SC,.25+.15*Math.sin(tt*14));
     if(o.chg>0)for(let i=0;i<5;i++){const yy=o.y-4-i*7*SC,l=14+((tt*60+i*13)%18);seg(i%2?'#ffffff':'#ffd84a',1,o.x-(28+l)*o.face,yy,o.x-28*o.face,yy,.7);}}
@@ -2559,7 +2705,7 @@ function draw(){
   ctx.setTransform(S,0,0,S,OX,OY);
   const king=G.enemies.find(e=>e.boss);
   if(king){P('#05080a',384,72,400,12);P('#3a0a0a',386,74,396,8);P('#ff3a3a',386,74,396*king.hp/king.maxhp,8);P('rgba(255,255,255,.3)',386,74,396*king.hp/king.maxhp,2);
-    txt('尸山巨人',584,94,'#ffb040',14,'center');}
+    txt(ENEMY[king.kind].name,584,94,'#ffb040',14,'center');}
   if(G.banter>0){ctx.globalAlpha=Math.min(1,G.banter);P('rgba(5,8,10,.9)',354,FIELD_T+10,460,28);P('#ff3a3a',354,FIELD_T+10,4,28);
     txt(banter(G.L),584,FIELD_T+24,'#e6eef0',15,'center');ctx.globalAlpha=1;}
   if(G.armed)txt('点击战场，标定炮击点',584,FIELD_T+56,'#ff5a4a',16,'center');
