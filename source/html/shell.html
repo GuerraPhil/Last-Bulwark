@@ -53,6 +53,7 @@ function _inner(c,T){const w=c.width,h=c.height,x2=c.getContext('2d'),id=x2.getI
   for(const k of mark){const v=s[k];let r=v&255,g=(v>>8)&255,b=(v>>16)&255;r=((r*30+9*70)/100)|0;g=((g*30+11*70)/100)|0;b=((b*30+14*70)/100)|0;s[k]=(v&0xFF000000)|(b<<16)|(g<<8)|r;}
   x2.putImageData(id,0,0);return c;}
 function PF_inner(c,t){return _inner(c,t);}
+function PF_maskBy(c,m){const w=c.width,h=c.height,a=c.getContext('2d').getImageData(0,0,w,h),b=m.getContext('2d').getImageData(0,0,w,h);for(let i=3;i<a.data.length;i+=4)if(b.data[i]===0){a.data[i-3]=a.data[i-2]=a.data[i-1]=a.data[i]=0;}c.getContext('2d').putImageData(a,0,0);return c;}
 
 
 function _bevel(c){const x=c.getContext('2d'),w=c.width,h=c.height,id=x.getImageData(0,0,w,h),d=id.data,s=new Uint8ClampedArray(d);

@@ -5,6 +5,7 @@ declare function PF_tint(c: any, col: string): any;
 declare function PF_epx(c: any): any;
 declare function PF_downs(c: any, a: number, b: number): any;
 declare function PF_inner(c: any, t: number): any;
+declare function PF_maskBy(c: any, m: any): any;
 declare function PF_bevel(c: any): void;
 declare function PF_trim(c: any): any;
 declare function PF_tick(): void;

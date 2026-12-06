@@ -47,13 +47,17 @@ function outline(c,n=2,th=1){PF_outline(c,n,th);}
 function tint(c,col){return PF_tint(c,col);}
 const whiteOf=c=>tint(c,'#ffffff');
 // 四肢 / 武器加粗深色描边：先以描边模式（每个色块向外扩 1 像素、统一深色）画一遍，再正常画一遍
-let OLM=0;const OLC='#0c0a08';
-function olw(fn){OLM=1;fn();OLM=0;return fn();}
+// 只加粗内部轮廓：先不带描边画一遍得到剪影，再带描边画一遍，最后把剪影外的描边像素清掉，外轮廓保持原状
+let OLM=0,OLSKIP=0,OLUSED=0;const OLC='#0c0a08';
+function olw(fn){OLUSED=1;if(OLSKIP)return fn();OLM=1;fn();OLM=0;return fn();}
 const OW=f=>(a,b,c,d,e,g,h)=>olw(()=>f(a,b,c,d,e,g,h));
 function mk(w,h,ox,oy,fn,ol=true){
-  const c=newC(w,h),x=c.getContext('2d');
+  const draw=(skip)=>{const c=newC(w,h),x=c.getContext('2d');
   const p=(col,X,Y,Wd=1,Ht=1)=>{if(Wd<=0||Ht<=0)return;if(OLM){x.fillStyle=OLC;x.fillRect(Math.round(X+ox)-1,Math.round(Y+oy)-1,Math.max(1,Math.round(Wd))+2,Math.max(1,Math.round(Ht))+2);return;}x.fillStyle=col;x.fillRect(Math.round(X+ox),Math.round(Y+oy),Math.max(1,Math.round(Wd)),Math.max(1,Math.round(Ht)));};
-  fn(p,x); if(ol)outline(c); PF_tick(); return c;
+  OLSKIP=skip;fn(p,x);OLSKIP=0;return c;};
+  OLUSED=0;let c=draw(1);
+  if(OLUSED){const c2=draw(0);PF_maskBy(c2,c);PF_free(c);c=c2;}
+  if(ol)outline(c); PF_tick(); return c;
 }
 // ====== 高清细化：EPX 平滑放大 + 色块倒角高光/暗边 + 细纹理（让放大的角色有更多像素细节）======
 function epx(src){return PF_epx(src);}

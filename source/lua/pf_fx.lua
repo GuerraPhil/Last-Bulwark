@@ -193,6 +193,13 @@ function FX.downs(src, a, b)
 end
 
 -- inner(c, T): 内部轮廓——相邻色块亮度差大于 T 时，把较暗一侧的像素压暗成轮廓线（忽略 1 像素的小斑点）
+-- maskBy(c, m)：把 c 中在 m 里透明的像素清掉（让内部描边不改变外部剪影）
+function FX.maskBy(c, m)
+  if not c.px then return c end
+  local mp = m.px or {}
+  for k, v in pairs(c.px) do local u = mp[k]; if not u or u == 0 or (u >> 24) == 0 then c.px[k] = nil end end
+  return c
+end
 function FX.inner(c, T)
   if not c.px then return c end
   local w, h, s = c.width, c.height, c.px
