@@ -9399,7 +9399,88 @@ function drBloat(self, p, f, m, i)
         3,
         1
     )
-    local ____temp_57 = cx + 4
+    p(
+        _G,
+        A0,
+        cx + 6,
+        __ADD(7, by),
+        13,
+        10
+    )
+    p(
+        _G,
+        A1,
+        cx + 7,
+        __ADD(8, by),
+        11,
+        8
+    )
+    do
+        local k = 0
+        while k < 3 do
+            p(
+                _G,
+                YL,
+                cx + 8 + k * 4,
+                __ADD(9, by),
+                2,
+                6
+            )
+            k = k + 1
+        end
+    end
+    p(
+        _G,
+        A3,
+        cx + 7,
+        __ADD(8, by),
+        11,
+        1
+    )
+    for ____, sx2 in ipairs({cx + 8, cx + 12, cx + 16}) do
+        p(
+            _G,
+            A0,
+            sx2,
+            __ADD(4, by),
+            2,
+            4
+        )
+        p(
+            _G,
+            RV,
+            sx2,
+            __ADD(4, by),
+            1,
+            2
+        )
+    end
+    local h = fist(
+        _G,
+        cx + 12,
+        __ADD(20, b),
+        aF,
+        S1,
+        S2,
+        S3
+    )
+    p(
+        _G,
+        A1,
+        h.x - 3,
+        h.y - 7,
+        6,
+        4
+    )
+    p(
+        _G,
+        A3,
+        h.x - 3,
+        h.y - 7,
+        6,
+        1
+    )
+    local ____temp_57 = cx + 3
     local ____temp_56
     if m == "atk" then
         ____temp_56 = ({0, 2, 2, 1})[__IX(i)]
@@ -9407,7 +9488,7 @@ function drBloat(self, p, f, m, i)
         ____temp_56 = 0
     end
     local hx = ____temp_57 + ____temp_56
-    local hy = __ADD(1, by)
+    local hy = by
     p(
         _G,
         S1,
@@ -9509,87 +9590,6 @@ function drBloat(self, p, f, m, i)
         hx - 6,
         __ADD(hy, 9),
         12,
-        1
-    )
-    p(
-        _G,
-        A0,
-        cx + 6,
-        __ADD(7, by),
-        13,
-        10
-    )
-    p(
-        _G,
-        A1,
-        cx + 7,
-        __ADD(8, by),
-        11,
-        8
-    )
-    do
-        local k = 0
-        while k < 3 do
-            p(
-                _G,
-                YL,
-                cx + 8 + k * 4,
-                __ADD(9, by),
-                2,
-                6
-            )
-            k = k + 1
-        end
-    end
-    p(
-        _G,
-        A3,
-        cx + 7,
-        __ADD(8, by),
-        11,
-        1
-    )
-    for ____, sx2 in ipairs({cx + 8, cx + 12, cx + 16}) do
-        p(
-            _G,
-            A0,
-            sx2,
-            __ADD(4, by),
-            2,
-            4
-        )
-        p(
-            _G,
-            RV,
-            sx2,
-            __ADD(4, by),
-            1,
-            2
-        )
-    end
-    local h = fist(
-        _G,
-        cx + 12,
-        __ADD(20, b),
-        aF,
-        S1,
-        S2,
-        S3
-    )
-    p(
-        _G,
-        A1,
-        h.x - 3,
-        h.y - 7,
-        6,
-        4
-    )
-    p(
-        _G,
-        A3,
-        h.x - 3,
-        h.y - 7,
-        6,
         1
     )
 end
