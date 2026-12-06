@@ -1227,11 +1227,11 @@ const ENEMY={
   crawler:{name:'爬行者',hp:9,dmg:1.2,spd:7,atk:1,range:14,gold:1,desc:'戴着防毒面具、背着罐子贴地爬行的光头感染者，个子矮，常被忽略。第 2 夜开始出现。'},
   spitter:{name:'喷吐者',hp:38,dmg:4,spd:12,atk:2.2,range:110,gold:6,elite:true,ranged:true,desc:'【精英】肩背鼓起发光的酸液大囊，远远吐出腐蚀酸液，溅射一片，也会隔着距离腐蚀壁垒。 【技能·腐蚀酸雨】随机喷出一串酸液弹，落地形成冒泡的酸池，持续腐蚀站在里面的人。第 5 夜开始出现。'},
   brute:{name:'铁甲暴尸',hp:90,dmg:8,spd:10,atk:1.6,range:22,gold:10,elite:true,armor:.3,desc:'【精英】戴尖刺骑士头盔、披钢护肩的大肚巨尸，受到的伤害降低 30%，一拳能砸倒好几个人。 【技能·暴怒咆哮】随机震天咆哮，击退并震晕前方的人，自身狂暴，攻速和移速提升。第 7 夜开始出现。'},
-  king:{name:'尸山巨人',hp:4200,dmg:14,spd:5,atk:1.4,range:40,gold:200,boss:true,desc:'背生骨刺、肩扛巨大肉瘤的绿皮巨怪，一巴掌能拍翻一片。 【技能·骨刺地狱】怒吼砸地，三道骨刺从地下依次破土而出向前蔓延，刺伤并定住沿途的人。第 10 夜现身。'},
+  king:{name:'尸山巨人',hp:4200,dmg:14,spd:5,atk:1.4,range:40,gold:200,boss:true,desc:'背生骨刺、肩扛巨大肉瘤的绿皮巨怪，一巴掌能拍翻一片。 【技能·骨刺地狱】怒吼砸地，三道骨刺从地下依次破土而出向前蔓延，刺伤并定住沿途的人。第 10 夜现身，困难与噩梦难度后期会成群出现。'},
   miner:{name:'矿工爬尸',hp:12,dmg:1.6,spd:11,atk:.9,range:14,gold:1,desc:'戴着头灯矿盔、背着氧气包的爬行感染者，贴地爬得比普通爬行者快，头灯在黑夜里一闪一闪。第 3 夜开始出现。'},
   hazmat:{name:'防化尸',hp:16,dmg:2,spd:13,atk:1,range:18,gold:2,desc:'穿着破烂防化服、戴防毒面具的感染者，背着毒罐。死亡时毒罐破裂，留下一小片毒雾，持续伤害靠近的人。第 4 夜开始出现。'},
   toxic:{name:'毒罐重甲尸',hp:70,dmg:5,spd:11,atk:1.4,range:20,gold:8,elite:true,armor:.15,desc:'【精英】全身黑色重甲、绿光目镜，背着巨型毒液罐，受到的伤害降低 15%。 【技能·剧毒爆发】随机打开毒罐阀门，在周围喷出一大片剧毒烟雾，持续伤害范围内的人。第 6 夜开始出现。'},
-  ogre:{name:'钢颅巨魔',hp:5200,dmg:16,spd:5.5,atk:1.5,range:40,gold:250,boss:true,desc:'戴铆钉钢盔、扛巨型钢护肩的绿皮巨魔，背后插满骨刺，缠着绷带的拳头能把墙砸穿。 【技能·裂地重踏】高高跃起砸向地面，落点一大片人被震飞、震晕。最后一夜现身。'},
+  ogre:{name:'钢颅巨魔',hp:5200,dmg:16,spd:5.5,atk:1.5,range:40,gold:250,boss:true,desc:'戴铆钉钢盔、扛巨型钢护肩的绿皮巨魔，背后插满骨刺，缠着绷带的拳头能把墙砸穿。 【技能·裂地重踏】高高跃起砸向地面，落点一大片人被震飞、震晕。普通难度第 12 夜、困难与噩梦难度的后期夜晚现身。'},
 };
 const TT={
   gun:{name:'机枪塔',cost:80,range:300,desc:'沙袋掩体里的机枪，远程单体连射，地面空中都能打。升级：双管 → 四管。'},
@@ -1292,9 +1292,12 @@ const DIFF={
   normal:{mut:0.045,name:'普通',col:'#46e0e8',hp:1,dmg:1,cnt:1,spd:1,elite:1,gold:1,kg:1,fence:1,rew:1,desc:'共 12 夜。标准体验。'},
   hard:{mut:0.065,name:'困难',col:'#ffb040',hp:1.25,dmg:1.2,cnt:1.25,spd:1.06,elite:1.6,gold:1,kg:.85,fence:.85,rew:1.3,desc:'共 15 夜。敌人血更厚、打得更疼、数量更多，精英更常见；击杀金币更少。芯片奖励 ×1.3。'},
   hell:{mut:0.09,name:'噩梦',col:'#ff5a4a',hp:1.6,dmg:1.4,cnt:1.5,spd:1.12,elite:2.4,gold:.9,kg:.75,fence:.75,rew:1.8,desc:'共 20 夜。尸潮铺天盖地、更快更狠，精英成群，城墙更薄、金币更少。芯片奖励 ×1.8。'}};
-const LVN={easy:10,normal:12,hard:15,hell:20},maxLv=d=>LVN[d||(G&&G.diff)||SAVE.diff]||12,isBossL=(L,d)=>L===maxLv(d)||L%10===0;
-// 第 10 夜：尸山巨人；最后一夜：钢颅巨魔（简单难度第 10 夜即最后一夜，两只都会出现）
-const bossOf=(L,d)=>{const ml=maxLv(d),o=[];if(L===10&&L!==ml)o.push('king');if(L===ml){if(ml===10)o.push('king');o.push('ogre');}else if(L%10===0&&L!==10)o.push('ogre');return o;};
+const LVN={easy:10,normal:12,hard:15,hell:20},maxLv=d=>LVN[d||(G&&G.diff)||SAVE.diff]||12;
+// 各难度的 Boss 夜与出场名单：简单只来一只；困难、噩梦会来多只
+const BOSSES={easy:{10:['king']},normal:{10:['king'],12:['ogre']},hard:{10:['king','king'],15:['ogre','king']},hell:{10:['king','ogre'],15:['ogre','king'],20:['ogre','king','ogre']}};
+const bossOf=(L,d)=>((BOSSES[d||(G&&G.diff)||SAVE.diff]||BOSSES.normal)[L]||[]).slice();
+const isBossL=(L,d)=>bossOf(L,d).length>0;
+const bossNames=(L,d)=>{const n={},o=[];for(const t of bossOf(L,d)){if(!n[t]){n[t]=0;o.push(t);}n[t]++;}return o.map(t=>ENEMY[t].name+(n[t]>1?` ×${n[t]}`:'')).join('、');};
 const waveTotal=(L,dd)=>Math.round(20*Math.pow(1.5,Math.min(L,10)-1)*(1+.1*Math.max(0,L-10))*DR(dd.cnt,L));
 const DK=['easy','normal','hard','hell'],DF=()=>DIFF[(G&&G.diff)||SAVE.diff]||DIFF.normal;
 // 前两夜难度效果逐步生效（第 1 夜 50%、第 2 夜 75%、第 3 夜起 100%），避免一开局就卡死
@@ -1310,7 +1313,7 @@ function genLevel(L){
       ev.push({t:t+Math.random()*2.5,type,lane:(Math.random()*5)|0});
     }
   }
-  bossOf(L).forEach((t,k)=>ev.push({t:13+k*32,type:t,lane:2}));
+  bossOf(L).forEach((t,k)=>ev.push({t:13+k*26,type:t,lane:[2,1,3][k%3]}));
   return ev.sort((a,b)=>a.t-b.t);
 }
 
@@ -1958,16 +1961,16 @@ function drawSelectUI(){
   const lg=ML>12?4:6,lw=Math.min(40,Math.floor((c.w-60)/ML)-lg),lx0=c.x+c.w/2-(lw*ML+lg*(ML-1))/2;
   for(let i0=1;i0<=ML;i0++){const i=i0;const x=lx0+(i-1)*(lw+lg);uChip('lv'+i,`${i}`,x,y,lw,34,()=>{pickL=i;},i===pickL,UC.cyan,UC.ink,16,i>SAVE.maxL);}
   y+=44;
-  const L=pickL,dd=DIFF[SAVE.diff],total=waveTotal(L,dd),kinds=['rat'];if(L>=2)kinds.push('runner','crawler');if(L>=3)kinds.push('beetle');if(L>=4)kinds.push('crow');if(L>=5)kinds.push('spitter');if(L>=3)kinds.push('miner');if(L>=4)kinds.push('hazmat');if(L>=6)kinds.push('toxic');if(L>=7)kinds.push('brute');for(const t of bossOf(L,SAVE.diff))kinds.push(t);
+  const L=pickL,dd=DIFF[SAVE.diff],total=waveTotal(L,dd),kinds=['rat'];if(L>=2)kinds.push('runner','crawler');if(L>=3)kinds.push('beetle');if(L>=4)kinds.push('crow');if(L>=5)kinds.push('spitter');if(L>=3)kinds.push('miner');if(L>=4)kinds.push('hazmat');if(L>=6)kinds.push('toxic');if(L>=7)kinds.push('brute');for(const t of bossOf(L,SAVE.diff))if(!kinds.includes(t))kinds.push(t);
   const bw=640,bh=196,bxx=c.x+(c.w-bw)/2;uFrame(bxx,y,bw,bh,UC.dark);
   uFont(17);const p1=`第 ${L} 夜 · `,p3=` · 预计尸潮约 ${total} 只`,w1=ctx.measureText(p1).width,w2=ctx.measureText(dd.name).width,w3=ctx.measureText(p3).width,sx=bxx+bw/2-(w1+w2+w3)/2;
   uText(p1,sx,y+18,UC.gold,17);uText(dd.name,sx+w1,y+18,dd.col,17);uText(p3,sx+w1+w2,y+18,UC.gold,17);
   uText(dd.desc,bxx+bw/2,y+40,UC.muted,13,'center');
-  const n=kinds.length,cw=66,cg=8,cx0=bxx+bw/2-(cw*n+cg*(n-1))/2;
+  const n=kinds.length,cg=n>9?5:8,cw=Math.min(66,Math.floor((640-20)/n)-cg),cx0=bxx+bw/2-(cw*n+cg*(n-1))/2;
   kinds.forEach((t,i)=>{const x=cx0+i*(cw+cg);uFrame(x,y+54,cw,54,'#262d34');let img=trimC(SPR[t].idle[0].c);if(!SAVE.seen[t])img=darkOf(img);uMini(img,x+1,y+55,cw-2,52,true,t==='king'||t==='ogre'?1:2);
     uText(SAVE.seen[t]?ENEMY[t].name:'？？？',x+cw/2,y+118,UC.muted,12,'center');});
   uPara(isBossL(L,SAVE.diff)?bossLine(L,SAVE.diff):BANTER[clamp(L,1,BANTER.length)-1],bxx+16,y+132,bw-32,UC.muted,14,20,'center');
-  if(isBossL(L,SAVE.diff))uText(`警告：${bossOf(L,SAVE.diff).map(t=>ENEMY[t].name).join('、')}将在今夜出现！`,bxx+bw/2,y+176,'#ff5a4a',14,'center');
+  if(isBossL(L,SAVE.diff))uText(`警告：${bossNames(L,SAVE.diff)}将在今夜出现！`,bxx+bw/2,y+176,'#ff5a4a',14,'center');
   y+=bh+12;
   const b1=190,b2=150,b3=150,gap=10,tx=c.x+c.w/2-(b1+b2+b3+gap*2)/2;
   uBtn('bStart',`出发 · 第 ${pickL} 夜`,tx,y,b1,40,()=>startLevel(pickL));
@@ -2705,7 +2708,7 @@ function draw(){
   ctx.setTransform(S,0,0,S,OX,OY);
   const king=G.enemies.find(e=>e.boss);
   if(king){P('#05080a',384,72,400,12);P('#3a0a0a',386,74,396,8);P('#ff3a3a',386,74,396*king.hp/king.maxhp,8);P('rgba(255,255,255,.3)',386,74,396*king.hp/king.maxhp,2);
-    txt(ENEMY[king.kind].name,584,94,'#ffb040',14,'center');}
+    {const nb=G.enemies.filter(e=>e.boss&&!e.dead).length;txt(ENEMY[king.kind].name+(nb>1?`（还有 ${nb-1} 只 Boss）`:''),584,94,'#ffb040',14,'center');}}
   if(G.banter>0){ctx.globalAlpha=Math.min(1,G.banter);P('rgba(5,8,10,.9)',354,FIELD_T+10,460,28);P('#ff3a3a',354,FIELD_T+10,4,28);
     txt(banter(G.L),584,FIELD_T+24,'#e6eef0',15,'center');ctx.globalAlpha=1;}
   if(G.armed)txt('点击战场，标定炮击点',584,FIELD_T+56,'#ff5a4a',16,'center');
