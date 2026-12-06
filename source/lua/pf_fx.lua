@@ -192,4 +192,35 @@ function FX.downs(src, a, b)
   return o
 end
 
+-- inner(c, T): 内部轮廓——相邻色块亮度差大于 T 时，把较暗一侧的像素压暗成轮廓线（忽略 1 像素的小斑点）
+function FX.inner(c, T)
+  if not c.px then return c end
+  local w, h, s = c.width, c.height, c.px
+  local function L(v) return (((v >> 16) & 255) + ((v >> 8) & 255) + (v & 255)) / 3 end
+  local function at(x, y) if x < 0 or y < 0 or x >= w or y >= h then return 0 end return s[y * w + x + 1] or 0 end
+  local function solid(x, y, v)
+    local n, lv = 0, L(v)
+    for _, d in ipairs({{1,0},{-1,0},{0,1},{0,-1}}) do local u = at(x + d[1], y + d[2]); if u ~= 0 and math.abs(L(u) - lv) < 18 then n = n + 1 end end
+    return n >= 2
+  end
+  local mark = {}
+  for k, v in pairs(s) do
+    if v ~= 0 and (v >> 24) > 128 then
+      local i = k - 1; local x, y = i % w, i // w; local lp = L(v)
+      if lp > 26 then
+        for _, d in ipairs({{1,0},{-1,0},{0,1},{0,-1}}) do
+          local u = at(x + d[1], y + d[2])
+          if u ~= 0 and L(u) - lp > T and solid(x + d[1], y + d[2], u) and solid(x, y, v) then mark[k] = true; break end
+        end
+      end
+    end
+  end
+  for k in pairs(mark) do
+    local v = s[k]; local r, g, b = (v >> 16) & 255, (v >> 8) & 255, v & 255
+    r = (r * 30 + 9 * 70) // 100; g = (g * 30 + 11 * 70) // 100; b = (b * 30 + 14 * 70) // 100
+    s[k] = (v & 0xFF000000) | (r << 16) | (g << 8) | b
+  end
+  return c
+end
+
 return FX

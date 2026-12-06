@@ -674,7 +674,7 @@ const WALK_P=[{fb:-3,ff:3,lb:0,lf:0,bob:0,sw:1},{fb:0,ff:0,lb:2,lf:0,bob:-1,sw:0
 const CHEER_P=[0,-1,-2,-1].map(b=>({fb:-1,ff:1,lb:0,lf:0,bob:b,sw:0}));
 const ATK_P={fb:-2,ff:2,lb:0,lf:0,bob:0,sw:0};
 function frames(w,h,ox,oy,ax,ay,draw,walk=WALK_P,walkMode='walk',opt){
-  const F=(f,m,i)=>{let c=mk(w,h,ox,oy,p=>draw(p,f,m,i));
+  const F=(f,m,i)=>{let c=mk(w,h,ox,oy,p=>draw(p,f,m,i));if(opt&&opt.ic)PF_inner(c,opt.ic);
     if(opt&&opt.hi){const R=opt.hi,c0=c;c=hiOf(c,R);PF_free(c0);if(opt.hd){const x=c.getContext('2d');
       opt.hd((col,X,Y,Wd=1,Ht=1)=>{x.fillStyle=col;x.fillRect(Math.round((X+ox)*R),Math.round((Y+oy)*R),Math.max(1,Math.round(Wd*R)),Math.max(1,Math.round(Ht*R)));},f,m,i);}}
     const o={c,w:whiteOf(c)};if(opt&&opt.mg)o.g=tint(c,'#8dff52');return o;};
@@ -697,14 +697,14 @@ function initSPR(){SPR={};
   SPR.cow1=frames(72,52,6,6,31,49,drCar1,WALK_P,'walk',{hi:2});sprDone('cow1');
   SPR.cow2=frames(72,52,6,6,33,49,drCar2,WALK_P,'walk',{hi:2});sprDone('cow2');
   SPR.cow3=frames(98,62,6,12,36,57,drCar3,WALK_P,'walk',{hi:2});sprDone('cow3');
-  SPR.rat=frames(52,52,6,6,23,50,drZomb,WALK_P,'walk',{mg:1});sprDone('rat');
-  SPR.beetle=frames(68,56,6,6,28,50,drBloat,WALK_P,'walk',{hi:2,mg:1});sprDone('beetle');
-  SPR.crow=frames(64,48,6,8,30,38,drVult,IDLE_P,'idle',{mg:1});sprDone('crow');
-  SPR.king=frames(170,176,12,22,79,162,drBoss,WALK_P,'walk',{hi:2});sprDone('king');
-  SPR.runner=frames(52,52,6,6,23,50,drRunner,WALK_P,'walk',{mg:1});sprDone('runner');
-  SPR.crawler=frames(56,40,6,6,30,38,drCrawl,WALK_P,'walk',{mg:1});sprDone('crawler');
-  SPR.spitter=frames(52,52,6,6,23,50,drSpit,WALK_P,'walk',{mg:1});sprDone('spitter');
-  SPR.brute=frames(70,58,6,6,30,52,drBrute,WALK_P,'walk',{hi:2,mg:1});sprDone('brute');
+  SPR.rat=frames(52,52,6,6,23,50,drZomb,WALK_P,'walk',{mg:1,ic:26});sprDone('rat');
+  SPR.beetle=frames(68,56,6,6,28,50,drBloat,WALK_P,'walk',{hi:2,mg:1,ic:26});sprDone('beetle');
+  SPR.crow=frames(64,48,6,8,30,38,drVult,IDLE_P,'idle',{mg:1,ic:26});sprDone('crow');
+  SPR.king=frames(170,176,12,22,79,162,drBoss,WALK_P,'walk',{hi:2,ic:26});sprDone('king');
+  SPR.runner=frames(52,52,6,6,23,50,drRunner,WALK_P,'walk',{mg:1,ic:26});sprDone('runner');
+  SPR.crawler=frames(56,40,6,6,30,38,drCrawl,WALK_P,'walk',{mg:1,ic:26});sprDone('crawler');
+  SPR.spitter=frames(52,52,6,6,23,50,drSpit,WALK_P,'walk',{mg:1,ic:26});sprDone('spitter');
+  SPR.brute=frames(70,58,6,6,30,52,drBrute,WALK_P,'walk',{hi:2,mg:1,ic:26});sprDone('brute');
 }
 const TM=[.85,1.15,1.9],TS=[.95,1,1.05],MZ=[[15.5,12],[13.5,11.5],[17.5,20]].map(a=>[a[0]*SC,a[1]*SC]);
 const ANIM={

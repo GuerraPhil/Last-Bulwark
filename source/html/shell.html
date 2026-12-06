@@ -45,6 +45,15 @@ function _downs(src,a,b){const w=src.width,h=src.height,W2=Math.ceil(w*b/a),H2=M
     D[oy*W2+xo]=best;}}
   ox.putImageData(id,0,0);return o;}
 function PF_downs(c,a,b){return _downs(c,a,b);}
+function _inner(c,T){const w=c.width,h=c.height,x2=c.getContext('2d'),id=x2.getImageData(0,0,w,h),s=new Uint32Array(id.data.buffer);
+  const L=v=>((v&255)+((v>>8)&255)+((v>>16)&255))/3,at=(x,y)=>x<0||y<0||x>=w||y>=h?0:s[y*w+x],op=v=>(v>>>24)>128;
+  const solid=(x,y,v)=>{let n=0;const lv=L(v);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=at(x+dx,y+dy);if(op(u)&&Math.abs(L(u)-lv)<18)n++;}return n>=2;};
+  const mark=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=s[y*w+x];if(!op(v))continue;const lp=L(v);if(lp<=26)continue;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=at(x+dx,y+dy);if(op(u)&&L(u)-lp>T&&solid(x+dx,y+dy,u)&&solid(x,y,v)){mark.push(y*w+x);break;}}}
+  for(const k of mark){const v=s[k];let r=v&255,g=(v>>8)&255,b=(v>>16)&255;r=((r*30+9*70)/100)|0;g=((g*30+11*70)/100)|0;b=((b*30+14*70)/100)|0;s[k]=(v&0xFF000000)|(b<<16)|(g<<8)|r;}
+  x2.putImageData(id,0,0);return c;}
+function PF_inner(c,t){return _inner(c,t);}
+
 
 function _bevel(c){const x=c.getContext('2d'),w=c.width,h=c.height,id=x.getImageData(0,0,w,h),d=id.data,s=new Uint8ClampedArray(d);
   const isOl=i=>s[i+3]<200||(s[i]<24&&s[i+1]<26&&s[i+2]<30);
