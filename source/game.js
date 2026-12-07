@@ -1617,7 +1617,7 @@ function update(dt){
       if(d>reach)steer(u,dx,dy+(d>reach*2?u.ofs:u.ofs*.4),u.spd,dt);
       else{halt(u);if(u.cd<=0){u.cd=u.atk;u.face=dx>=0?1:-1;startAtk(u,t);}}
     }else steer(u,1,clamp((u.ly-u.y)/60,-.4,.4),u.spd,dt);
-    if(u.x>W+30){u.dead=true;continue;} u.y=clamp(u.y,FIELD_T+24,FIELD_B-6);
+    if(u.x>W+30){u.dead=true;continue;} u.y=clamp(u.y,minY(u),FIELD_B-6);
   }
   const sf=G.slow>0?.4:1;
   for(const e of G.enemies){ if(e.dead)continue; const A=ANIM[e.kind];
@@ -1637,7 +1637,7 @@ function update(dt){
       else{halt(e);if(e.cd<=0){e.cd=e.atk;e.face=dx>=0?1:-1;startAtk(e,t);}}
     }else if(e.x>stopX)steer(e,-1,0,sp,dt);
     else{halt(e);if(e.cd<=0){e.cd=e.atk;e.face=-1;startAtk(e,'fence');}}
-    e.y=clamp(e.y,FIELD_T+24,FIELD_B-6);
+    e.y=clamp(e.y,minY(e),FIELD_B-6);
   }
   separate(dt);
   updTurrets(dt);updRockets(dt);updShells(dt);
@@ -2457,6 +2457,8 @@ function drawInfo(){if(!infoValid())return;const m=infoRect(),I=G.info;
     P('#05080a',b.x-1,b.y-1,b.w+2,b.h+2);P(col,b.x,b.y,b.w,b.h);P('rgba(255,255,255,.1)',b.x,b.y,b.w,2);txt(label,b.x+b.w/2,b.y+b.h/2,ok?'#e6eef0':'#6a747e',13,'center');}}
 // ====== 站位分散：同阵营（以及敌我之间较弱）互相推开，避免叠在一起 ======
 const AB=Array.from({length:BW*BH},()=>[]);
+// 角色脚底最高能到的位置：保证整个身体（含飞行高度）都在顶栏下面，不被 UI 挡住
+function minY(o){if(o.mny===undefined){const SP=SPR[o.sk||o.kind];o.mny=FIELD_T+4+(SP?SP.ay*K*(SP.sc||1):40)+(o.fly?27*SC:0);}return o.mny;}
 const sepR=o=>Math.max(7,ANIM[o.kind].sh*SC*.72);
 function separate(dt){const all=[];for(const u of G.units)if(!u.dead)all.push(u);for(const e of G.enemies)if(!e.dead&&!(e.hop>0))all.push(e);fill(AB,all);
   const k=Math.min(1,dt*10);
@@ -2466,7 +2468,7 @@ function separate(dt){const all=[];for(const u of G.units)if(!u.dead)all.push(u)
       const dx=o.x-v.x,dy=(o.y-v.y)*1.4,d=hyp(dx,dy);if(d>=mn)continue;
       if(d<.01){const a=(o.seed*7.3)%6.283;px+=Math.cos(a)*mn*.5;py+=Math.sin(a)*mn*.5;continue;}
       const f=(mn-d)/d*.5*(v.boss&&!o.boss?1.6:o.boss&&!v.boss?.25:1);px+=dx*f;py+=dy*f/1.4*1.3;}
-    if(px||py){o.x+=clamp(px,-6,6)*k;o.y=clamp(o.y+clamp(py,-6,6)*k,FIELD_T+24,FIELD_B-6);}}}
+    if(px||py){o.x+=clamp(px,-6,6)*k;o.y=clamp(o.y+clamp(py,-6,6)*k,minY(o),FIELD_B-6);}}}
 // 平台输入入口（逻辑坐标）
 function uiP(x,y){const z=GUI.uz||1;return{x:(x-W/2)/z+W/2,y:(y-H/2)/z+H/2};}
 function GAME_down(x,y){const p={x,y};if(uiActive()){uiDown(uiP(x,y));return;}gameDown(p);}
