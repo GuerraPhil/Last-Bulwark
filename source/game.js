@@ -1476,6 +1476,7 @@ function mkEnt(kind,x,y,face,spd){return{kind,x,y,ly:y,ofs:rand(-14,14),seed:Mat
 function spawnUnit(type,r,tier=1){
   if(G.units.length>=400) return;
   sfx('spawn',.5,.25);
+  if(!SAVE.seen['u_'+type+tier]){SAVE.seen['u_'+type+tier]=1;if(type!=='chick'||tier>1)toast(`新角色：<b>${tier} 级${UNIT[type].cn}</b>（已收录图鉴）`);}
   const d=UNIT[type],tm=TM[tier-1],gt=1+.01*GT('g_'+type),hm=(1+0.15*T('hp'))*tm*(1+.12*B('hp'))*gt,dm=(1+0.15*T('dmg'))*tm*(1+.12*B('dmg'))*gt,y=rowY(r)+rand(-26,26);
   G.units.push(Object.assign(mkEnt(type,SPAWN_X+rand(0,22),y,1,d.spd),{sk:type+tier,tier,hp:d.hp*hm,dmg:d.dmg*dm,range:d.range*(tier===3&&d.ranged?1.25:1),spd:d.spd*TS[tier-1]*(1+.1*B('move'))*rand(.9,1.1),atk:d.atk/(1+.1*B('atk')),
     air:d.air,ranged:d.ranged,knock:d.knock,cd:rand(0,.5),rt:0,tgt:null}));
@@ -2075,7 +2076,7 @@ function hideAll(){GUI.screen=null;GUI.press=null;}
 function show(id){GUI.screen=id;GUI.scrollY=0;GUI.press=null;GUI.codexFi=0;GUI.pcw=0;GUI.pch=0;}
 function goMenu(){state='menu';ENDLESS=false;TUTP=false;G=null;drag=null;show('menu');}
 const hasProg=()=>!!(SAVE.battle||SAVE.camp||SAVE.maxL>1||SAVE.seeds>0||Object.keys(SAVE.tal).some(k=>SAVE.tal[k]>0));
-function newGame(){const k=DEF();for(const f of ['ach','seen','st','opt','tp','gtal','endBest'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
+function newGame(){const k=DEF();for(const f of ['ach','seen','seenV','st','opt','tp','gtal','endBest'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
 function toast(html){GUI.toastQ.push(html);}
 function tickToast(dt){
   if(GUI.toastT>0){GUI.toastT-=dt;if(GUI.toastT<=0)GUI.toastCur=null;}
@@ -2245,12 +2246,16 @@ const trimC=c=>{if(!trimCache.has(c))trimCache.set(c,trim(c));return trimCache.g
 const darkOf=c=>{if(!darkCache.has(c))darkCache.set(c,tint(c,'#05080a'));return darkCache.get(c);};
 const spdTag=v=>v>=45?'极快':v>=28?'快':v>=17?'中等':v>=10?'慢':'极慢';
 // 开发阶段：图鉴全部显示（正式发布前改为 false，恢复按解锁/遭遇收录）
-const DEV_CODEX_ALL=true;
+const DEV_CODEX_ALL=false;
+// 我方角色按等级记录是否在战场上出现过（u_<兵种><等级>）
+const uSeen=(t,l)=>!!SAVE.seen['u_'+t+l],uSeenAny=t=>uSeen(t,1)||uSeen(t,2)||uSeen(t,3);
+// 老存档迁移：图鉴改为「出现过才收录」之前已经玩过的玩家，把已解锁兵种视为见过
+function migSeen(){if(SAVE.seenV)return;SAVE.seenV=1;if(st('kills')>0)for(const t of TYPES)if(unlocked(t))for(let l=1;l<=3;l++)SAVE.seen['u_'+t+l]=1;persist();}
 function codexEntries(){
-  if(codexTab==='unit')return TYPES.map(t=>{const u=UNIT[t],ok=DEV_CODEX_ALL||unlocked(t),S1=SPR[t+'1'];const seq=[];for(let l=1;l<=3;l++){const SP=SPR[t+l];for(const f of SP.idle)seq.push(f.c);for(const f of SP.walk)seq.push(f.c);for(const f of SP.walk)seq.push(f.c);for(const f of SP.atk)seq.push(f.c);}
+  if(codexTab==='unit')return TYPES.map(t=>{const u=UNIT[t],ok=DEV_CODEX_ALL||uSeenAny(t),S1=SPR[t+'1'];const seq=[],lvs=[];for(let l=1;l<=3;l++){if(!DEV_CODEX_ALL&&ok&&!uSeen(t,l))continue;lvs.push(l);const SP=SPR[t+l];for(const f of SP.idle)seq.push(f.c);for(const f of SP.walk)seq.push(f.c);for(const f of SP.walk)seq.push(f.c);for(const f of SP.atk)seq.push(f.c);}
     const st3=a=>TM.map(m=>+(a*m).toFixed(1)).join('/');return{name:ok?u.cn:'？？？',
-    desc:ok?u.desc:'在避难所升级「建筑」中解锁。',stats:ok?`1/2/3 级 生命 ${st3(u.hp)} · 攻击 ${st3(u.dmg)} · 移速 ${spdTag(u.spd)}${u.ranged?' · 远程':''}`:'',lock:!ok,
-    seq,ax:S1.ax,ay:S1.ay,k:t==='cow'?.9:1.3,tl:16};});
+    desc:ok?u.desc:'尚未在战场上出现。',stats:ok?`1/2/3 级 生命 ${st3(u.hp)} · 攻击 ${st3(u.dmg)} · 移速 ${spdTag(u.spd)}${u.ranged?' · 远程':''}`:'',lock:!ok,
+    seq,lvs,ax:S1.ax,ay:S1.ay,k:t==='cow'?.9:1.3,tl:16};});
   if(codexTab==='enemy')return ELIST.map(t=>{const e=ENEMY[t],SP=SPR[t],ok=DEV_CODEX_ALL||!!SAVE.seen[t];const seq=[];for(const a of [SP.idle,SP.idle,SP.walk,SP.walk,SP.atk])for(const f of a)seq.push(f.c);return{name:ok?e.name:'？？？',
     desc:ok?e.desc:'尚未遭遇。',stats:ok?`生命 ${e.hp} · 攻击 ${e.dmg} · 移速 ${spdTag(e.spd)}${e.fly?' · 飞行':''}`:'',lock:!ok,flip:true,
     seq,ax:SP.ax,ay:SP.ay,k:t==='king'||t==='ogre'?.45:t==='beetle'||t==='brute'||t==='toxic'?1.05:1.3,fy:t==='crow'?-10:0};});
@@ -2262,19 +2267,22 @@ function drawCodexCard(e,x,y,w){
   const cx=x+(w-136)/2,cy=y+6;uFrame(cx-2,cy-2,140,104,'#262d34');
   ctx.save();ctx.beginPath();ctx.rect(cx,cy,136,100);ctx.clip();
   uRect('#2a323a',cx,cy+84,136,16);uRect('rgba(0,0,0,.35)',cx+48,cy+84,40,3);
-  let img=e.seq[fi%e.seq.length];if(e.lock)img=darkOf(e.seq[0]);
+  let img=e.seq[fi%e.seq.length];
+  if(e.lock){uText('？',cx+68,cy+44,'#3a444e',56,'center');}else{
   const ek=e.k||1,eax=e.ax||0,eay=e.ay||0,rr=img.r||1,iw=img.width*ek/rr,ih=img.height*ek/rr,X=cx+68-eax*ek,Y=cy+86+(e.fy||0)-eay*ek;
   if(e.fit)fitDraw(ctx,img,cx+14,cy+8,108,78,2);
   else if(e.flip){ctx.save();ctx.translate(cx+68,0);ctx.scale(-1,1);ctx.drawImage(img,-eax*ek,Y,iw,ih);ctx.restore();}else ctx.drawImage(img,X,Y,iw,ih);
-  if(e.tur||e.hut||e.tl){const lv=Math.floor((fi%e.seq.length)/(e.tl||6))+1;uRect('#05080a',cx+4,cy+4,40,19);uText(`${lv} 级`,cx+8,cy+14,UC.gold,16);}
+  }
+  if(!e.lock&&(e.tur||e.hut||e.tl)){const li=Math.floor((fi%e.seq.length)/(e.tl||6)),lv=e.lvs?e.lvs[li]||e.lvs[0]:li+1;uRect('#05080a',cx+4,cy+4,40,19);uText(`${lv} 级`,cx+8,cy+14,UC.gold,16);}
   ctx.restore();
   let yy=cy+114;uText(e.name,x+10,yy,e.lock?UC.dim:UC.cyan,20);yy+=15;
   yy+=uPara(e.desc,x+10,yy,w-28,UC.muted,15,21);
   if(e.stats)uPara(e.stats,x+10,yy+3,w-28,e.lock?UC.dim:UC.gold,15,21);
 }
 function drawCodexUI(){
+  migSeen();
   uDim();const c=uCard(1136,524);let y=c.y+34;uTitle('图鉴',c,y);y+=30;
-  const seen=ELIST.filter(t=>DEV_CODEX_ALL||SAVE.seen[t]).length,un=TYPES.filter(t=>DEV_CODEX_ALL||unlocked(t)).length;
+  const seen=ELIST.filter(t=>DEV_CODEX_ALL||SAVE.seen[t]).length,un=TYPES.filter(t=>DEV_CODEX_ALL||uSeenAny(t)).length;
   uText(`已收录：我方 ${un}/4 · 敌方 ${seen}/${ELIST.length} · 炮塔 4/4 · 营房 4/4`,c.x+c.w/2,y,UC.muted,16,'center');y+=18;
   uFont(18);const tws=CTABS.map(([id,nm])=>ctx.measureText(nm).width+34),tot=tws.reduce((a,b)=>a+b,0)+6*(CTABS.length-1);let tx=c.x+c.w/2-tot/2;
   CTABS.forEach(([id,nm],i)=>{uChip('c'+id,nm,tx,y,tws[i],30,()=>{codexTab=id;GUI.scrollY=0;GUI.codexFi=0;},id===codexTab,UC.gold,UC.muted,18);tx+=tws[i]+6;});
