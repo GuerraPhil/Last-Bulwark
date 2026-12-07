@@ -1281,25 +1281,32 @@ const BOSS_LINE='瞭望哨：那是……尸山巨人！所有人上墙！',OGRE
 const bossLine=(L,d)=>bossOf(L,d).includes('ogre')?OGRE_LINE:BOSS_LINE;
 const banter=L=>G&&G.endless?(G.wave%5===0?`第 ${G.wave} 波：地面在震动……Boss 来了！`:`第 ${G.wave} 波尸潮来袭！`+(G.wave%3===0?'守住这一波可以挑选增益。':'')):isBossL(L)?bossLine(L):BANTER[clamp(L,1,BANTER.length)-1];
 const ACH=[
-  {id:'n1',name:'第一夜',desc:'守住第 1 夜',goal:1,stat:'maxWin',rew:3},
-  {id:'n5',name:'坚守者',desc:'守住第 5 夜',goal:5,stat:'maxWin',rew:8},
-  {id:'n10',name:'荒原之王',desc:'击败尸山巨人，守住第 10 夜',goal:10,stat:'maxWin',rew:30},
-  {id:'k100',name:'清道夫',desc:'累计消灭 100 个敌人',goal:100,stat:'kills',rew:3},
-  {id:'k1000',name:'尸潮粉碎者',desc:'累计消灭 1000 个敌人',goal:1000,stat:'kills',rew:10},
-  {id:'k5000',name:'亡潮终结者',desc:'累计消灭 5000 个敌人',goal:5000,stat:'kills',rew:25},
-  {id:'crow',name:'打鸟专家',desc:'累计击落 100 只腐鸦',goal:100,stat:'k_crow',rew:6},
-  {id:'beetle',name:'放气',desc:'累计消灭 200 个臃肿者',goal:200,stat:'k_beetle',rew:6},
-  {id:'lv3',name:'精英营房',desc:'把一座营房升到 3 级',goal:1,stat:'hut3',rew:4},
-  {id:'full',name:'满员避难所',desc:'12 个地基全部建满营房',goal:12,stat:'hutMax',rew:5},
-  {id:'tur5',name:'钢铁防线',desc:'同时拥有 5 座炮塔',goal:5,stat:'turMax',rew:6},
-  {id:'tri',name:'火力全开',desc:'同时拥有三种不同的炮塔',goal:3,stat:'turKinds',rew:6},
-  {id:'quad',name:'军火商',desc:'同时拥有四种炮塔',goal:4,stat:'turKinds',rew:10},
-  {id:'tur3',name:'满级火力',desc:'把一座炮塔升到 3 级',goal:1,stat:'tur3',rew:4},
-  {id:'army',name:'人海战术',desc:'战场上同时有 150 名我军',goal:150,stat:'armyMax',rew:5},
-  {id:'perfect',name:'毫发无伤',desc:'第 3 夜及以后，壁垒满耐久守住一夜',goal:1,stat:'perfect',rew:8},
-  {id:'strike',name:'精准炮击',desc:'一发迫击炮消灭 10 个敌人',goal:10,stat:'strikeMax',rew:5},
-  {id:'elite',name:'精英猎手',desc:'累计消灭 50 个精英怪',goal:50,stat:'k_elite',rew:8},
-  {id:'tal',name:'全面武装',desc:'累计购买 20 级避难所升级',goal:20,stat:'talSum',rew:8},
+  {id:'n1',name:'第一夜',desc:'守住第 1 夜',goal:1,stat:'maxWin',rew:1},
+  {id:'n5',name:'坚守者',desc:'守住第 5 夜',goal:5,stat:'maxWin',rew:1},
+  {id:'n10',name:'荒原之王',desc:'击败尸山巨人，守住第 10 夜',goal:10,stat:'maxWin',rew:2},
+  {id:'k100',name:'清道夫',desc:'累计消灭 100 个敌人',goal:100,stat:'kills',rew:1},
+  {id:'k1000',name:'尸潮粉碎者',desc:'累计消灭 1000 个敌人',goal:1000,stat:'kills',rew:1},
+  {id:'k5000',name:'亡潮终结者',desc:'累计消灭 5000 个敌人',goal:5000,stat:'kills',rew:2},
+  {id:'crow',name:'打鸟专家',desc:'累计击落 100 只腐鸦',goal:100,stat:'k_crow',rew:1},
+  {id:'beetle',name:'放气',desc:'累计消灭 200 个臃肿者',goal:200,stat:'k_beetle',rew:1},
+  {id:'lv3',name:'精英营房',desc:'把一座营房升到 3 级',goal:1,stat:'hut3',rew:1},
+  {id:'full',name:'满员避难所',desc:'12 个地基全部建满营房',goal:12,stat:'hutMax',rew:1},
+  {id:'tur5',name:'钢铁防线',desc:'同时拥有 5 座炮塔',goal:5,stat:'turMax',rew:1},
+  {id:'tri',name:'火力全开',desc:'同时拥有三种不同的炮塔',goal:3,stat:'turKinds',rew:1},
+  {id:'quad',name:'军火商',desc:'同时拥有四种炮塔',goal:4,stat:'turKinds',rew:1},
+  {id:'tur3',name:'满级火力',desc:'把一座炮塔升到 3 级',goal:1,stat:'tur3',rew:1},
+  {id:'army',name:'人海战术',desc:'战场上同时有 150 名我军',goal:150,stat:'armyMax',rew:1},
+  {id:'perfect',name:'毫发无伤',desc:'第 3 夜及以后，壁垒满耐久守住一夜',goal:1,stat:'perfect',rew:1},
+  {id:'strike',name:'精准炮击',desc:'一发迫击炮消灭 10 个敌人',goal:10,stat:'strikeMax',rew:1},
+  {id:'elite',name:'精英猎手',desc:'累计消灭 50 个精英怪',goal:50,stat:'k_elite',rew:1},
+  {id:'tal',name:'全面武装',desc:'累计购买 20 级避难所升级',goal:20,stat:'talSum',rew:1},
+  {id:'e10',name:'亡潮初涉',desc:'无尽模式撑过 10 波',goal:10,stat:'endWave',rew:1},
+  {id:'e25',name:'不灭壁垒',desc:'无尽模式撑过 25 波',goal:25,stat:'endWave',rew:2},
+  {id:'e50',name:'永夜守望',desc:'无尽模式撑过 50 波',goal:50,stat:'endWave',rew:3},
+  {id:'eh15',name:'噩梦长夜',desc:'噩梦难度的无尽模式撑过 15 波',goal:15,stat:'endWaveHell',rew:2},
+  {id:'ekill',name:'血肉磨坊',desc:'一局无尽模式消灭 1500 个敌人',goal:1500,stat:'endKillRun',rew:1},
+  {id:'ewaves',name:'百战老兵',desc:'无尽模式累计撑过 100 波',goal:100,stat:'endWaves',rew:1},
+  {id:'eboss',name:'屠巨者',desc:'无尽模式累计击败 10 只 Boss',goal:10,stat:'endBoss',rew:2},
 ];
 
 // ====== 关卡生成 ======
@@ -1353,8 +1360,9 @@ function genWave(n,t0){const ev=[],dd=DF(),total=Math.round((14+n*5+Math.pow(n,1
   return ev.sort((a,b)=>a.t-b.t);}
 const endDiff=()=>DIFF[SAVE.endDiff]?SAVE.endDiff:'normal',endBest=d=>(SAVE.endBest&&SAVE.endBest[d||endDiff()])||0;
 function startEndless(){startLevel(1,false,true);}
-function nextWave(){G.wave++;G.L=G.wave;G.events=genWave(G.wave,G.t+6);G.evI=0;G.total=G.events.length;G.banter=4;sfx('start',.6);
+function nextWave(){G.wave++;endStat();G.L=G.wave;G.events=genWave(G.wave,G.t+6);G.evI=0;G.total=G.events.length;G.banter=4;sfx('start',.6);
   if(G.wave%3===1&&G.wave>1){buffOpts=rollBuffs();if(buffOpts.length){state='buffing';show('buff');}}}
+function endStat(){const w=G.wave-1;stMax('endWave',w);if(G.diff==='hell')stMax('endWaveHell',w);stMax('endKillRun',G.kills);if(w>(G.stW||0)){stAdd('endWaves',w-(G.stW||0));G.stW=w;}checkAch();}
 // ====== 新手教学 ======
 const TUT=[
   {tap:1,who:'旁白',text:'核冬之后第七年。沙暴里传来连成一片的低吼——亡潮又来了。你是第七避难所新上任的守备长，身后是三百多名幸存者。'},
@@ -1412,7 +1420,7 @@ const achVal=a=>a.stat==='talSum'?Object.values(SAVE.tal).reduce((s,v)=>s+v,0):s
 
 function checkAch(){
   let any=false;
-  for(const a of ACH)if(!SAVE.ach[a.id]&&achVal(a)>=a.goal){SAVE.ach[a.id]=1;SAVE.seeds+=a.rew;any=true;sfx('ach',.8,.5);toast(`成就解锁：<b>${a.name}</b>　+${a.rew} 芯片`);}
+  for(const a of ACH)if(!SAVE.ach[a.id]&&achVal(a)>=a.goal){SAVE.ach[a.id]=1;SAVE.tp=(SAVE.tp||0)+a.rew;any=true;sfx('ach',.8,.5);toast(`成就解锁：<b>${a.name}</b>　+${a.rew} 天赋点`);}
   if(any)persist();
 }
 
@@ -1500,7 +1508,7 @@ function hitEnemy(e,dmg){
     if(e.kind==='crow')burst(e.x,e.y-36,'#8a3a2e',4,60);
     if(e.kind==='rat')burst(e.x,e.y-9,'#5e7a52',3,50);
     if(e.kind==='hazmat'){G.pools.push({x:e.x,y:e.y+2,r:18,life:2.6,max:2.6,dmg:e.dmg*.3});G.gfx.push({k:'gas',x:e.x,y:e.y-8,life:2.4,max:2.4,r:24});burst(e.x,e.y-12,'#b04a32',5,60);}
-    if(e.boss){G.shake=1;G.flash=.4;}}
+    if(e.boss){G.shake=1;G.flash=.4;if(G.endless)stAdd('endBoss');}}
 }
 function hitUnit(u,dmg){if(u.dead)return;dmg*=Math.pow(.92,B('armor'));if(u.tier===3&&u.kind==='goose')dmg*=.5;if(G.domes.length&&domeCover(u)){dmg*=.4;if(Math.random()<.5)sparks(u.x,u.y-14,'#d0fcff',2,50);}u.hp-=dmg;u.hf=.08;if(u.hp<=0){u.dead=true;if(u.kind==='cow'){carBoom(u);return;}addDecal('h',u.x,u.y+1,1);addDying(u);burst(u.x,u.y-9,u.kind==='chick'?'#c0602e':u.kind==='rabbit'?'#3f7a2a':u.kind==='cow'?'#e8c040':'#9aa2aa',4,50);}}
 function startAtk(o,t){o.atkT=0;o.hit=false;o.pend=t;}
@@ -1972,7 +1980,7 @@ function finish(){
   if(G.tut){state='result';TUTP=false;ENDLESS=false;const first=G.won&&!SAVE.tutDone;if(first){SAVE.tutDone=1;SAVE.seeds+=10;}persist();
     resultInfo=G.won?{title:'天亮了',tut:true,text:'尸潮退回了沙暴里。老鬼拍了拍你的肩：“守备长，第七避难所交给你了。” 教学完成！'+(first?'奖励 10 枚芯片。':'')+'正式游戏里：营房最高合并到 3 级，3 阶兵会随机释放专属技能；每守住一夜可以挑选一项增益；芯片用来在避难所升级，通关获得的天赋点永久有效。还可以试试没有终点的无尽模式。'}
       :{title:'壁垒被攻破了',tut:true,text:'老鬼把你从废墟里拽了出来：“没事，墙塌了还能再砌。再来一次！”'};show('result');return;}
-  if(G.endless){state='result';const w=G.wave-1,dd=DF(),earned=Math.round((Math.floor(G.kills/5)+w*2)*dd.rew),tpg=Math.floor(w/10);
+  if(G.endless){endStat();state='result';const w=G.wave-1,dd=DF(),earned=Math.round((Math.floor(G.kills/5)+w*2)*dd.rew),tpg=Math.floor(w/10);
     SAVE.seeds+=earned;stAdd('chips',earned);if(tpg)SAVE.tp=(SAVE.tp||0)+tpg;if(!SAVE.endBest)SAVE.endBest={};const best=w>endBest(G.diff);if(best)SAVE.endBest[G.diff]=w;SAVE.battle=null;checkAch();persist();
     resultInfo={title:`无尽模式 · 撑过 ${w} 波`,endless:true,text:`${dd.name}难度，消灭敌人 ${G.kills} 个，回收芯片 ${earned} 枚`+(tpg?`，获得天赋点 ${tpg} 点`:'')+`。${best?'刷新了最高纪录！':`最高纪录：${endBest(G.diff)} 波。`}每撑过 10 波可得 1 个天赋点。`,next:1,nextLabel:'再来一局'};
     ENDLESS=false;show('result');return;}
@@ -2171,7 +2179,7 @@ let shopCat='build';
 const canBuy=t=>{const r=T(t.id);return r<t.max&&(!t.req||T(t.req)>0)&&SAVE.seeds>=t.cost*(r+1);};
 function drawGtalUI(){
   uDim();const c=uCard(980,520);let y=c.y+34;uTitle('天赋',c,y);y+=30;
-  uText(`天赋点：${SAVE.tp||0}　·　每次通关获得（简单 ${TP_REW.easy} · 普通 ${TP_REW.normal} · 困难 ${TP_REW.hard} · 噩梦 ${TP_REW.hell}），永久有效，重新开始也会保留`,c.x+c.w/2,y,UC.muted,14,'center');y+=24;
+  uText(`天赋点：${SAVE.tp||0}　·　通关获得（简单 ${TP_REW.easy} · 普通 ${TP_REW.normal} · 困难 ${TP_REW.hard} · 噩梦 ${TP_REW.hell}），无尽每 10 波 1 点，达成成就也能获得，永久有效`,c.x+c.w/2,y,UC.muted,14,'center');y+=24;
   const cols=4,gap=8,vx=c.x+22,vw=c.w-44,gw=(vw-gap*(cols-1))/cols,gh=84;
   GTAL.forEach((t,i)=>{const x=vx+(i%cols)*(gw+gap),yy=y+Math.floor(i/cols)*(gh+gap),r=GT(t.id),max=r>=t.max,can=!max&&(SAVE.tp||0)>=1;
     ctx.globalAlpha=can||max?1:.6;uFrame(x,yy,gw,gh,UC.dark,max?UC.leaf:UC.edge);
@@ -2183,7 +2191,7 @@ function drawGtalUI(){
 }
 function drawShopUI(){
   uDim();const c=uCard(980,520);let y=c.y+34;uTitle('避难所升级',c,y);y+=30;
-  uText(`芯片：${SAVE.seeds} 枚。消灭敌人、过关和成就都能拿芯片。`,c.x+c.w/2,y,UC.muted,14,'center');y+=18;
+  uText(`芯片：${SAVE.seeds} 枚。消灭敌人、过关都能拿芯片。`,c.x+c.w/2,y,UC.muted,14,'center');y+=18;
   uFont(16);const tws=CATS.map(([id,nm])=>ctx.measureText(nm).width+30),tot=tws.reduce((a,b)=>a+b,0)+6*(CATS.length-1);let tx=c.x+c.w/2-tot/2;
   CATS.forEach(([id,nm],i)=>{const on=id===shopCat;uChip('t'+id,nm,tx,y,tws[i],30,()=>{shopCat=id;GUI.scrollY=0;},on,UC.gold,UC.muted);
     if(TAL.some(t=>t.cat===id&&canBuy(t))){uRect(UC.edge,tx+tws[i]-11,y+3,8,8);uRect(UC.leaf,tx+tws[i]-10,y+4,6,6);}tx+=tws[i]+6;});
@@ -2282,22 +2290,22 @@ function drawCodexUI(){
 }
 function drawAchUI(){
   uDim();const c=uCard(820,520);let y=c.y+34;uTitle('成就',c,y);y+=30;const done=ACH.filter(a=>SAVE.ach[a.id]).length;
-  uText(`已达成 ${done}/${ACH.length}。达成后立即发放芯片奖励。`,c.x+c.w/2,y,UC.muted,14,'center');y+=20;
+  uText(`已达成 ${done}/${ACH.length}。达成后立即发放天赋点（在主菜单「天赋」里使用）。`,c.x+c.w/2,y,UC.muted,14,'center');y+=20;
   const vx=c.x+22,vw=c.w-44,vh=c.y+c.h-y-64;
   uScroll(vx,y,vw,vh,y0=>{const gw=(vw-8-6)/2,rh=60;
     ACH.forEach((a,i)=>{const x=vx+(i%2)*(gw+6),yy=y0+Math.floor(i/2)*(rh+6),v=Math.min(a.goal,achVal(a)),ok=!!SAVE.ach[a.id];
       uFrame(x,yy,gw,rh,UC.dark,ok?UC.leaf:UC.edge);uFrame(x+10,yy+14,30,30,ok?UC.leaf:'#262d34');uText(ok?'✓':'?',x+25,yy+29,ok?'#0b0e12':UC.dim,18,'center');
       uText(a.name,x+50,yy+15,UC.ink,16);uText(a.desc,x+50,yy+33,UC.muted,12);
       const bw=gw-150;uRect(UC.edge,x+50,yy+44,bw,8);uRect('#262d34',x+51,yy+45,bw-2,6);uRect(ok?UC.leaf:UC.cyan,x+51,yy+45,(bw-2)*v/a.goal,6);
-      uText(ok?'已领取':`${v}/${a.goal}`,x+gw-10,yy+20,UC.gold,13,'right');uText(`+${a.rew} 芯片`,x+gw-10,yy+38,UC.gold,13,'right');});
+      uText(ok?'已领取':`${v}/${a.goal}`,x+gw-10,yy+20,UC.gold,13,'right');uText(`+${a.rew} 天赋点`,x+gw-10,yy+38,UC.cyan,13,'right');});
     return Math.ceil(ACH.length/2)*(rh+6);});
   uBtn('bAchBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
 const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 10 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['广告奖励：','建造时金币不够，可以在确认窗或炮塔菜单里看广告领取金币（每夜最多 3 次）；每夜结算的三选一增益，看广告可以三项全部拿走。'],['建造营房：','在底栏选好营房种类，点一块空地基会弹出确认窗，显示造价和出兵速度，点「确认建造」才会建造。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 3 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。'],
   ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）；也可以把营房拖到底栏松手拆除。'],
   ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 3 级）或拆除。'],
-  ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤。需先在避难所升级里解锁。'],
-  ['跨夜保留：','守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。'],['芯片：','消灭敌人、过关和达成成就都能拿芯片，用于避难所升级。']];
+  ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤；地毯轰炸选一条航线，轰炸机投下整排炸弹并留下火海。需先在避难所升级里解锁。'],
+  ['跨夜保留：','守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。'],['芯片：','消灭敌人、过关都能拿芯片，用于避难所升级。'],['天赋点：','通关、无尽模式每撑过 10 波、达成成就都能拿天赋点，永久强化。']];
 function drawHelpUI(){
   uDim();const c=uCard(820,500);let y=c.y+34;uTitle('玩法说明',c,y);y+=24;
   const vx=c.x+40,vw=c.w-80,vh=c.y+c.h-y-64;
