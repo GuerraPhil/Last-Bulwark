@@ -57,7 +57,7 @@ base['maxp'].numGlyphs = len(order)
 import tempfile
 _tmp = os.path.join(tempfile.gettempdir(), 'lb_merged.ttf')
 base.save(_tmp)
-f = TTFont(_tmp)
+f = TTFont(_tmp, recalcTimestamp=False)
 
 
 
@@ -116,6 +116,7 @@ f['name'].setName('LastBulwark ZCOOL', 1, 3, 1, 0x409)
 f['name'].setName('LastBulwark ZCOOL', 4, 3, 1, 0x409)
 f['name'].setName('LastBulwarkZCOOL', 6, 3, 1, 0x409)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
+f['head'].modified = f['head'].created  # 固定时间戳：字没变时字体文件也不变，避免无意义的更新
 f.save(OUT)
 cm2 = f.getBestCmap()
 miss = sorted(chr(c) for c in need if c not in cm2)
