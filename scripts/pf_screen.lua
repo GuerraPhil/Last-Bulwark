@@ -95,11 +95,14 @@ local function fontSize(f)
   local n = tonumber(tostring(f):match("([%d%.]+)px")) or 14
   return n
 end
+-- 全局字距：每个字额外加宽字号的 6%（PF_letterSpacing 设置的特殊字距在此基础上叠加）
+local TRACK = 0.06
 local function applyFont(self)
   local vg = self.vg
+  local sz = fontSize(self.font)
   nvgFontFace(vg, self.face)
-  nvgFontSize(vg, fontSize(self.font))
-  if nvgTextLetterSpacing then nvgTextLetterSpacing(vg, self.letterSpacing or 0) end
+  nvgFontSize(vg, sz)
+  if nvgTextLetterSpacing then nvgTextLetterSpacing(vg, (self.letterSpacing or 0) + sz * TRACK) end
   local h = (self.textAlign == "center" and NVG_ALIGN_CENTER) or (self.textAlign == "right" and NVG_ALIGN_RIGHT) or NVG_ALIGN_LEFT
   local v = (self.textBaseline == "middle" and NVG_ALIGN_MIDDLE) or (self.textBaseline == "top" and NVG_ALIGN_TOP) or
     (self.textBaseline == "bottom" and NVG_ALIGN_BOTTOM) or NVG_ALIGN_BASELINE
@@ -121,7 +124,7 @@ function Screen:textWidth(s, size)
   local vg = self.vg
   nvgFontFace(vg, self.face)
   nvgFontSize(vg, size)
-  if nvgTextLetterSpacing then nvgTextLetterSpacing(vg, self.letterSpacing or 0) end
+  if nvgTextLetterSpacing then nvgTextLetterSpacing(vg, (self.letterSpacing or 0) + size * TRACK) end
   nvgTextAlign(vg, NVG_ALIGN_LEFT + NVG_ALIGN_BASELINE)
   local a, b, c = nvgTextBounds(vg, 0, 0, s)
   if c ~= nil then w = c - a elseif type(a) == "number" then w = a else w = #s * size * 0.5 end

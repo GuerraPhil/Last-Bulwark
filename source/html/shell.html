@@ -100,9 +100,12 @@ function PF_fmtTime(t){return new Date(t).toLocaleString('zh-CN',{hour12:false})
 function PF_storeGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function PF_storeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function PF_storeRemove(k){try{localStorage.removeItem(k);}catch(e){}}
-function PF_letterSpacing(c,n){c.letterSpacing=n+'px';}
+// 全局字距：每个字额外加宽字号的 6%（PF_letterSpacing 设置的特殊字距在此基础上叠加）
+const TRACK=.06;let _lsBase=0;
+function _lsApply(c){const m=/([\d.]+)px/.exec(c.font),sz=m?+m[1]:14;c.letterSpacing=(_lsBase+sz*TRACK)+'px';}
+function PF_letterSpacing(c,n){_lsBase=n;}
 const _mc=_newC(4,4).getContext('2d');const _wc={};
-function _tw(s,size){const k=size+'|'+s;let w=_wc[k];if(w===undefined){_mc.font=size+'px '+FONT;w=_wc[k]=_mc.measureText(s).width;}return w;}
+function _tw(s,size){const k=size+'|'+s;let w=_wc[k];if(w===undefined){_mc.font=size+'px '+FONT;_mc.letterSpacing=(size*TRACK)+'px';w=_wc[k]=_mc.measureText(s).width;}return w;}
 function _tokens(s){const out=[];for(const ch of s){const cp=ch.codePointAt(0),word=cp<128&&/[\w\p{P}]/u.test(ch)&&ch!==' ';const n=out.length;if(word&&n&&out[n-1].w)out[n-1].t+=ch;else out.push({t:ch,w:word});}return out;}
 function PF_wrapText(s,size,maxW){const lines=[];if(s==null)return lines;for(const para of String(s).split('\n')){let line='',lw=0;for(const tk of _tokens(para)){const tw=_tw(tk.t,size);if(lw+tw>maxW&&line!==''){lines.push(line);if(tk.t===' '){line='';lw=0;}else{line=tk.t;lw=tw;}}else{line+=tk.t;lw+=tw;}}lines.push(line);}return lines;}
 function PF_parseRich(s,col,bcol){const segs=[];s=String(s);let pos=0;while(true){const a=s.indexOf('<b>',pos);if(a<0){if(pos<s.length)segs.push([s.slice(pos),col]);break;}if(a>pos)segs.push([s.slice(pos,a),col]);const c=s.indexOf('</b>',a+3);if(c<0){segs.push([s.slice(a+3),bcol]);break;}segs.push([s.slice(a+3,c),bcol]);pos=c+4;}return segs;}
@@ -115,6 +118,10 @@ __GAME__
 <script>
 (function(){
   const cv=document.getElementById('cv'),c2=cv.getContext('2d');
+  {const ft=c2.fillText.bind(c2),st=c2.strokeText.bind(c2),me=c2.measureText.bind(c2);
+   c2.fillText=(s,x,y,w)=>{_lsApply(c2);return w===undefined?ft(s,x,y):ft(s,x,y,w);};
+   c2.strokeText=(s,x,y,w)=>{_lsApply(c2);return w===undefined?st(s,x,y):st(s,x,y,w);};
+   c2.measureText=s=>{_lsApply(c2);return me(s);};}
   function resize(){const dpr=window.devicePixelRatio||1;cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);}
   addEventListener('resize',resize);resize();
   function layout(){SW=cv.width;SH=cv.height;S=Math.min(SW/W,SH/H);OX=(SW-W*S)/2;OY=(SH-H*S)/2;ctx=c2;c2.imageSmoothingEnabled=false;}
