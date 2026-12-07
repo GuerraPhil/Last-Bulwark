@@ -1192,7 +1192,7 @@ function initDECAL(){
   DECAL={h:[0,1,2,3,4,5].map(()=>splatC(HC)),z:[0,1,2,3,4,5].map(()=>splatC(ZC)),s:[0,1,2,3].map(()=>scorchC())};
   for(const k in DECAL)for(const c of DECAL[k])PF_seal(c);
   // 敌人来向压暗用的平滑渐变贴图：每列 1 像素，透明 → 深色（smoothstep），拉伸绘制时不会出现竖条
-  GLOOM=newC(GLW,2);const g=GLOOM.getContext('2d');for(let i=0;i<GLW;i++){const q=(i+1)/GLW,a=.5*q*q*(3-2*q);g.fillStyle=`rgba(4,7,12,${a.toFixed(3)})`;g.fillRect(i,0,1,2);}PF_seal(GLOOM);}
+  GLOOM=newC(GLW,2);const g=GLOOM.getContext('2d');for(let i=0;i<GLW;i++){const q=(i+1)/GLW,a=.25*q*q*(3-2*q);g.fillStyle=`rgba(4,7,12,${a.toFixed(3)})`;g.fillRect(i,0,1,2);}PF_seal(GLOOM);}
 let GLOOM=null;const GLW=660;
 function addDecal(kind,x,y,sc){if(!DECAL)return;if(G.decals.length>180)G.decals.shift();const L=DECAL[kind];
   G.decals.push({c:L[(Math.random()*L.length)|0],x,y,sc:sc||1,flip:Math.random()<.5,t:0});}
@@ -1822,7 +1822,7 @@ function seg(col,w,x0,y0,x1,y1,a){ctx.globalAlpha=Math.min(1,Math.max(0,a));ctx.
 function drawGloom(tt){const x0=FENCE_X+WALL_W+(W-FENCE_X-WALL_W)*.36,x1=W,top=FIELD_T,h=BAR_T-FIELD_T;
   if(GLOOM){ctx.globalAlpha=1;ctx.drawImage(GLOOM,x0,top,x1-x0,h);}
   for(let k=0;k<7;k++){const sp=6+k*1.7,x=x1-((tt*sp+k*97)%((x1-x0)*1.15))+40,y=top+((k*61)%h),r=46+(k%3)*18,f=Math.max(0,Math.min(1,(x-x0)/(x1-x0)));
-    oval('#060a10',x,y+Math.sin(tt*.4+k)*8,r*1.6,r*.55,.10*f);}
+    oval('#060a10',x,y+Math.sin(tt*.4+k)*8,r*1.6,r*.55,.05*f);}
   ctx.globalAlpha=1;}
 function drawGroundFx(tt){
   for(const p of G.pools){const a=Math.min(1,p.life/.5,(p.max-p.life)/.25+.2),r=p.r;

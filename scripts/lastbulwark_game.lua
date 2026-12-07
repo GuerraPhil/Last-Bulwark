@@ -27179,7 +27179,7 @@ function initDECAL(self)
         local i = 0
         while i < GLW do
             local q = (i + 1) / GLW
-            local a = 0.5 * q * q * (3 - 2 * q)
+            local a = 0.25 * q * q * (3 - 2 * q)
             g.fillStyle = ("rgba(4,7,12," .. __TS__NumberToFixed(a, 3)) .. ")"
             g:fillRect(i, 0, 1, 2)
             i = i + 1
@@ -31012,7 +31012,7 @@ function drawGloom(self, tt)
                 y + math.sin(tt * 0.4 + k) * 8,
                 r * 1.6,
                 r * 0.55,
-                0.1 * f
+                0.05 * f
             )
             k = k + 1
         end
