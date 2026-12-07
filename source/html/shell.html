@@ -62,6 +62,8 @@ function auInit(){if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();retur
 function auBgmStart(){const b=AU.buf[AU.bgmName];if(!b||!AU.ctx)return;const s=AU.ctx.createBufferSource(),g=AU.ctx.createGain();s.buffer=b;s.loop=true;g.gain.value=AU.bgmVol;s.connect(g);g.connect(AU.ctx.destination);s.start();AU.bgm=s;AU.bgmGain=g;}
 function PF_sfx(n,v){if(!AU.ctx||!AU.buf[n])return;const s=AU.ctx.createBufferSource(),g=AU.ctx.createGain();s.buffer=AU.buf[n];g.gain.value=v;s.connect(g);g.connect(AU.ctx.destination);s.start();}
 function PF_bgm(n,v){AU.bgmVol=v;if(n===AU.bgmName){if(AU.bgmGain)AU.bgmGain.gain.value=v;return;}AU.bgmName=n;if(AU.bgm){try{AU.bgm.stop();}catch(e){}AU.bgm=null;}if(n)auBgmStart();}
+function PF_adMode(){return 'mock';}
+function PF_showRewardedAd(place,cb){cb(false);}
 function PF_maskBy(c,m){const w=c.width,h=c.height,a=c.getContext('2d').getImageData(0,0,w,h),b=m.getContext('2d').getImageData(0,0,w,h);for(let i=3;i<a.data.length;i+=4)if(b.data[i]===0){a.data[i-3]=a.data[i-2]=a.data[i-1]=a.data[i]=0;}c.getContext('2d').putImageData(a,0,0);return c;}
 
 

@@ -27,7 +27,7 @@ const B=id=>ENDLESS?(EBUF[id]||0):((SAVE.buffs&&SAVE.buffs[id])||0);
 const SFXT={};let SFXW=0,SFXC=0;
 function sfx(n,v=1,gap=.06){if(SAVE.opt.sfx===false)return;const t=PF_now()/1000;if(t-SFXW>.1){SFXW=t;SFXC=0;}if(SFXC>=8)return;const l=SFXT[n];if(l!==undefined&&t-l<gap)return;SFXT[n]=t;SFXC++;PF_sfx(n,v*.85);}
 let BGMCUR='';
-function bgmTick(){let w='';if(SAVE.opt.bgm!==false){if(G&&(state==='play'||state==='paused'||state==='buffing')&&!G.over)w=G.enemies.some(e=>e.boss&&!e.dead)?'bgm_boss':'bgm_battle';else w='bgm_menu';}if(w!==BGMCUR){BGMCUR=w;PF_bgm(w,.5);}}
+function bgmTick(){let w='';if(SAVE.opt.bgm!==false){if(G&&(state==='play'||state==='paused'||state==='buffing'||state==='adpause')&&!G.over)w=G.enemies.some(e=>e.boss&&!e.dead)?'bgm_boss':'bgm_battle';else w='bgm_menu';}if(w!==BGMCUR){BGMCUR=w;PF_bgm(w,.5);}}
 // ====== 全局天赋（天赋点：每次通关获得，难度越高越多；不受重新开始/新游戏影响；每级幅度很小）======
 const TP_REW={easy:1,normal:2,hard:3,hell:5};
 const GTAL=[
@@ -1449,7 +1449,7 @@ function startLevel(L,keep,endless){
   G={L,diff:RD,t:0,events:null,evI:0,gold:Math.round((90+30*T('purse'))*dfc.gold)+40*B('gold')+3*GT('g_gold'),fence:fenceMax,fenceMax,
      grid,tur,units:[],enemies:[],proj:[],rk:[],ep:[],shells:[],parts:[],rings:[],fx:[],dying:[],timers:[],gfx:[],domes:[],pools:[],spikes:[],
      kills:0,sel:'chick',bought,paused:false,speed:SAVE.opt.fast?2:1,slow:0,turMenu:-1,
-     cdP:0,cdS:0,armed:false,info:null,confirm:null,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,decals:[],hitFlash:0,statT:0};
+     cdP:0,cdS:0,armed:false,info:null,confirm:null,adGold:0,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,decals:[],hitFlash:0,statT:0};
   if(endless==='tut')G.events=[];else if(ENDLESS){G.endless=true;G.wave=1;G.events=genWave(1,3);G.banter=4;}else G.events=genLevel(L);
   G.total=G.events.length; state='play'; drag=null; hideAll();sfx('start',.8);
 }
@@ -1948,11 +1948,36 @@ const BUFFS=[
   {id:'cd',name:'快速装填',desc:'迫击炮和震爆弹冷却 -15%',max:3,col:'#ff8a3a',req:()=>T('pumpkin')>0||T('storm')>0},
 ];
 let buffOpts=[];
+// ====== 激励视频广告（预留给 TapTap）======
+// 平台接入点：PF_adMode() 返回 'sdk' 时调用 PF_showRewardedAd(位置, 回调(ok))；未接入时走游戏内的测试占位广告。
+const AD_GOLD_MAX=3;   // 每夜看广告领金币的次数上限
+let AD=null;
+const adGold=cost=>Math.max(30,Math.ceil((cost-G.gold+20)/10)*10);
+const adGoldLeft=()=>G&&(G.adGold||0)<AD_GOLD_MAX;
+function showAd(place,cb){
+  if(PF_adMode()==='sdk'){const ps=state;if(state==='play')state='adpause';PF_showRewardedAd(place,ok=>{if(state==='adpause')state=ps;if(ok)cb();});return;}
+  AD={place,t:0,cb,ps:state,sc:GUI.screen};if(state==='play')state='adpause';show('ad');}
+function finishAd(ok){const a=AD;AD=null;if(!a)return;
+  if(a.ps==='play'){hideAll();state='play';}else{state=a.ps;show(a.sc);}
+  if(ok){sfx('coin',.8);a.cb();}}
+function adGoldReward(cost){const n=adGold(cost);showAd('gold',()=>{G.gold+=n;G.adGold=(G.adGold||0)+1;toast(`获得 <b>${n}</b> 金币`);});}
+function drawAdUI(dt){
+  if(!AD){hideAll();return;}AD.t+=dt||0;const D=3,done=AD.t>=D;
+  uRect('rgba(0,0,0,.85)',0,0,W,H);uHit('dim',0,0,W,H,null);const c=uCard(560,300);let y=c.y+40;
+  uTitle('广告',c,y);y+=34;
+  uPara('这里将播放 TapTap 激励视频广告。当前为测试占位，正式接入后替换为真实广告。',c.x+40,y,c.w-80,UC.muted,14,20,'center');y+=60;
+  uRect(UC.edge,c.x+60,y,c.w-120,10);uRect(UC.leaf,c.x+61,y+1,(c.w-122)*Math.min(1,AD.t/D),8);y+=26;
+  uText(done?'广告播放完毕':`${Math.ceil(D-AD.t)} 秒后可领取奖励`,c.x+c.w/2,y,done?UC.leaf:UC.ink,15,'center');y+=34;
+  const bw=180,gap=14,tx=c.x+c.w/2-(bw*2+gap)/2;
+  uBtn('adOk','领取奖励',tx,y,bw,40,()=>finishAd(true),null,20,!done);uBtn('adNo','关闭（不领取）',tx+bw+gap,y,bw,40,()=>finishAd(false),'ghost');}
+function takeAllBuffs(){const bs=buffOpts.slice();for(const b of bs){if(ENDLESS&&G&&G.endless)EBUF[b.id]=(EBUF[b.id]||0)+1;else{if(!SAVE.buffs)SAVE.buffs={};SAVE.buffs[b.id]=B(b.id)+1;}}
+  persist();sfx('buff');toast(`获得全部增益：<b>${bs.map(b=>b.name).join('、')}</b>`);
+  if(ENDLESS&&G&&G.endless){hideAll();state='play';}else show('result');}
 function rollBuffs(){const pool=BUFFS.filter(b=>B(b.id)<b.max&&(!b.req||b.req()));const out=[];
   while(out.length<3&&pool.length){const i=(Math.random()*pool.length)|0;out.push(pool[i]);pool.splice(i,1);}return out;}
 function takeBuff(b){sfx('buff');if(ENDLESS&&G&&G.endless){EBUF[b.id]=(EBUF[b.id]||0)+1;toast(`获得增益：<b>${b.name}</b>`);hideAll();state='play';return;}if(!SAVE.buffs)SAVE.buffs={};SAVE.buffs[b.id]=B(b.id)+1;persist();toast(`获得增益：<b>${b.name}</b>`);show('result');}
 function drawBuffUI(){
-  uDim();const c=uCard(800,380);let y=c.y+40;uTitle(G&&G.endless?`撑过了第 ${G.wave-1} 波`:resultInfo?resultInfo.title:'守住了',c,y);y+=32;
+  uDim();const c=uCard(800,404);let y=c.y+40;uTitle(G&&G.endless?`撑过了第 ${G.wave-1} 波`:resultInfo?resultInfo.title:'守住了',c,y);y+=32;
   uText(G&&G.endless?'选择一项增益，本局无尽模式内一直生效':'选择一项增益，本轮之后的每一夜都生效',c.x+c.w/2,y,UC.muted,15,'center');y+=26;
   const cw=230,ch=230,gap=20,x0=c.x+c.w/2-(cw*3+gap*2)/2,tt=PF_now()/1000;
   buffOpts.forEach((b,i)=>{const x=x0+i*(cw+gap),n=B(b.id);
@@ -1968,13 +1993,14 @@ function drawBuffUI(){
     for(let k=0;k<b.max;k++){const px=cx-(b.max*12-4)/2+k*12;uRect(UC.edge,px,y+176,8,8);uRect(k<n?b.col:k===n?'#ffffff':UC.inner,px+1,y+177,6,6);}
     uText(n?`已有 ${n} 层 → ${n+1} 层`:'新增益',cx,y+198,UC.muted,12,'center');
     uHit('buff'+i,x,y,cw,ch,()=>takeBuff(b));});
-  y+=ch+18;uText('点击卡片选择',c.x+c.w/2,y,UC.dim,13,'center');
+  y+=ch+14;if(buffOpts.length>1){const bw=300;uBtn('buffAd',`看广告 · ${buffOpts.length} 项全部获得`,c.x+c.w/2-bw/2,y,bw,36,()=>showAd('buffs',takeAllBuffs),'cy',17);}
+  else uText('点击卡片选择',c.x+c.w/2,y+10,UC.dim,13,'center');
 }
 // ====== 界面（原 HTML 浮层，改为画布绘制；坐标 = 逻辑 1170×540）======
 const UC={bg:'#0b0e12',ink:'#e6eef0',panel:'#1a2026',edge:'#05080a',inner:'#2a323a',gold:'#e8c040',rust:'#c0602e',leaf:'#8ef04a',muted:'#8a96a0',dim:'#46505a',cyan:'#46e0e8',dark:'#11161b'};
 const BTNC={'':UC.gold,alt:UC.leaf,cy:UC.cyan,ghost:UC.dim};
 const GUI={screen:null,hits:[],press:null,scrollY:0,scrollMax:0,view:null,toastQ:[],toastT:0,toastCur:null,ask:null,codexFi:0,codexAcc:0};
-const OVS=['menu','select','shop','result','buff','gtal','endsel','codex','ach','help','settings','pause','slots'];
+const OVS=['menu','select','shop','result','buff','gtal','endsel','ad','codex','ach','help','settings','pause','slots'];
 let pickL=1,backTo='menu',resultInfo=null;
 function hideAll(){GUI.screen=null;GUI.press=null;}
 function show(id){GUI.screen=id;GUI.scrollY=0;GUI.press=null;GUI.codexFi=0;GUI.pcw=0;GUI.pch=0;}
@@ -2206,7 +2232,7 @@ function drawAchUI(){
     return Math.ceil(ACH.length/2)*(rh+6);});
   uBtn('bAchBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
-const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 10 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['建造营房：','在底栏选好营房种类，点一块空地基会弹出确认窗，显示造价和出兵速度，点「确认建造」才会建造。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 3 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。'],
+const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 10 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['广告奖励：','建造时金币不够，可以在确认窗或炮塔菜单里看广告领取金币（每夜最多 3 次）；每夜结算的三选一增益，看广告可以三项全部拿走。'],['建造营房：','在底栏选好营房种类，点一块空地基会弹出确认窗，显示造价和出兵速度，点「确认建造」才会建造。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 3 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。'],
   ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）；也可以把营房拖到底栏松手拆除。'],
   ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 3 级）或拆除。'],
   ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤。需先在避难所升级里解锁。'],
@@ -2278,7 +2304,8 @@ function drawToast(){
   ctx.globalAlpha=k;const x=W/2-w/2;uRect(UC.edge,x,y+4,w,38);uRect(UC.edge,x,y,w,38);uRect(UC.leaf,x+3,y+3,w-6,32);uRect(UC.panel,x+5,y+5,w-10,28);
   PF_drawRich(ctx,segs,x+16,y+7,w,16,24);ctx.globalAlpha=1;
 }
-function drawUI(dt){
+let UIDT=0;
+function drawUI(dt){UIDT=dt||0;
   GUI.hits=[];GUI.view=null;
   // 界面放大：按上一帧面板尺寸，在不超出屏幕的前提下最多放大 1.22 倍（手机上更易读）
   // 面板尺寸记在 pcw/pch 里跨帧保留：引擎在点击时可能额外渲染一帧，若用刚清零的尺寸会算出不同的放大倍数，整个面板就会跳一下
@@ -2291,7 +2318,7 @@ function drawUI(dt){
 function drawUIInner(dt){
   if(GUI.screen==='codex'){GUI.codexAcc+=dt;if(GUI.codexAcc>=.14){GUI.codexAcc=0;GUI.codexFi++;}}
   const s=GUI.screen;
-  if(s==='menu')drawMenuUI();else if(s==='select')drawSelectUI();else if(s==='shop')drawShopUI();else if(s==='result')drawResultUI();else if(s==='buff')drawBuffUI();else if(s==='gtal')drawGtalUI();else if(s==='endsel')drawEndSelUI();
+  if(s==='menu')drawMenuUI();else if(s==='select')drawSelectUI();else if(s==='shop')drawShopUI();else if(s==='result')drawResultUI();else if(s==='buff')drawBuffUI();else if(s==='gtal')drawGtalUI();else if(s==='endsel')drawEndSelUI();else if(s==='ad')drawAdUI(UIDT);
   else if(s==='codex')drawCodexUI();else if(s==='ach')drawAchUI();else if(s==='help')drawHelpUI();else if(s==='settings')drawSettingsUI();
   else if(s==='pause'&&G)drawPauseUI();else if(s==='slots')drawSlotsUI();
   if(GUI.ask)drawAskUI();
@@ -2330,7 +2357,9 @@ function cellAt(p){
   return null;
 }
 const refundOf=b=>Math.round(UNIT[b.type].cost*(1<<(b.lvl-1))*.5);
-function menuRect(i){const x=FENCE_X+WALL_W+12,y=clamp(laneY(i)-40,FIELD_T+4,FIELD_B-86);return{x,y,w:278,h:82};}
+const turAdNeed=()=>{const mx=Math.max(...TKS.map(turCost));return G.gold<mx&&adGoldLeft()?mx:0;};
+function menuRect(i){const h=turAdNeed()?112:82,x=FENCE_X+WALL_W+12,y=clamp(laneY(i)-40,FIELD_T+4,FIELD_B-h-4);return{x,y,w:278,h};}
+const menuAdBtn=m=>({x:m.x+5,y:m.y+82,w:m.w-10,h:25});
 const menuBtn=(m,k)=>({x:m.x+5+k*68,y:m.y+5,w:64,h:72});
 function gameDown(p){
   if(state!=='play'||!G||G.over)return;
@@ -2341,7 +2370,7 @@ function gameDown(p){
   if(G.confirm&&confClick(p))return;
   if(G.info&&infoClick(p))return;
   if(G.turMenu>=0){const m=menuRect(G.turMenu),i=G.turMenu;G.turMenu=-1;
-    if(inR(p,m)){TKS.forEach((k,j)=>{if(inR(p,menuBtn(m,j))){const c=turCost(k);if(G.gold<c)sfx('deny');if(!G.tur[i]&&turCount()<TUR_MAX&&G.gold>=c){G.gold-=c;G.tur[i]=newTur(k,1);G.tur[i].spent=c;sfx('build');
+    if(inR(p,m)){const need=turAdNeed();if(need&&inR(p,menuAdBtn(m))){G.turMenu=i;adGoldReward(need);return;}TKS.forEach((k,j)=>{if(inR(p,menuBtn(m,j))){const c=turCost(k);if(G.gold<c)sfx('deny');if(!G.tur[i]&&turCount()<TUR_MAX&&G.gold>=c){G.gold-=c;G.tur[i]=newTur(k,1);G.tur[i].spent=c;sfx('build');
       burst(TURX,laneY(i),'#9aa2aa',14,70);burst(TURX,laneY(i),TPAL[k][3],8,50);}}});}
     return;}
   for(const b of BTN.build)if(inR(p,b)){if(unlocked(b.t)){G.sel=b.t;G.armed=false;}return;}
@@ -2359,8 +2388,9 @@ function gameDown(p){
 }
 // ====== 建造确认窗 ======
 function confRect(){const C=G.confirm;return{x:GX[COLS-1]+CS+10,y:clamp(CY(C.r)+CS/2-50,FIELD_T+4,FIELD_B-104),w:250,h:100};}
-function confBtns(m){return[{id:'ok',x:m.x+12,y:m.y+m.h-36,w:108,h:28},{id:'no',x:m.x+m.w-120,y:m.y+m.h-36,w:108,h:28}];}
+function confBtns(m){const C=G.confirm,short=C&&G.gold<costOf(C.type)&&adGoldLeft();return[{id:short?'ad':'ok',x:m.x+12,y:m.y+m.h-36,w:short?140:108,h:28},{id:'no',x:m.x+m.w-(short?88:120),y:m.y+m.h-36,w:short?76:108,h:28}];}
 function confClick(p){const C=G.confirm,m=confRect();for(const b of confBtns(m)){if(!inR(p,b))continue;
+    if(b.id==='ad'){adGoldReward(costOf(C.type));return true;}
     if(b.id==='ok'){const cost=costOf(C.type);if(G.gold<cost){sfx('deny');toast('金币不足');return true;}
       if(!G.grid[C.r][C.c]){G.gold-=cost;G.bought[C.type]++;sfx('build');G.grid[C.r][C.c]={type:C.type,lvl:1,timer:UNIT[C.type].every*.7,pulse:.3};burst(GX[C.c]+27,rowY(C.r)+15,'#9aa2aa',10,60);}}
     G.confirm=null;return true;}
@@ -2370,8 +2400,9 @@ function drawConfirm(tt){const C=G.confirm;if(!C)return;const m=confRect(),d=UNI
   P('#05080a',m.x-2,m.y-2,m.w+4,m.h+4);P('#1a2026',m.x,m.y,m.w,m.h);P('#e8c040',m.x,m.y,m.w,2);P('#05080a',m.x-8,CY(C.r)+CS/2-4,8,8);
   txt(`建造${d.name}？`,m.x+12,m.y+17,'#e8c040',16);
   ctx.drawImage(ICON.coin,m.x+12,m.y+34,11,11);txt(`${cost} 金币`,m.x+27,m.y+40,ok?'#e6eef0':'#ff5a4a',14);txt(`每 ${(d.every/prodSpd()).toFixed(1)} 秒出 1 个${d.cn}`,m.x+108,m.y+40,'#8a96a0',12);
-  for(const b of confBtns(m)){const isOk=b.id==='ok',col=isOk?(ok?'#3a5a2a':'#2a3036'):'#2a323a';
-    P('#05080a',b.x-1,b.y-1,b.w+2,b.h+2);P(col,b.x,b.y,b.w,b.h);P('rgba(255,255,255,.1)',b.x,b.y,b.w,2);txt(isOk?'确认建造':'取消',b.x+b.w/2,b.y+b.h/2,isOk&&!ok?'#6a747e':'#e6eef0',14,'center');}}
+  for(const b of confBtns(m)){const isOk=b.id==='ok',isAd=b.id==='ad',col=isAd?'#1f5a62':isOk?(ok?'#3a5a2a':'#2a3036'):'#2a323a';
+    P('#05080a',b.x-1,b.y-1,b.w+2,b.h+2);P(col,b.x,b.y,b.w,b.h);P('rgba(255,255,255,.1)',b.x,b.y,b.w,2);txt(isAd?`看广告 +${adGold(cost)} 金币`:isOk?'确认建造':'取消',b.x+b.w/2,b.y+b.h/2,isOk&&!ok?'#6a747e':'#e6eef0',isAd?13:14,'center');}
+  if(!ok&&!adGoldLeft())txt('本夜广告次数已用完',m.x+m.w-12,m.y+17,'#6a747e',11,'right');}
 function gameMove(p){if(drag){drag.x=p.x;drag.y=p.y;if(hyp(p.x-drag.sx,p.y-drag.sy)>8)drag.moved=true;}}
 function gameUp(p){
   if(!drag)return; const f=drag.from,moved=drag.moved; drag=null; if(!G||G.over||state!=='play')return;
@@ -2812,6 +2843,7 @@ function drawTurMenu(i){
     ctx.globalAlpha=aff?1:.45;fitDraw(ctx,TCOMP[k][0],b.x+6,b.y+3,b.w-12,40,1.2);ctx.globalAlpha=1;
     txt(TT[k].name,b.x+b.w/2,b.y+52,aff?'#e6eef0':'#6a747e',12,'center');
     ctx.drawImage(ICON.coin,b.x+b.w/2-15,b.y+58,9,9);txt(`${c}`,b.x+b.w/2-4,b.y+63,aff?'#e8c040':'#ff5a4a',11);});
+  {const need=turAdNeed();if(need){const b=menuAdBtn(m);P('#05080a',b.x-1,b.y-1,b.w+2,b.h+2);P('#1f5a62',b.x,b.y,b.w,b.h);P('rgba(255,255,255,.1)',b.x,b.y,b.w,2);txt(`金币不够？看广告 +${adGold(need)} 金币（本夜还剩 ${AD_GOLD_MAX-(G.adGold||0)} 次）`,b.x+b.w/2,b.y+b.h/2,'#e6eef0',12,'center');}}
 }
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#030405';ctx.fillRect(0,0,SW,SH);

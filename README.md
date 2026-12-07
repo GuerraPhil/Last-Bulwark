@@ -81,3 +81,12 @@ python3 source/harness/run.py "$PWD/scripts" actions.json out
 - **存档**：网页版的本地文件在刷新后会丢失，所以每次写入都会延迟约 1.5 秒同步到 TapTap 云变量（`clientCloud`，旧版为 `clientScore`）。启动时优先读取云端；6 秒内云端无响应则离线进入。
 - **输入**：触摸与鼠标统一换算到逻辑坐标；鼠标滚轮或手指拖动可以滚动长列表；Esc / 返回键可以暂停。
 - **日志**：加载各阶段、贴图通道顺序检测、贴图上传方式都会打印到控制台，方便在 TapTap 制造里排查问题。
+
+## 激励视频广告（预留接口）
+
+游戏里已经留好两个看广告的位置：建造时金币不够（营房确认窗、炮塔菜单，每夜最多 3 次），以及每夜结算的三选一增益（看广告三项全拿）。
+
+接入 TapTap 广告 SDK 时只需改 `source/lua/main.lua` 里的两个函数：
+
+- `PF_adMode()`：返回 `"sdk"`（当前返回 `"mock"`，游戏会显示 3 秒的测试占位广告）。
+- `PF_showRewardedAd(place, cb)`：播放广告；看完调用 `cb(nil, true)`，中途关闭或失败调用 `cb(nil, false)`。`place` 是 `"gold"` 或 `"buffs"`。

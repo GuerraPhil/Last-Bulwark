@@ -70,6 +70,12 @@ function PF_sfx(name, vol)
     sfxI = pick; local s = sfxSrc[pick]; s.gain = vol; s:Play(snd)
   end)
 end
+-- ====== 激励视频广告（TapTap 接入点）======
+-- 接入 TapTap 广告 SDK 后：让 PF_adMode 返回 "sdk"，并在 PF_showRewardedAd 里播放广告，
+-- 播放完成调用 cb(nil, true)，中途关闭/失败调用 cb(nil, false)（第一个参数是 TS 编译出的 self 占位）。
+-- 未接入时返回 "mock"，游戏内会显示 3 秒的测试占位广告。
+function PF_adMode() return "mock" end
+function PF_showRewardedAd(place, cb) if cb then cb(nil, false) end end
 function PF_bgm(name, vol)
   pcall(function()
     audioInit()

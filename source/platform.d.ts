@@ -6,6 +6,8 @@ declare function PF_epx(c: any): any;
 declare function PF_downs(c: any, a: number, b: number): any;
 declare function PF_inner(c: any, t: number): any;
 declare function PF_sfx(name: string, vol: number): void;
+declare function PF_adMode(): string;
+declare function PF_showRewardedAd(place: string, cb: (ok: boolean) => void): void;
 declare function PF_bgm(name: string, vol: number): void;
 declare function PF_maskBy(c: any, m: any): any;
 declare function PF_bevel(c: any): void;
