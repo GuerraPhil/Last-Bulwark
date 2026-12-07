@@ -1342,18 +1342,20 @@ function nextWave(){G.wave++;G.L=G.wave;G.events=genWave(G.wave,G.t+6);G.evI=0;G
   if(G.wave%3===1&&G.wave>1){buffOpts=rollBuffs();if(buffOpts.length){state='buffing';show('buff');}}}
 // ====== 新手教学 ======
 const TUT=[
-  {tap:1,text:'欢迎来到第七避难所！尸潮会从右边涌来，攻击左边的壁垒。左上角的蓝条是壁垒耐久，归零就失败。'},
-  {tap:1,text:'左边这些方格是营房地基。营房会自动派兵出门迎战。建造要花金币，金币显示在顶栏。'},
-  {text:'在底栏选中「拾荒营」（已默认选中），然后点一块空地基建造营房。',tg:()=>[BTN.build[0],cellR(0,0)],enter:()=>{G.sel='chick';tutGold(60);},done:()=>hutN()>=1},
-  {text:'营房建好了，拾荒者会定时出门。第一批丧尸来了——看看他们怎么打。',enter:()=>{for(const b of G.grid.flat())if(b)b.tm=[UNIT[b.type].every*.9];tutSpawn([['rat',1],['rat',2],['rat',3],['rat',2]],1.5,600,.8);},done:()=>G.kills>=4},
-  {text:'击杀敌人会掉金币。再建一座拾荒营。',tg:()=>[cellR(0,1),cellR(1,0)],enter:()=>tutGold(70),done:()=>hutN()>=2},
-  {text:'按住一座营房，拖到另一座同类同级的营房上松手，就能合并升级：原来的兵照常生产、速度更快，还会额外生产更强的 2 阶兵。',tg:()=>hutRects(),done:()=>G.grid.flat().some(b=>b&&b.lvl>=2)},
-  {text:'点一下营房，可以查看各阶兵种的生产速度和属性，也能在这里拆除营房。',tg:()=>hutRects(),done:()=>G.info&&G.info.k==='hut'},
-  {text:'点围墙上的黄黑条纹空位可以建造炮塔，最多 5 座。先建一座机枪塔。',tg:()=>[slotR(2)],enter:()=>{tutGold(120);G.info=null;},done:()=>turCount()>=1},
-  {text:'点已有的炮塔，可以查看属性、升级或拆除。把它升到 2 级。',tg:()=>G.tur.map((t,i)=>t?slotR(i):null).filter(r=>!!r),enter:()=>{tutGold(200);G.turMenu=-1;},done:()=>G.tur.some(t=>t&&t.lvl>=2)},
-  {text:'底栏的「迫击炮」是主动技能（正式游戏里在避难所升级中解锁）。点按钮，再点战场上的丧尸群标定炮击点。',tg:()=>[BTN.pumpkin],enter:()=>{TUTP=true;G.cdP=0;G.info=null;tutSpawn([['rat',1],['rat',1],['rat',2],['rat',2],['rat',3],['crawler',2]],.5,700,.15);},done:()=>G.cdP>0},
-  {text:'最后一波来袭，里面有跑得飞快的疾跑者和皮糙肉厚的臃肿者。守住它，教学就完成了！',enter:()=>{tutGold(150);tutSpawn([['rat',0],['rat',1],['rat',2],['rat',3],['rat',4],['runner',1],['runner',3],['crawler',2],['beetle',2],['rat',1],['rat',3],['runner',0],['beetle',4]],3,860,.9);},done:()=>G.evI>=G.events.length&&G.enemies.length===0,last:1},
+  {tap:1,who:'旁白',text:'核冬之后第七年。沙暴里传来连成一片的低吼——亡潮又来了。你是第七避难所新上任的守备长，身后是三百多名幸存者。'},
+  {tap:1,who:'老鬼',text:'新来的守备长？我叫老鬼，守这堵墙十年了。看见右边沙暴里那片黑影没？那就是亡潮，它们只认一件事：撞开我们的壁垒。',tip:'左上角的蓝条是壁垒耐久，归零就失守。'},
+  {tap:1,who:'老鬼',text:'左边这片方格是营房地基。有营房才有人手，有人手才守得住墙。金币在顶栏，省着点花。'},
+  {who:'老鬼',text:'先盖一座拾荒营。别小看那帮拾荒的，一把扳手照样能敲碎丧尸的脑壳。',tip:'底栏选中「拾荒营」（已选中），再点一块空地基建造。',tg:()=>[BTN.build[0],cellR(0,0)],enter:()=>{G.sel='chick';tutGold(60);},done:()=>hutN()>=1},
+  {who:'瞭望哨',text:'东边有动静！四只感染者摸过来了！',tip:'营房会定时派人出门迎战，看拾荒者把它们收拾掉。',enter:()=>{for(const b of G.grid.flat())if(b)b.tm=[UNIT[b.type].every*.9];tutSpawn([['rat',1],['rat',2],['rat',3],['rat',2]],1.5,600,.8);},done:()=>G.kills>=4},
+  {who:'老鬼',text:'干得不赖。丧尸兜里总能翻出点金币——再盖一座拾荒营，人手越多墙越稳。',tip:'再建一座拾荒营。',tg:()=>[cellR(0,1),cellR(1,0)],enter:()=>tutGold(70),done:()=>hutN()>=2},
+  {who:'老鬼',text:'两座营房各干各的太浪费。并成一座，老手带新兵，原来的人照样出、出得更快，还能练出更硬的二阶兵。',tip:'按住一座营房，拖到另一座同类同级的营房上松手。',tg:()=>hutRects(),done:()=>G.grid.flat().some(b=>b&&b.lvl>=2)},
+  {who:'老鬼',text:'自己的兵自己得心里有数：多久出一个、能扛几下、能打多狠。',tip:'点一下营房查看属性，也能在面板里拆除。',tg:()=>hutRects(),done:()=>G.info&&G.info.k==='hut'},
+  {who:'工程师小周',text:'守备长！围墙上的炮位我连夜修好了，就差一门炮。机枪塔最实在，天上地下都能打。',tip:'点围墙上的黄黑条纹空位，建一座机枪塔（最多 5 座）。',tg:()=>[slotR(2)],enter:()=>{tutGold(120);G.info=null;},done:()=>turCount()>=1},
+  {who:'工程师小周',text:'再给我点金币，我把枪管换成双联的，保证它更凶！',tip:'点炮塔，在面板里把它升到 2 级。',tg:()=>G.tur.map((t,i)=>t?slotR(i):null).filter(r=>!!r),enter:()=>{tutGold(200);G.turMenu=-1;},done:()=>G.tur.some(t=>t&&t.lvl>=2)},
+  {who:'瞭望哨',text:'一大群挤成一堆过来了！老鬼，上炮！',tip:'点底栏的「迫击炮」，再点丧尸群标定炮击点。（正式游戏里需要在避难所升级中解锁）',tg:()=>[BTN.pumpkin],enter:()=>{TUTP=true;G.cdP=0;G.info=null;tutSpawn([['rat',1],['rat',1],['rat',2],['rat',2],['rat',3],['crawler',2]],.5,700,.15);},done:()=>G.cdP>0},
+  {who:'瞭望哨',text:'沙暴后面……是大部队！疾跑者、臃肿者全来了！',tip:'守住最后一波，撑到天亮！',enter:()=>{tutGold(150);tutSpawn([['rat',0],['rat',1],['rat',2],['rat',3],['rat',4],['runner',1],['runner',3],['crawler',2],['beetle',2],['rat',1],['rat',3],['runner',0],['beetle',4]],3,860,.9);},done:()=>G.evI>=G.events.length&&G.enemies.length===0,last:1},
 ];
+const TUT_WHO={'旁白':'#a8b4bc','老鬼':'#ff9a4a','瞭望哨':'#46e0e8','工程师小周':'#8ef04a'};
 const cellR=(r,c)=>({x:GX[c]-3,y:CY(r)-3,w:CS+6,h:CS+6}),slotR=i=>({x:FENCE_X-6,y:laneY(i)-22,w:WALL_W+12,h:44});
 const hutN=()=>G.grid.flat().filter(b=>!!b).length;
 function hutRects(){const o=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(G.grid[r][c])o.push(cellR(r,c));return o;}
@@ -1365,12 +1367,13 @@ function tutTick(dt){const s=TUT[G.step];if(!s)return;G.stepT+=dt;if(!s.tap&&s.d
 function drawTutorial(tt){const s=TUT[G.step];if(!s)return;
   if(s.tg){const pl=.5+.5*Math.sin(tt*6);for(const r of s.tg()){if(!r)continue;ctx.globalAlpha=.55+.45*pl;ctx.strokeStyle='#e8c040';ctx.lineWidth=3;ctx.strokeRect(r.x-2-pl*2,r.y-2-pl*2,r.w+4+pl*4,r.h+4+pl*4);
     ctx.fillStyle='#e8c040';const ax=r.x+r.w/2,ay=r.y-10-pl*5;ctx.beginPath();ctx.moveTo(ax-7,ay-8);ctx.lineTo(ax+7,ay-8);ctx.lineTo(ax,ay);ctx.closePath();ctx.fill();}ctx.globalAlpha=1;}
-  const w=600,x=(W+FENCE_X)/2-w/2+10,ls=uWrap(s.text,15,w-40),h=44+ls.length*22,y=FIELD_T+Math.min(150,8+G.step*0)+0;
-  const py=s.tg&&s.tg().some(r=>r&&r.y<y+h+20&&r.x+r.w>x)?FIELD_B-h-10:FIELD_T+14;
-  P('#05080a',x-2,py-2,w+4,h+4);P('rgba(20,26,32,.95)',x,py,w,h);P('#e8c040',x,py,4,h);
-  txt(`新手教学 ${G.step+1}/${TUT.length}`,x+16,py+14,'#e8c040',13);
-  ls.forEach((l,i)=>txt(l,x+16,py+34+i*22,'#e6eef0',15));
-  if(s.tap)txt('点击任意处继续',x+w-12,py+14,'#8ef04a',13,'right');}
+  const w=620,x=(W+FENCE_X)/2-w/2+10,ls=uWrap(s.text,15,w-40),ts=s.tip?uWrap('操作：'+s.tip,14,w-40):[],h=44+ls.length*22+(ts.length?ts.length*20+6:0)+(s.tap?16:0);
+  const py=s.tg&&s.tg().some(r=>r&&r.y<FIELD_T+14+h+20&&r.x+r.w>x)?FIELD_B-h-10:FIELD_T+14,wc=TUT_WHO[s.who]||'#e8c040';
+  P('#05080a',x-2,py-2,w+4,h+4);P('rgba(20,26,32,.95)',x,py,w,h);P(wc,x,py,4,h);
+  txt(s.who,x+16,py+15,wc,16);txt(`新手教学 ${G.step+1}/${TUT.length}`,x+w-12,py+15,'#6a747e',12,'right');
+  ls.forEach((l,i)=>txt(l,x+16,py+38+i*22,'#e6eef0',15));
+  ts.forEach((l,i)=>txt(l,x+16,py+38+ls.length*22+6+i*20,'#e8c040',14));
+  if(s.tap)txt('点击任意处继续',x+w-12,py+h-12,'#8ef04a',13,'right');}
 // ====== 空间分桶 ======
 const CELL=48,BW=22,BH=12;
 const EB=Array.from({length:BW*BH},()=>[]), UB=Array.from({length:BW*BH},()=>[]);
@@ -1883,8 +1886,8 @@ function drawProd(x,y,b){if(!b.tm)return;const L=PROD[b.lvl-1],d=UNIT[b.type],bx
 // ====== 结算 ======
 function finish(){
   if(G.tut){state='result';TUTP=false;ENDLESS=false;const first=G.won&&!SAVE.tutDone;if(first){SAVE.tutDone=1;SAVE.seeds+=10;}persist();
-    resultInfo=G.won?{title:'教学完成！',tut:true,text:'你已经掌握了基本玩法。'+(first?'奖励 10 枚芯片。':'')+'正式游戏里：营房最高合并到 3 级，3 阶兵会随机释放专属技能；每守住一夜可以挑选一项增益；芯片用来在避难所升级，通关获得的天赋点永久有效。还可以试试没有终点的无尽模式。'}
-      :{title:'壁垒被攻破了',tut:true,text:'别灰心，再来一次教学吧。'};show('result');return;}
+    resultInfo=G.won?{title:'天亮了',tut:true,text:'尸潮退回了沙暴里。老鬼拍了拍你的肩：“守备长，第七避难所交给你了。” 教学完成！'+(first?'奖励 10 枚芯片。':'')+'正式游戏里：营房最高合并到 3 级，3 阶兵会随机释放专属技能；每守住一夜可以挑选一项增益；芯片用来在避难所升级，通关获得的天赋点永久有效。还可以试试没有终点的无尽模式。'}
+      :{title:'壁垒被攻破了',tut:true,text:'老鬼把你从废墟里拽了出来：“没事，墙塌了还能再砌。再来一次！”'};show('result');return;}
   if(G.endless){state='result';const w=G.wave-1,dd=DF(),earned=Math.round((Math.floor(G.kills/5)+w*2)*dd.rew),tpg=Math.floor(w/10);
     SAVE.seeds+=earned;stAdd('chips',earned);if(tpg)SAVE.tp=(SAVE.tp||0)+tpg;if(!SAVE.endBest)SAVE.endBest={};const best=w>endBest(G.diff);if(best)SAVE.endBest[G.diff]=w;SAVE.battle=null;checkAch();persist();
     resultInfo={title:`无尽模式 · 撑过 ${w} 波`,endless:true,text:`${dd.name}难度，消灭敌人 ${G.kills} 个，回收芯片 ${earned} 枚`+(tpg?`，获得天赋点 ${tpg} 点`:'')+`。${best?'刷新了最高纪录！':`最高纪录：${endBest(G.diff)} 波。`}每撑过 10 波可得 1 个天赋点。`,next:1,nextLabel:'再来一局'};
