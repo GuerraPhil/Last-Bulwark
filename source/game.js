@@ -1192,8 +1192,10 @@ function initDECAL(){
   DECAL={h:[0,1,2,3,4,5].map(()=>splatC(HC)),z:[0,1,2,3,4,5].map(()=>splatC(ZC)),s:[0,1,2,3].map(()=>scorchC())};
   for(const k in DECAL)for(const c of DECAL[k])PF_seal(c);
   // 敌人来向压暗用的平滑渐变贴图：每列 1 像素，透明 → 深色（smoothstep），拉伸绘制时不会出现竖条
-  GLOOM=newC(GLW,2);const g=GLOOM.getContext('2d');for(let i=0;i<GLW;i++){const q=(i+1)/GLW,a=.25*q*q*(3-2*q);g.fillStyle=`rgba(4,7,12,${a.toFixed(3)})`;g.fillRect(i,0,1,2);}PF_seal(GLOOM);}
-let GLOOM=null;const GLW=660;
+  GLOOM=newC(GLW,2);const g=GLOOM.getContext('2d');for(let i=0;i<GLW;i++){const q=(i+1)/GLW,a=.25*q*q*(3-2*q);g.fillStyle=`rgba(4,7,12,${a.toFixed(3)})`;g.fillRect(i,0,1,2);}PF_seal(GLOOM);
+  // 围墙投影：贴墙最深，向右平滑变淡
+  WSH=newC(WSW,2);const w2=WSH.getContext('2d');for(let i=0;i<WSW;i++){const q=i/(WSW-1),a=(i<2?.5:.4)*Math.pow(1-q,1.7);w2.fillStyle=`rgba(6,8,10,${a.toFixed(3)})`;w2.fillRect(i,0,1,2);}PF_seal(WSH);}
+let GLOOM=null,WSH=null;const GLW=660,WSW=40;
 function addDecal(kind,x,y,sc){if(!DECAL)return;if(G.decals.length>180)G.decals.shift();const L=DECAL[kind];
   G.decals.push({c:L[(Math.random()*L.length)|0],x,y,sc:sc||1,flip:Math.random()<.5,t:0});}
 function carBoom(u){const x=u.x,y=u.y-12;G.shake=Math.max(G.shake,.7);
@@ -2776,6 +2778,7 @@ function draw(){
   for(const d of G.decals){const c=d.c,q=Math.min(1,d.t/.18),k=K*d.sc*(.6+.4*q),w=c.width*k,h=c.height*k;ctx.globalAlpha=.82*Math.min(1,d.t/.08+.3);
     if(d.flip){ctx.save();ctx.translate(d.x,0);ctx.scale(-1,1);ctx.drawImage(c,-w/2,d.y-h/2,w,h);ctx.restore();}else ctx.drawImage(c,d.x-w/2,d.y-h/2,w,h);}
   ctx.globalAlpha=1;
+  if(WSH)ctx.drawImage(WSH,FENCE_X+WALL_W,FIELD_T,26,FIELD_B-FIELD_T+6);   // 围墙在地面上的投影
   for(let i=0;i<=5;i++){const y=FIELD_T+i*LANE-8,fx=FENCE_X+WALL_W/2,fy=y+9,fl=Math.sin(tt*14+i*2)*.5+.5,fl2=Math.sin(tt*21+i)*.5+.5;
     if(((tt*1.5+i*.37)%2)<.25){P('#ffd84a',FENCE_X+6,y+9,9,4.5);P('#fff0a0',FENCE_X+7.5,y+9,3,.75);}}
 
@@ -2955,7 +2958,7 @@ function GAME_PACKLIST(){const L=[];const add=c=>{if(c)L.push(c);};
   for(const k in ICON)add(ICON[k]);
   if(DECAL)for(const k in DECAL)for(const c of DECAL[k])add(c);
   for(const p of PROPS)add(p.c);
-  if(GLOOM)add(GLOOM);
+  if(GLOOM)add(GLOOM);if(WSH)add(WSH);
   MTINT.forEach(v=>add(v));MWH.forEach(v=>add(v));HIC.forEach(m=>{for(const r of [1,2,4,8])if(m[r])add(m[r]);});
   darkCache.forEach(v=>add(v));trimCache.forEach(v=>add(v));
   add(BG);add(FG);add(MB);add(MW);add(MF);
