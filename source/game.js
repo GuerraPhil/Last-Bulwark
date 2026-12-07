@@ -1314,14 +1314,24 @@ const waveTotal=(L,dd)=>Math.round(20*Math.pow(1.5,Math.min(L,10)-1)*(1+.1*Math.
 const DK=['easy','normal','hard','hell'],DF=()=>DIFF[(G&&G.diff)||SAVE.diff]||DIFF.normal;
 // 前两夜难度效果逐步生效（第 1 夜 50%、第 2 夜 75%、第 3 夜起 100%），避免一开局就卡死
 const DR=(v,L)=>1+(v-1)*Math.min(1,(L+1)/4);
-const MIX=L=>{const a=[];if(L>=4)a.push(['crow',.12+L*.012]);if(L>=3)a.push(['beetle',.2+L*.01]);if(L>=2){a.push(['runner',.06+L*.008]);a.push(['crawler',.06]);}const el=DF().elite;if(L>=3)a.push(['miner',.05+L*.003]);if(L>=4)a.push(['hazmat',.05+L*.004]);if(L>=6)a.push(['toxic',(.01+(L-6)*.008)*el]);if(L>=5)a.push(['spitter',(.01+(L-5)*.008)*el]);if(L>=7)a.push(['brute',(.012+(L-7)*.01)*el]);return a;};
+// 敌人种类权重（相对值，会归一化）：普通种类权重接近，避免后期被某一种刷屏；精英按难度系数缩放
+const MIXW=L=>{const a=[['rat',Math.max(.55,1.3-L*.06)]],el=DF().elite,lt=Math.min(L,14);
+  if(L>=2){a.push(['runner',.42+lt*.012]);a.push(['crawler',.4]);}
+  if(L>=3){a.push(['miner',.4]);a.push(['beetle',.3+lt*.012]);}
+  if(L>=4){a.push(['hazmat',.38+lt*.01]);a.push(['crow',.22+lt*.01]);}
+  if(L>=5)a.push(['spitter',Math.min(.2,.06+(L-5)*.02)*el]);if(L>=6)a.push(['toxic',Math.min(.17,.05+(L-6)*.018)*el]);if(L>=7)a.push(['brute',Math.min(.17,.05+(L-7)*.02)*el]);
+  return a;};
+// 每一批尸潮都给各种类权重加随机扰动，让每批的组成都不一样
+function mixFor(L){const a=MIXW(L).map(([t,w])=>[t,w*rand(.5,1.5)]);let sm=0;for(const x of a)sm+=x[1];return a.map(([t,w])=>[t,w/sm]);}
+function pickType(mx){const r=Math.random();let acc=0;for(const [tp,pp] of mx){acc+=pp;if(r<acc)return tp;}return mx[mx.length-1][0];}
+const MIX=L=>mixFor(L);
 function genLevel(L){
   const ev=[], total=waveTotal(L,DF()), dur=35+Math.min(L,12)*3, waves=Math.max(4,Math.round(dur/7));
   for(let w=0;w<waves;w++){
     const t=3+w*(dur/waves), n=Math.max(1,Math.round(total/waves*(0.6+0.8*w/(waves-1))));
+    const mx=mixFor(L);
     for(let i=0;i<n;i++){
-      const r=Math.random(); let type='rat',acc=0;
-      for(const [tp,pp] of MIX(L)){acc+=pp;if(r<acc){type=tp;break;}}
+      const type=pickType(mx);
       ev.push({t:t+Math.random()*2.5,type,lane:(Math.random()*5)|0});
     }
   }
@@ -1333,7 +1343,7 @@ function genLevel(L){
 // 第 n 波：敌人种类按 n 解锁（同战役夜数），数量线性增长、血量随 G.L=n 成长；每 5 波出现 Boss，越往后越多
 function genWave(n,t0){const ev=[],dd=DF(),total=Math.round((14+n*5+Math.pow(n,1.3))*DR(dd.cnt,n)),dur=22+Math.min(n,25)*1.2,bursts=Math.max(3,Math.min(7,2+Math.round(n/3)));
   for(let w=0;w<bursts;w++){const t=t0+w*(dur/bursts),k=Math.max(1,Math.round(total/bursts*(.6+.8*w/Math.max(1,bursts-1))));
-    for(let i=0;i<k;i++){const r=Math.random();let type='rat',acc=0;for(const [tp,pp] of MIX(n)){acc+=pp;if(r<acc){type=tp;break;}}ev.push({t:t+Math.random()*2.5,type,lane:(Math.random()*5)|0});}}
+    const mx=mixFor(n);for(let i=0;i<k;i++){const type=pickType(mx);ev.push({t:t+Math.random()*2.5,type,lane:(Math.random()*5)|0});}}
   if(n%5===0){const nb=1+Math.floor(n/15);for(let k=0;k<nb;k++)ev.push({t:t0+6+k*20,type:(n/5+k)%2?'king':'ogre',lane:[2,1,3][k%3]});}
   return ev.sort((a,b)=>a.t-b.t);}
 const endDiff=()=>DIFF[SAVE.endDiff]?SAVE.endDiff:'normal',endBest=d=>(SAVE.endBest&&SAVE.endBest[d||endDiff()])||0;
