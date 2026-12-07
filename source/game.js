@@ -40,7 +40,7 @@ const GTAL=[
   {id:'g_tesla',name:'电塔扩容',desc:'电塔伤害 +1.5%',max:20},
   {id:'g_missile',name:'导弹塔制导',desc:'导弹塔伤害 +1.5%',max:20},
   {id:'g_prod',name:'征兵效率',desc:'所有营房出兵速度 +1%',max:20},
-  {id:'g_skill',name:'技能威力',desc:'三级兵技能、迫击炮、震爆弹伤害 +2%',max:20},
+  {id:'g_skill',name:'技能威力',desc:'三级兵技能、迫击炮、震爆弹、空袭伤害 +2%',max:20},
   {id:'g_fence',name:'壁垒加固',desc:'壁垒耐久上限 +1.5%',max:20},
   {id:'g_gold',name:'物资储备',desc:'每夜开局金币 +3',max:20},
 ];
@@ -1214,6 +1214,10 @@ function initICON(){ICON={
     ln(p,'#c8c8c0',30,14,36,7,7);ln(p,'#f0f0e8',31,12,35,8,2);
     p('#3a342e',6,36,9,9);p('#5a524a',7,37,7,2);p('#c0302a',17,28,6,3);
     for(let k=0;k<5;k++){const a=(200+k*30)*D2R;ln(p,'#ffb040',10+Math.cos(a)*10,42+Math.sin(a)*4,10+Math.cos(a)*16,42+Math.sin(a)*7,2);}}),
+  air:mk(52,52,2,2,(p,x)=>{p('#3c4a2c',18,4,10,40);p('#5a6a3e',18,4,10,3);p('#3c4a2c',16,2,6,3);p('#3c4a2c',16,43,6,3);p('#c0302a',19,7,3,3);p('#c0302a',19,38,3,3);
+    for(const oy of[13,31]){p('#2e3622',26,oy,9,5);p('#c8c8c0',36,oy-4,2,13);}
+    p('#3c4a2c',3,16,7,16);p('#4a5638',4,20,40,8);p('#6a7a4a',4,20,40,2);p('#2e3622',4,26,40,2);p('#c0302a',11,20,2,8);p('#2a6a70',38,21,5,5);p('#46e0e8',39,21,3,2);
+    for(let k=0;k<3;k++){p('#26281f',14+k*8,36+k*2,4,6);p('#8a8076',14+k*8,36+k*2,2,2);}}),
   emp:mk(52,52,2,2,(p,x)=>{for(let k=0;k<12;k++){const a=k*30*D2R,r1=k%2?16:20;ln(p,k%2?'#ffb040':'#fff0a0',24+Math.cos(a)*12,26+Math.sin(a)*12,24+Math.cos(a)*r1,26+Math.sin(a)*r1,3);}
     disc(p,'#2a3020',24,28,11);disc(p,'#5a6a3a',23,27,9);disc(p,'#7a8a52',21,24,4);for(let y=20;y<36;y+=4)p('#2a3020',14,y,20,1);
     p('#8a8076',20,12,8,6);p('#c8c8c0',21,12,6,2);ln(p,'#c8c8c0',27,14,34,22,2);disc(p,'#c8a040',32,10,3);x.globalCompositeOperation='destination-out';disc(p,'#000',32,10,1);x.globalCompositeOperation='source-over';}),
@@ -1265,6 +1269,7 @@ const TAL=[
   {cat:'logi',id:'bounty',name:'回收协议',desc:'击杀获得金币 +40%',max:3,cost:8},
   {cat:'skill',id:'pumpkin',name:'迫击炮',desc:'点战场呼叫炮击，范围爆炸',max:1,cost:12},
   {cat:'skill',id:'storm',name:'震爆弹',desc:'全场敌人减速 5 秒并受伤',max:1,cost:16},
+  {cat:'skill',id:'air',name:'地毯轰炸',desc:'呼叫轰炸机沿选定航线横穿战场，投下一整排重磅炸弹，炸点留下燃烧的火海',max:1,cost:32,req:'pumpkin'},
 ];
 const BANTER=[
   '瞭望哨：东边起沙暴了，尸群跟着沙一起来。','老鬼：枪擦亮，油加满，今晚别睡。','瞭望哨：臃肿者！别让它们挤到墙根。','瞭望哨：天上有腐鸦，枪手上墙！',
@@ -1449,7 +1454,7 @@ function startLevel(L,keep,endless){
   G={L,diff:RD,t:0,events:null,evI:0,gold:Math.round((90+30*T('purse'))*dfc.gold)+40*B('gold')+3*GT('g_gold'),fence:fenceMax,fenceMax,
      grid,tur,units:[],enemies:[],proj:[],rk:[],ep:[],shells:[],parts:[],rings:[],fx:[],dying:[],timers:[],gfx:[],domes:[],pools:[],spikes:[],
      kills:0,sel:'chick',bought,paused:false,speed:SAVE.opt.fast?2:1,slow:0,turMenu:-1,
-     cdP:0,cdS:0,armed:false,info:null,confirm:null,adGold:0,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,decals:[],hitFlash:0,statT:0};
+     cdP:0,cdS:0,cdA:0,armA:false,planes:[],bombs:[],fires:[],armed:false,info:null,confirm:null,adGold:0,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,decals:[],hitFlash:0,statT:0};
   if(endless==='tut')G.events=[];else if(ENDLESS){G.endless=true;G.wave=1;G.events=genWave(1,3);G.banter=4;}else G.events=genLevel(L);
   G.total=G.events.length; state='play'; drag=null; hideAll();sfx('start',.8);
 }
@@ -1590,7 +1595,7 @@ function updRockets(dt){
 // ====== 更新 ======
 function update(dt){
   G.t+=dt; G.banter-=dt; G.shake=Math.max(0,G.shake-dt*3); G.flash=Math.max(0,G.flash-dt); G.hitFlash=Math.max(0,G.hitFlash-dt);
-  G.slow=Math.max(0,G.slow-dt);{const bw=bossWarnT();if(bw>0&&!G.sirenT){G.sirenT=1;sfx('siren',.8,2);}if(bw<0)G.sirenT=0;if(bw>0&&bw<WARN_LEAD&&Math.random()<dt*1.2)G.shake=Math.max(G.shake,.35);} G.cdP=Math.max(0,G.cdP-dt); G.cdS=Math.max(0,G.cdS-dt);
+  G.slow=Math.max(0,G.slow-dt);{const bw=bossWarnT();if(bw>0&&!G.sirenT){G.sirenT=1;sfx('siren',.8,2);}if(bw<0)G.sirenT=0;if(bw>0&&bw<WARN_LEAD&&Math.random()<dt*1.2)G.shake=Math.max(G.shake,.35);} G.cdP=Math.max(0,G.cdP-dt); G.cdS=Math.max(0,G.cdS-dt); G.cdA=Math.max(0,G.cdA-dt);
   while(G.evI<G.events.length&&G.events[G.evI].t<=G.t) spawnEnemy(G.events[G.evI++]);
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const b=G.grid[r][c];if(!b)continue;const d=UNIT[b.type],L=PROD[b.lvl-1];
     if(!b.tm||b.tm.length!==L.length){const o=b.tm||[b.timer||0];b.tm=L.map((l,i)=>o[i]||0);}
@@ -1640,7 +1645,7 @@ function update(dt){
     e.y=clamp(e.y,minY(e),FIELD_B-6);
   }
   separate(dt);
-  updTurrets(dt);updRockets(dt);updShells(dt);
+  updTurrets(dt);updRockets(dt);updShells(dt);updAir(dt);
   for(const p of G.proj){if(p.delay>0){p.delay-=dt;continue;}const t=p.t;if(t.dead){p.dead=true;continue;}const dx=t.x-p.x,dy=aimY(t)-p.y,d=hyp(dx,dy);
     if(d<10){hitEnemy(t,p.dmg);p.dead=true;burst(p.x,p.y,p.tur?'#ffb040':'#ffd070',p.tur?4:2,40);}else{const v=p.tur?480:340;p.x+=dx/d*v*dt;p.y+=dy/d*v*dt;p.a=Math.atan2(dy,dx);}}
   for(const q of G.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.g===undefined?160:q.g)*dt;if(q.fire){q.vx*=1-dt*2;q.vy*=1-dt*2;}q.life-=dt;}
@@ -1680,6 +1685,60 @@ function storm(){// 震爆弹：电磁脉冲从战场中央扩散，波及之处
   sfx('emp',1,.3);G.fx.push({k:'emp',x:cx,y:cy,life:.9,max:.9});sparks(cx,cy,'#ffffff',16,160);
   for(const e of G.enemies){const d=hyp(e.x-cx,(e.y-cy)*1.6);after(Math.min(.85,d/620*.8),()=>{if(e.dead)return;hitEnemy(e,dm);sparks(e.x,aimY(e),'#d0fcff',3,60);
     G.fx.push({k:'bolt',pts:boltPath([[e.x-9,aimY(e)-8],[e.x+9,aimY(e)+6]]),life:.18,max:.18});});}
+}
+
+// 地毯轰炸：标定航线 → 轰炸机从壁垒后方低空掠过 → 沿线投下一整排重磅炸弹 → 连环爆炸，炸点燃起火海
+const CDA=()=>48*Math.pow(.85,B('cd')),AIR_N=9,AIR_V=520;
+const airAlt=y=>Math.max(FIELD_T+22,y-78);
+function airRaid(y){y=clamp(y,FIELD_T+20,FIELD_B-14);G.cdA=CDA();G.armA=false;sfx('plane',1,.5);
+  const x0=FENCE_X+WALL_W+46,x1=W-24,drops=[];for(let i=0;i<AIR_N;i++)drops.push({x:x0+(x1-x0)*i/(AIR_N-1)+rand(-10,10),y:y+rand(-8,8)});
+  G.planes.push({x:-90,y,ya:airAlt(y),drops,i:0,t:0});G.gfx.push({k:'airline',x:x0,x1,y,life:1.6,max:1.6});}
+function updAir(dt){
+  for(const pl of G.planes){pl.x+=AIR_V*dt;pl.t+=dt;
+    while(pl.i<pl.drops.length&&pl.x>=pl.drops[pl.i].x-26){const d=pl.drops[pl.i++];G.bombs.push({x:pl.x+8,sx:pl.x+8,tx:d.x,y:pl.ya+6,y0:pl.ya+6,ty:d.y,t:0,dur:.42});if(pl.i%2)sfx('whistle',.55,.12);}
+    if(G.parts.length<880)for(const oy of[-14,12])G.parts.push({x:pl.x-6,y:pl.ya+oy*.62,vx:rand(-30,-10),vy:rand(-4,4),life:.5,col:'#6a6058',g:0});}
+  G.planes=G.planes.filter(pl=>pl.x<W+120);
+  for(const b of G.bombs){b.t+=dt;const q=Math.min(1,b.t/b.dur);b.x=b.sx+(b.tx-b.sx)*q;b.y=b.y0+(b.ty-b.y0)*q*q;if(q>=1){b.dead=true;bombHit(b.tx,b.ty);}}
+  G.bombs=G.bombs.filter(b=>!b.dead);
+  for(const f of G.fires){f.life-=dt;f.tk-=dt;
+    if(f.tk<=0){f.tk=.5;const dm=6*(1+0.2*T('dmg'))*SKP();for(const e of G.enemies){if(e.dead||e.fly)continue;const dx=(e.x-f.x)/f.r,dy=(e.y-f.y)/(f.r*.5);if(dx*dx+dy*dy<1){hitEnemy(e,dm);if(G.parts.length<900)G.parts.push({x:e.x+rand(-3,3),y:e.y-10,vx:0,vy:-30,life:.4,col:'#ffb040',g:-20,fire:true});}}}
+    if(Math.random()<dt*14&&G.parts.length<880)G.parts.push({x:f.x+rand(-f.r*.75,f.r*.75),y:f.y+rand(-f.r*.2,f.r*.2),vx:rand(-6,6),vy:-rand(18,40),life:rand(.3,.6),col:Math.random()<.5?'#ff8a3a':'#ffd84a',g:-30,fire:true});
+    if(Math.random()<dt*3&&G.parts.length<880)G.parts.push({x:f.x+rand(-f.r*.5,f.r*.5),y:f.y-14,vx:rand(-4,4),vy:-rand(14,24),life:.9,col:'#3a3430',g:0});}
+  G.fires=G.fires.filter(f=>f.life>0);
+}
+function bombHit(x,y){const dmg=85*(1+0.2*T('dmg'))*SKP(),k0=G.kills;
+  for(const e of G.enemies){const dx=(e.x-x)/64,dy=(e.y-y)/44;if(dx*dx+dy*dy<1){hitEnemy(e,dmg);if(!e.dead&&!e.boss&&!e.fly)e.stun=Math.max(e.stun||0,1);}}
+  stMax('strikeMax',G.kills-k0);boomFx(x,y-8,40);radialCrack(x,y,8,46,'#ffb040');dust(x,y,78,'#5a4a3a');addDecal('s',x,y+2,1.7);
+  G.gfx.push({k:'shock',x,y,r:70,life:.4,max:.4,col:'#ffd890'});G.rings.push({x,y,life:.4,max:.4,col:'#ffb040',beam:true});
+  G.fires.push({x,y:y+2,r:34,life:3.6,max:3.6,tk:.25});G.shake=Math.min(1,G.shake+.35);G.flash=Math.max(G.flash,.08);
+  after(.1,()=>boomFx(x+rand(-18,18),y-4+rand(-6,6),14));}
+// 轰炸机（俯视，朝右）：橄榄绿机身、双发螺旋桨、玻璃机鼻、红色识别条。sh=true 画地面投影
+function drawBomber(x,y,tt,sh){const R=(c,dx,dy,w,h)=>P(sh?'#000':c,x+dx,y+dy,w,h),OL='#05080a';
+  if(sh)ctx.globalAlpha=.32;else ctx.globalAlpha=1;
+  // 主翼（上下两侧，略后掠）
+  R(OL,-9,-27,17,54);R(OL,-11,-30,12,4);R(OL,-11,26,12,4);
+  if(!sh){R('#3c4a2c',-8,-26,15,52);R('#5a6a3e',-8,-26,15,3);R('#2a3420',-8,23,15,3);R('#3c4a2c',-10,-29,10,3);R('#3c4a2c',-10,26,10,3);
+    R('#c0302a',-6,-24,4,3);R('#c0302a',-6,21,4,3);R('#e6eef0',-5,-23,2,1);R('#e6eef0',-5,22,2,1);R('#6a3a1e',2,-18,3,2);R('#6a3a1e',-2,15,4,2);}
+  // 发动机短舱 + 螺旋桨
+  for(const oy of[-15,13]){R(OL,0,oy-3,16,8);if(!sh){R('#2e3622',1,oy-2,14,6);R('#4a5638',1,oy-2,14,2);R('#ff8a3a',-2,oy,2,2);}
+    if(!sh){const ph=(tt*40)%1;ctx.globalAlpha=.35;P('#c8c8c0',x+16,y+oy-8+ph*2,2,18-ph*4);ctx.globalAlpha=1;P('#8a8076',x+15,y+oy-1,3,4);}}
+  // 尾翼
+  R(OL,-34,-11,9,22);if(!sh){R('#3c4a2c',-33,-10,7,20);R('#5a6a3e',-33,-10,7,2);}
+  R(OL,-31,-5,6,4);if(!sh)R('#7a8a52',-30,-4,4,2);
+  // 机身
+  R(OL,-32,-5,58,11);R(OL,26,-3,4,7);
+  if(!sh){R('#4a5638',-31,-4,56,9);R('#6a7a4a',-31,-4,56,2);R('#2e3622',-31,3,56,2);R('#c0302a',-20,-4,3,9);R('#e8c040',-14,-4,2,9);
+    R('#2a6a70',18,-3,7,7);R('#46e0e8',19,-3,4,2);R('#a8f8ff',21,-3,2,1);R('#2a6a70',4,-2,5,3);R('#46e0e8',5,-2,2,1);R('#26281f',-4,-1,8,3);}
+  ctx.globalAlpha=1;}
+function drawAir(tt){
+  for(const b of G.bombs){const q=b.t/b.dur;ctx.globalAlpha=1;P('#05080a',b.x-3,b.y-2,7,5);P('#3a3430',b.x-2,b.y-1,5,3);P('#8a8076',b.x-2,b.y-1,2,1);P('#c0302a',b.x+2,b.y-1,1,3);
+    P('#05080a',b.x-5,b.y-3,2,7);seg('#c8c0b0',1,b.x,b.y-4-6*q,b.x,b.y-4,.4);}
+  for(const pl of G.planes)drawBomber(pl.x,pl.ya,tt,false);
+}
+function drawAirGround(tt){
+  for(const f of G.fires){const a=Math.min(1,f.life/.6,(f.max-f.life)/.15),fl=.85+.15*Math.sin(tt*18+f.x);
+    oval('#140c08',f.x,f.y,f.r+3,f.r*.5+1.5,.55*a);oval('#ff5a1e',f.x,f.y,f.r*fl,f.r*.48*fl,.32*a);oval('#ffb040',f.x,f.y-1,f.r*.6*fl,f.r*.28*fl,.38*a);oval('#fff0a0',f.x,f.y-1,f.r*.25,f.r*.11,.4*a);}
+  for(const pl of G.planes)drawBomber(pl.x-10,pl.y+4,tt,true);
 }
 
 // ====== 技能与特效系统 ======
@@ -1853,6 +1912,7 @@ function drawGloom(tt){const x0=FENCE_X+WALL_W+(W-FENCE_X-WALL_W)*.36,x1=W,top=F
     oval('#060a10',x,y+Math.sin(tt*.4+k)*8,r*1.6,r*.55,.05*f);}
   ctx.globalAlpha=1;}
 function drawGroundFx(tt){
+  drawAirGround(tt);
   for(const p of G.pools){const a=Math.min(1,p.life/.5,(p.max-p.life)/.25+.2),r=p.r;
     oval('#0e1a08',p.x,p.y,r+2,r*.5+1.5,.8*a);oval('#2a5a12',p.x,p.y,r,r*.5,.85*a);oval('#5aa828',p.x-1,p.y-.5,r*.7,r*.32,.75*a);oval('#a8f060',p.x-r*.3,p.y-r*.12,r*.25,r*.1,.6*a);
     for(let i=0;i<3;i++){const ph=(tt*1.6+i*.37+p.x*.01)%1,bx=p.x+Math.sin(i*2.4+p.x)*r*.55,by=p.y+Math.cos(i*1.7)*r*.18;if(ph<.8){ctx.strokeStyle='#c8ff80';ctx.lineWidth=.75;ctx.globalAlpha=a*(1-ph);ctx.beginPath();ctx.arc(bx,by-ph*2,1+ph*2.5,0,6.29);ctx.stroke();}}}
@@ -1861,6 +1921,7 @@ function drawGroundFx(tt){
     else if(g.k==='dust'){const r=g.r*(.4+.6*eo(q));oval(g.col,g.x,g.y,r,r*.32,(1-q)*.55);oval('#c8b898',g.x,g.y-1,r*.6,r*.18,(1-q)*.3);}
     else if(g.k==='shock'){ctx.strokeStyle=g.col||'#fff0c0';ctx.lineWidth=2.5*(1-q)+.5;ctx.globalAlpha=1-q;ctx.beginPath();ctx.ellipse(g.x,g.y,g.r*eo(q),g.r*eo(q)*.35,0,0,6.29);ctx.stroke();}
     else if(g.k==='warn'){const pl=.5+.5*Math.sin(tt*30),r=g.r*(.5+.5*eo(Math.min(1,q*1.6)));oval('#ff3a2a',g.x,g.y,r,r*.36,.12+.1*pl);ctx.globalAlpha=.6+.3*pl;ctx.strokeStyle='#ff3a2a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(g.x,g.y,g.r,g.r*.36,0,0,6.29);ctx.stroke();ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(g.x,g.y,r,r*.36,0,0,6.29);ctx.stroke();}
+    else if(g.k==='airline'){const a=Math.min(1,g.life/.4,q*6);ctx.globalAlpha=a*.85;{const o=(tt*60)%18;for(let dx=g.x-18+o;dx<g.x1;dx+=18){const u0=Math.max(g.x,dx),u1=Math.min(g.x1,dx+10);if(u1>u0)P('#ff3a2a',u0,g.y-1,u1-u0,2);}ctx.globalAlpha=a*.85;}oval('#ff3a2a',(g.x+g.x1)/2,g.y,(g.x1-g.x)/2,10,a*.1);}
     else if(g.k==='scorch'){oval('#141210',g.x,g.y,7,2.5,.5*(1-q));if(q<.3)oval('#ff8a3a',g.x,g.y,4,1.5,.6*(1-q/.3));}
     else if(g.k==='mark'){const pl=.5+.5*Math.sin(tt*24);ctx.globalAlpha=.4+.4*pl;ctx.strokeStyle='#ff3a2a';ctx.lineWidth=1.2;
       ctx.beginPath();ctx.moveTo(g.x-5,g.y-2);ctx.lineTo(g.x-1,g.y);ctx.lineTo(g.x+5,g.y-1.5);ctx.moveTo(g.x-1,g.y);ctx.lineTo(g.x+1,g.y+2.5);ctx.stroke();oval('#ff3a2a',g.x,g.y,6*q+2,(6*q+2)*.35,.15+.15*pl);}
@@ -1945,7 +2006,7 @@ const BUFFS=[
   {id:'bounty',name:'赏金猎人',desc:'击杀获得的金币 +15%',max:5,col:'#e8c040'},
   {id:'cheap',name:'就地取材',desc:'营房造价 -8%',max:4,col:'#c0602e'},
   {id:'skill',name:'老兵本能',desc:'三级兵技能触发率 +30%，技能冷却 -15%',max:3,col:'#46e0e8'},
-  {id:'cd',name:'快速装填',desc:'迫击炮和震爆弹冷却 -15%',max:3,col:'#ff8a3a',req:()=>T('pumpkin')>0||T('storm')>0},
+  {id:'cd',name:'快速装填',desc:'迫击炮、震爆弹和空袭冷却 -15%',max:3,col:'#ff8a3a',req:()=>T('pumpkin')>0||T('storm')>0||T('air')>0},
 ];
 let buffOpts=[];
 // ====== 激励视频广告（预留给 TapTap）======
@@ -2136,7 +2197,7 @@ function drawShopUI(){
       const x=vx+col*(gw+8),hh=rowH[row],r=T(t.id),max=r>=t.max,cost=t.cost*(r+1),reqOk=!t.req||T(t.req)>0,can=!max&&reqOk&&SAVE.seeds>=cost;
       ctx.globalAlpha=can||max?1:.55;uFrame(x,yy,gw,hh,UC.dark,max?UC.leaf:UC.edge);
       uText(t.name,x+10,yy+16,UC.cyan,16);const lh=uPara(t.desc,x+10,yy+28,gw-16,UC.muted,13,17);
-      uText(max?'已满级':!reqOk?'需先解锁盾兵营':`${cost} 芯片　${r}/${t.max}`,x+10,yy+40+lh,max?UC.leaf:UC.ink,13);ctx.globalAlpha=1;
+      uText(max?'已满级':!reqOk?`需先解锁${(TAL.find(q=>q.id===t.req)||{name:''}).name.replace('解锁','')}`:`${cost} 芯片　${r}/${t.max}`,x+10,yy+40+lh,max?UC.leaf:UC.ink,13);ctx.globalAlpha=1;
       uHit('tal'+t.id,x,yy,gw,hh,()=>{if(!can)return;SAVE.seeds-=cost;SAVE.tal[t.id]=r+1;persist();checkAch();sfx('upgrade');},{scroll:true});});
     return list.length?(yy-y0)+rowH[rowH.length-1]:0;});
   uBtn('bShopBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show(backTo));
@@ -2336,12 +2397,12 @@ function uiUp(p){const pr=GUI.press;GUI.press=null;if(!pr||pr.moved||!pr.fn)retu
 function uiWheel(d){if(GUI.view)GUI.scrollY=clamp(GUI.scrollY+d,0,GUI.scrollMax);}
 
 function snapshot(){const strip=o=>{const c={};for(const k in o){const v=o[k];if(v!==null&&typeof v==='object')continue;c[k]=v;}c.atkT=-1;c.hf=0;return c;};
-  return{L:G.L,diff:G.diff,t:G.t,events:G.events,evI:G.evI,gold:G.gold,fence:G.fence,fenceMax:G.fenceMax,total:G.total,kills:G.kills,slow:G.slow,cdP:G.cdP,cdS:G.cdS,speed:G.speed,
+  return{L:G.L,diff:G.diff,t:G.t,events:G.events,evI:G.evI,gold:G.gold,fence:G.fence,fenceMax:G.fenceMax,total:G.total,kills:G.kills,slow:G.slow,cdP:G.cdP,cdS:G.cdS,cdA:G.cdA,speed:G.speed,
     bought:Object.assign({},G.bought),grid:G.grid.map(r=>r.map(h=>h?{type:h.type,lvl:h.lvl,timer:h.timer,tm:h.tm}:null)),tur:G.tur.map(t=>t?{k:t.k,lvl:t.lvl}:null),
     units:G.units.map(strip),enemies:G.enemies.map(strip)};}
 function saveBattle(){if(!G||G.over||G.endless||G.tut)return false;SAVE.battle=snapshot();persist();return true;}
 function resumeBattle(){const b=SAVE.battle;if(!b)return;startLevel(b.L,true);
-  Object.assign(G,{t:b.t,events:b.events,evI:b.evI,gold:b.gold,fence:b.fence,fenceMax:b.fenceMax,total:b.total,kills:b.kills,slow:b.slow,cdP:b.cdP,cdS:b.cdS,speed:b.speed,banter:0,bought:Object.assign({},b.bought)});
+  Object.assign(G,{t:b.t,events:b.events,evI:b.evI,gold:b.gold,fence:b.fence,fenceMax:b.fenceMax,total:b.total,kills:b.kills,slow:b.slow,cdP:b.cdP,cdS:b.cdS,cdA:b.cdA||0,speed:b.speed,banter:0,bought:Object.assign({},b.bought)});
   G.grid=b.grid.map(r=>r.map(h=>h?{type:h.type,lvl:h.lvl,timer:h.timer||0,tm:h.tm,pulse:0}:null));G.tur=b.tur.map(t=>t?newTur(t.k,t.lvl):null);
   G.units=b.units.map(u=>Object.assign(u,{tgt:null,pend:null,rt:0}));G.enemies=b.enemies.map(e=>Object.assign(e,{tgt:null,pend:null,rt:0}));}
 
@@ -2350,7 +2411,7 @@ function openPause(){if(state!=='play'||!G||G.over)return;state='paused';drag=nu
 // ====== 输入 ======
 const dockBtn=i=>({x:6+i*146,y:BAR_T+4,w:140,h:46});
 const BTN={build:TYPES.map((t,i)=>Object.assign({t},dockBtn(i))),
-  pumpkin:dockBtn(4),storm:dockBtn(5),menu:{x:1034,y:4,w:38,h:22},pause:{x:1078,y:4,w:38,h:22},speed:{x:1122,y:4,w:42,h:22}};
+  pumpkin:dockBtn(4),storm:dockBtn(5),air:dockBtn(6),menu:{x:1034,y:4,w:38,h:22},pause:{x:1078,y:4,w:38,h:22},speed:{x:1122,y:4,w:42,h:22}};
 const inR=(p,b)=>p.x>=b.x&&p.x<b.x+b.w&&p.y>=b.y&&p.y<b.y+b.h;
 function cellAt(p){
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=GX[c],y=CY(r);if(p.x>=x-3&&p.x<=x+CS+3&&p.y>=y-6&&p.y<=y+CS+6)return{r,c};}
@@ -2373,10 +2434,12 @@ function gameDown(p){
     if(inR(p,m)){const need=turAdNeed();if(need&&inR(p,menuAdBtn(m))){G.turMenu=i;adGoldReward(need);return;}TKS.forEach((k,j)=>{if(inR(p,menuBtn(m,j))){const c=turCost(k);if(G.gold<c)sfx('deny');if(!G.tur[i]&&turCount()<TUR_MAX&&G.gold>=c){G.gold-=c;G.tur[i]=newTur(k,1);G.tur[i].spent=c;sfx('build');
       burst(TURX,laneY(i),'#9aa2aa',14,70);burst(TURX,laneY(i),TPAL[k][3],8,50);}}});}
     return;}
-  for(const b of BTN.build)if(inR(p,b)){if(unlocked(b.t)){G.sel=b.t;G.armed=false;}return;}
-  if(inR(p,BTN.pumpkin)){if(T('pumpkin')&&G.cdP<=0)G.armed=!G.armed;return;}
+  for(const b of BTN.build)if(inR(p,b)){if(unlocked(b.t)){G.sel=b.t;G.armed=false;G.armA=false;}return;}
+  if(inR(p,BTN.pumpkin)){if(T('pumpkin')&&G.cdP<=0){G.armed=!G.armed;G.armA=false;}return;}
+  if(inR(p,BTN.air)){if(T('air')&&G.cdA<=0){G.armA=!G.armA;G.armed=false;}return;}
   if(inR(p,BTN.storm)){if(T('storm')&&G.cdS<=0)storm();return;}
   if(G.armed&&p.x>FENCE_X+WALL_W&&p.y>FIELD_T&&p.y<FIELD_B){throwPumpkin(p.x,p.y);return;}
+  if(G.armA&&p.x>FENCE_X+WALL_W&&p.y>FIELD_T&&p.y<FIELD_B){airRaid(p.y);return;}
   const ts=turSlotAt(p);
   if(ts>=0){const tu=G.tur[ts],y=laneY(ts);
     if(!tu){if(turCount()<TUR_MAX)G.turMenu=ts;}
@@ -2942,6 +3005,7 @@ function draw(){
   drawGloom(tt);
   drawConfirm(tt);
   if(G.turMenu>=0)drawTurMenu(G.turMenu);
+  drawAir(tt);
   drawInfo();
   // 拖拽
   if(drag&&drag.moved){const b=G.grid[drag.from.r][drag.from.c];
@@ -2956,6 +3020,7 @@ function draw(){
   if(G.banter>0){ctx.globalAlpha=Math.min(1,G.banter);P('rgba(5,8,10,.9)',354,FIELD_T+10,460,28);P('#ff3a3a',354,FIELD_T+10,4,28);
     txt(banter(G.L),584,FIELD_T+24,'#e6eef0',15,'center');ctx.globalAlpha=1;}
   if(G.armed)txt('点击战场，标定炮击点',584,FIELD_T+56,'#ff5a4a',16,'center');
+  if(G.armA)txt('点击战场，选择轰炸航线（整排横扫）',584,FIELD_T+56,'#ff5a4a',16,'center');
   drawBossWarn();
   if(G.tut&&!G.over)drawTutorial(tt);
   if(G.flash>0)P(`rgba(200,250,255,${G.flash*.6})`,0,0,W,H);
@@ -2986,8 +3051,8 @@ function draw(){
     if(has&&cd>0)P('rgba(3,4,5,.6)',b.x+2,b.y+2,(b.w-4)*cd/max,b.h-4);};
   ab(BTN.pumpkin,ICON.strike,T('pumpkin')>0,G.cdP,CDP(),'迫击炮',G.armed);
   ab(BTN.storm,ICON.emp,T('storm')>0,G.cdS,CDS(),'震爆弹',G.slow>0);
-  txt('点地基建营房 · 点围墙选炮塔',888,BAR_T+10,'#a4b0ba',15);txt('拖动同级营房合并，解锁高阶兵',888,BAR_T+26,'#a4b0ba',15);
-  txt('点营房/炮塔查看属性、升级、拆除',888,BAR_T+42,'#a4b0ba',15);
+  ab(BTN.air,ICON.air,T('air')>0,G.cdA,CDA(),'地毯轰炸',G.armA||G.planes.length>0);
+  txt('点地基建营房',1030,BAR_T+11,'#a4b0ba',13);txt('拖同级营房合并',1030,BAR_T+26,'#a4b0ba',13);txt('点建筑看详情',1030,BAR_T+41,'#a4b0ba',13);
   if(G.paused){P('rgba(0,0,0,.4)',FENCE_X+WALL_W,FIELD_T,W-FENCE_X,FIELD_B-FIELD_T);txt('已暂停，仍可建造',(W+FENCE_X)/2,258,'#e6eef0',24,'center');}
   if(G.over)txt(G.won?'守住了！':'壁垒失守……',(W+FENCE_X)/2,250,G.won?'#8ef04a':'#ff3a3a',36,'center');
   ctx.restore();

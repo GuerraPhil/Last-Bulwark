@@ -146,6 +146,16 @@ def stab(): return mix(filt(N(.08), 'band', [800, 4000]) * env(.08 * SR, .0005, 
 add('spikes', mix(*[at(stab() * (1 - i * .15), i * .09) for i in range(5)]), .7)
 add('gas', mix(filt(N(1.1), 'hp', 1800) * adsr(1.1 * SR, .08, .2, .6, .5) * .8, wet(.4, 200, 300) * .3), .5)
 add('stomp', reverb(mix(thud(40, 1.0, 250) * 1.6, crumble(.9), boom(1.0, 600, 80, 38) * .8), .6, .3), .95)
+# 轰炸机掠过：双发螺旋桨低频嗡鸣 + 多普勒下滑 + 由远及近再远去
+def plane(d=2.6):
+    t = T(d); f = 78 * (1.12 - .24 / (1 + np.exp(-(t - d * .5) * 4)))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    body = np.sign(np.sin(ph)) * .35 + np.sin(ph * 2) * .4 + np.sin(ph * 3.02) * .2
+    buzz = (1 + .5 * np.sin(2 * np.pi * np.cumsum(f * .5) / SR)) * .5
+    rumble = filt(N(d), 'lp', 380) * 1.4
+    vol = np.exp(-((t - d * .5) / (d * .28)) ** 2)
+    return filt(mix(body * buzz, rumble), 'lp', 1500) * vol
+add('plane', plane(), .85)
 add('whoosh', filt(N(.5), 'band', [300, 2400]) * adsr(.5 * SR, .2, .1, .5, .2) * .8, .55)
 add('siren', mix(*[at(osc(gl(a, b, .4), .4, 'square', .45) * .5, i * .4) for i, (a, b) in enumerate([(600, 900), (900, 600), (600, 900), (900, 600)])]) * adsr(1.6 * SR, .02, .1, .9, .2), .35)
 
