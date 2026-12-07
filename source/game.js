@@ -1672,18 +1672,20 @@ function update(dt){
   G.fx=G.fx.filter(g=>g.life>0);
   // 环境音：丧尸低吼、腐鸦啼叫
   if(!G.over&&G.enemies.length){if(Math.random()<dt*.35)sfx('groan',.45,2.5);if(Math.random()<dt*.5&&G.enemies.some(e=>e.fly))sfx('crow',.4,2);}
-  if(B('regen')&&!G.over)G.fence=Math.min(G.fenceMax,G.fence+G.fenceMax*.004*B('regen')*dt);
+  if(B('regen')&&!G.over&&G.fence>0)G.fence=Math.min(G.fenceMax,G.fence+G.fenceMax*.004*B('regen')*dt);
   G.statT-=dt;
   if(G.statT<=0){G.statT=.5;const huts=G.grid.flat().filter(x=>!!x),tus=G.tur.filter(x=>!!x);
     stMax('armyMax',G.units.length);stMax('hutMax',huts.length);if(huts.some(b=>b.lvl>=3))stMax('hut3',1);
     stMax('turMax',tus.length);if(tus.length)G.turEver=true;stMax('turKinds',(()=>{const o={};for(const t of tus)o[t.k]=1;return Object.keys(o).length;})());if(tus.some(t=>t.lvl>=3))stMax('tur3',1);checkAch();}
   if(!G.over){
-    if(G.fence<=0){G.over=true;G.won=false;G.endT=1.2;sfx('lose',1,1);}
+    if(G.fence<=0){fenceLost();}
     else if(G.tut){tutTick(dt);}
     else if(G.evI>=G.events.length&&G.enemies.length===0){if(G.endless)nextWave();else{G.over=true;G.won=true;G.endT=3.2;G.cheer=true;sfx('win',1,1);}}
   }else{G.endT-=dt;if(G.endT<=0&&state==='play')finish();}
 }
-function damageFence(d){sfx('wall_hit',.55,.15);G.fence=Math.max(0,G.fence-d);G.shake=Math.min(1,G.shake+.15);G.hitFlash=.15;}
+function damageFence(d){if(G.over)return;sfx('wall_hit',.55,.15);G.fence=Math.max(0,G.fence-d);G.shake=Math.min(1,G.shake+.15);G.hitFlash=.15;if(G.fence<=0)fenceLost();}
+// 壁垒耐久归零立即判负（之前判负在「战地维修」回血之后才检查，回血会把 0 拉回正数，导致游戏不结束）
+function fenceLost(){if(G.over)return;G.fence=0;G.over=true;G.won=false;G.endT=1.2;sfx('lose',1,1);}
 
 // ====== 技能 ======
 const CDP=()=>15*Math.pow(.85,B('cd')),CDS=()=>28*Math.pow(.85,B('cd'));
