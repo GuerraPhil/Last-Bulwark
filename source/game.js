@@ -1502,10 +1502,11 @@ function startAtk(o,t){o.atkT=0;o.hit=false;o.pend=t;}
 // 战车炮击：主炮平射，炮弹沿直线高速飞向目标，命中第一个挡路的敌人或到达目标点即范围爆炸
 function fireShell(u,t){const ox=u.x+(u.tier===3?48:34)*u.face,oy=u.y-(u.tier===3?30:24),n=u.tier===3?2:1;sfx('cannon',.75,.08);
   for(let k=0;k<n;k++){const tx=t.x+(t.vx||0)*.25,ty=aimY(t)+(k?3:0),d=hyp(tx-ox,ty-oy);
-    G.shells.push({sx:ox,sy:oy,tx,ty,k:-k*.15,dur:Math.max(.14,d/380),h:0,dmg:u.dmg*(n>1?.75:1.05),r:u.tier===3?32:28,x:ox,y:oy,gy:t.y});}
+    G.shells.push({sx:ox,sy:oy,tx,ty,k:-k*.15,dur:Math.max(.2,d/300),h:0,dmg:u.dmg*(n>1?.75:1.05),r:u.tier===3?32:28,x:ox,y:oy,gy:t.y});}
   burst(ox,oy,'#fff0a0',7,70);burst(ox,oy+3,'#ff8a3a',5,50);smoke(ox,oy,3,'#6a6460');u.muzzle=.12;u.x-=3*u.face;}
 function updShells(dt){for(const s of G.shells){s.k+=dt/s.dur;if(s.k<0)continue;const k=Math.min(1,s.k);s.px=s.x;s.py=s.y;s.x=s.sx+(s.tx-s.sx)*k;s.y=s.sy+(s.ty-s.sy)*k-Math.sin(k*Math.PI)*s.h;
-    if(Math.random()<.5&&G.parts.length<880)G.parts.push({x:s.x,y:s.y,vx:0,vy:-4,life:.25,col:'#8a8076',g:0});
+    if(G.parts.length<880)G.parts.push({x:s.x+rand(-1,1),y:s.y+rand(-1,1),vx:rand(-3,3),vy:-6,life:.45,col:'#9a9086',g:0});
+    if(s.k>0){G.fx.push({k:'trail',x0:s.px,y0:s.py,x1:s.x,y1:s.y,life:.32,max:.32});}
     if(s.k<1)for(const e of G.enemies){if(e.dead||e.fly)continue;if(Math.abs(e.x-s.x)<9&&Math.abs(aimY(e)-s.y)<12){s.k=1;s.tx=s.x;s.ty=s.y;s.gy=e.y;break;}}
     if(s.k>=1){s.done=true;const gy=s.gy===undefined?s.ty:s.gy;for(const e of G.enemies){if(e.dead||e.fly)continue;const d=hyp(e.x-s.tx,(e.y-gy)*1.4);if(d<s.r){hitEnemy(e,s.dmg*(d<s.r*.4?1:.7));if(!e.dead&&!e.boss)e.x+=6;}}
       boomFx(s.tx,s.ty,16);dust(s.tx,gy+2,26,'#5a4a3a');}}
@@ -1572,7 +1573,6 @@ function updTurrets(dt){
       else tu.salvo=0;}}}
 }
 function updRockets(dt){
-  for(const s of G.shells){if(s.k<0||s.px===undefined)continue;const dx=s.x-s.sx,dy=s.y-s.sy,L=hyp(dx,dy)||1,ux=dx/L,uy=dy/L;seg('#ff8a3a',3,s.x-ux*16,s.y-uy*16,s.x,s.y,.45);seg('#ffd84a',1.5,s.x-ux*10,s.y-uy*10,s.x,s.y,.9);ctx.globalAlpha=1;P('#05080a',s.x-2.5,s.y-2,6,4);P('#c4ccd4',s.x-1.5,s.y-1,4,2);P('#ffffff',s.x+1,s.y-1,1,1);}
   for(const r of G.rk){if(r.delay>0){r.delay-=dt;r.a=Math.atan2(r.vy,r.vx);continue;}r.life-=dt;if(r.t&&!r.t.dead){r.tx=r.t.x;r.ty=aimY(r.t);}
     const dx=r.tx-r.x,dy=r.ty-r.y,d=hyp(dx,dy)||1,kk=Math.min(1,dt*3.2);r.vx+=(dx/d*300-r.vx)*kk;r.vy+=(dy/d*300-r.vy)*kk;
     r.x+=r.vx*dt;r.y+=r.vy*dt;r.a=Math.atan2(r.vy,r.vx);
@@ -2906,6 +2906,10 @@ function draw(){
     if(p.tur){P('rgba(255,176,64,.4)',p.x-ca*9,p.y-sa*9,2.25,2.25);P('#ffb040',p.x-ca*4.5,p.y-sa*4.5,2.25,2.25);P('#fff0a0',p.x-.75,p.y-.75,2.25,2.25);}
     else{P('rgba(255,200,90,.35)',p.x-ca*7,p.y-sa*7,2,1.5);P('rgba(255,200,90,.6)',p.x-ca*4.5,p.y-sa*4.5,2,1.5);P('#ffd070',p.x-ca*2,p.y-sa*2,2,1.5);P('#fff8e0',p.x-.5,p.y-.5,1.5,1.5);}}
   for(const a of G.ep){if(a.k<0)continue;const z=a.big?1.5:1;P('rgba(140,240,74,.35)',a.x-4*z,a.y-4*z,8*z,8*z);P('#2a5a12',a.x-2.5*z,a.y-2.5*z,5*z,5*z);P('#b8ff50',a.x-1.5*z,a.y-2*z,3*z,3*z);P('#f0ffc0',a.x-1,a.y-1.5,1,1);}
+  for(const g of G.fx)if(g.k==='trail'){const q=g.life/g.max;seg('#ff8a3a',4*q+1,g.x0,g.y0,g.x1,g.y1,.5*q);seg('#fff0a0',1.5*q+.5,g.x0,g.y0,g.x1,g.y1,.8*q);}
+  for(const s of G.shells){if(s.k<0||s.px===undefined)continue;const dx=s.x-s.sx,dy=s.y-s.sy,L=hyp(dx,dy)||1,ux=dx/L,uy=dy/L;
+    disk('#ff8a3a',s.x,s.y,6,.35);seg('#ff5a2e',5,s.x-ux*26,s.y-uy*26,s.x,s.y,.55);seg('#ffd84a',3,s.x-ux*18,s.y-uy*18,s.x,s.y,.9);seg('#ffffff',1.5,s.x-ux*8,s.y-uy*8,s.x,s.y,1);
+    ctx.globalAlpha=1;P('#05080a',s.x-3.5,s.y-2.5,8,5);P('#c4ccd4',s.x-2.5,s.y-1.5,6,3);P('#ffffff',s.x+1.5,s.y-1.5,2,1);}
   for(const r of G.rk){const ca=Math.cos(r.a||0),sa=Math.sin(r.a||0);P('#ffb040',r.x-ca*5-1.25,r.y-sa*5-1.25,2.5,2.5);P('#fff0a0',r.x-ca*4-.5,r.y-sa*4-.5,1,1);P('#c8c8c0',r.x-ca*2-1,r.y-sa*2-1,2.25,2.25);P('#c8c8c0',r.x-1,r.y-1,2.25,2.25);P('#c0302a',r.x+ca*2-1,r.y+sa*2-1,2,2);}
   // 打击特效
   for(const g of G.fx){const k=1-g.life/g.max;ctx.globalAlpha=1-k;
