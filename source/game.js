@@ -1306,6 +1306,12 @@ const ACH=[
   {id:'eh15',name:'噩梦长夜',desc:'噩梦难度的无尽模式撑过 15 波',goal:15,stat:'endWaveHell',rew:2},
   {id:'ekill',name:'血肉磨坊',desc:'一局无尽模式消灭 1500 个敌人',goal:1500,stat:'endKillRun',rew:1},
   {id:'ewaves',name:'百战老兵',desc:'无尽模式累计撑过 100 波',goal:100,stat:'endWaves',rew:1},
+  {id:'hell20',name:'噩梦征服者',desc:'噩梦难度守住第 20 夜',goal:20,stat:'winHell',rew:3},
+  {id:'k20000',name:'万尸冢',desc:'累计消灭 20000 个敌人',goal:20000,stat:'kills',rew:2},
+  {id:'perfect10',name:'铜墙铁壁',desc:'第 10 夜及以后，壁垒满耐久守住一夜',goal:1,stat:'perfect10',rew:2},
+  {id:'air25',name:'焦土',desc:'一次地毯轰炸消灭 25 个敌人',goal:25,stat:'airMax',rew:2},
+  {id:'boss30',name:'弑巨者',desc:'累计击败 30 只 Boss',goal:30,stat:'bossKills',rew:2},
+  {id:'notur',name:'血肉长城',desc:'第 8 夜及以后，全程不用炮塔守住一夜',goal:1,stat:'noTur',rew:2},
   {id:'eboss',name:'屠巨者',desc:'无尽模式累计击败 10 只 Boss',goal:10,stat:'endBoss',rew:2},
 ];
 
@@ -1416,7 +1422,7 @@ function nearest(B,x,y,R,filter){
 const st=k=>SAVE.st[k]||0;
 const stAdd=(k,v=1)=>{SAVE.st[k]=st(k)+v;};
 const stMax=(k,v)=>{if(v>st(k))SAVE.st[k]=v;};
-const achVal=a=>a.stat==='talSum'?Object.values(SAVE.tal).reduce((s,v)=>s+v,0):st(a.stat);
+const achVal=a=>a.stat==='talSum'?Object.values(SAVE.tal).reduce((s,v)=>s+v,0):a.stat==='bossKills'?st('k_king')+st('k_ogre'):st(a.stat);
 
 function checkAch(){
   let any=false;
@@ -1604,7 +1610,7 @@ function updRockets(dt){
 // ====== 更新 ======
 function update(dt){
   G.t+=dt; G.banter-=dt; G.shake=Math.max(0,G.shake-dt*3); G.flash=Math.max(0,G.flash-dt); G.hitFlash=Math.max(0,G.hitFlash-dt);
-  G.slow=Math.max(0,G.slow-dt);{const bw=bossWarnT();if(bw>0&&!G.sirenT){G.sirenT=1;sfx('siren',.8,2);}if(bw<0)G.sirenT=0;if(bw>0&&bw<WARN_LEAD&&Math.random()<dt*1.2)G.shake=Math.max(G.shake,.35);} G.cdP=Math.max(0,G.cdP-dt); G.cdS=Math.max(0,G.cdS-dt); G.cdA=Math.max(0,G.cdA-dt);
+  G.slow=Math.max(0,G.slow-dt);{const bw=bossWarnT();if(bw>0&&!G.sirenT){G.sirenT=1;sfx('siren',.8,2);}if(bw<0)G.sirenT=0;if(bw>0&&bw<WARN_LEAD&&Math.random()<dt*1.2)G.shake=Math.max(G.shake,.35);} G.cdP=Math.max(0,G.cdP-dt); G.cdS=Math.max(0,G.cdS-dt); G.cdA=Math.max(0,G.cdA-dt);if(G.raidT>0){G.raidT-=dt;if(G.raidK0!==undefined)stMax('airMax',G.kills-G.raidK0);}
   while(G.evI<G.events.length&&G.events[G.evI].t<=G.t) spawnEnemy(G.events[G.evI++]);
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const b=G.grid[r][c];if(!b)continue;const d=UNIT[b.type],L=PROD[b.lvl-1];
     if(!b.tm||b.tm.length!==L.length){const o=b.tm||[b.timer||0];b.tm=L.map((l,i)=>o[i]||0);}
@@ -1670,7 +1676,7 @@ function update(dt){
   G.statT-=dt;
   if(G.statT<=0){G.statT=.5;const huts=G.grid.flat().filter(x=>!!x),tus=G.tur.filter(x=>!!x);
     stMax('armyMax',G.units.length);stMax('hutMax',huts.length);if(huts.some(b=>b.lvl>=3))stMax('hut3',1);
-    stMax('turMax',tus.length);stMax('turKinds',(()=>{const o={};for(const t of tus)o[t.k]=1;return Object.keys(o).length;})());if(tus.some(t=>t.lvl>=3))stMax('tur3',1);checkAch();}
+    stMax('turMax',tus.length);if(tus.length)G.turEver=true;stMax('turKinds',(()=>{const o={};for(const t of tus)o[t.k]=1;return Object.keys(o).length;})());if(tus.some(t=>t.lvl>=3))stMax('tur3',1);checkAch();}
   if(!G.over){
     if(G.fence<=0){G.over=true;G.won=false;G.endT=1.2;sfx('lose',1,1);}
     else if(G.tut){tutTick(dt);}
@@ -1701,7 +1707,7 @@ const CDA=()=>48*Math.pow(.85,B('cd')),AIR_N=9,AIR_V=520;
 const airAlt=y=>Math.max(FIELD_T+22,y-78);
 function airRaid(y){y=clamp(y,FIELD_T+20,FIELD_B-14);G.cdA=CDA();G.armA=false;sfx('plane',1,.5);
   const x0=FENCE_X+WALL_W+46,x1=W-24,drops=[];for(let i=0;i<AIR_N;i++)drops.push({x:x0+(x1-x0)*i/(AIR_N-1)+rand(-10,10),y:y+rand(-8,8)});
-  G.planes.push({x:-90,y,ya:airAlt(y),drops,i:0,t:0});G.gfx.push({k:'airline',x:x0,x1,y,life:1.6,max:1.6});}
+  G.planes.push({x:-90,y,ya:airAlt(y),drops,i:0,t:0});G.raidK0=G.kills;G.raidT=6;G.gfx.push({k:'airline',x:x0,x1,y,life:1.6,max:1.6});}
 function updAir(dt){
   for(const pl of G.planes){pl.x+=AIR_V*dt;pl.t+=dt;
     while(pl.i<pl.drops.length&&pl.x>=pl.drops[pl.i].x-26){const d=pl.drops[pl.i++];G.bombs.push({x:pl.x+8,sx:pl.x+8,tx:d.x,y:pl.ya+6,y0:pl.ya+6,ty:d.y,t:0,dur:.42});if(pl.i%2)sfx('whistle',.55,.12);}
@@ -1717,7 +1723,7 @@ function updAir(dt){
 }
 function bombHit(x,y){const dmg=85*(1+0.2*T('dmg'))*SKP(),k0=G.kills;
   for(const e of G.enemies){const dx=(e.x-x)/64,dy=(e.y-y)/44;if(dx*dx+dy*dy<1){hitEnemy(e,dmg);if(!e.dead&&!e.boss&&!e.fly)e.stun=Math.max(e.stun||0,1);}}
-  stMax('strikeMax',G.kills-k0);boomFx(x,y-8,40);radialCrack(x,y,8,46,'#ffb040');dust(x,y,78,'#5a4a3a');addDecal('s',x,y+2,1.7);
+  if(G.raidT>0)stMax('airMax',G.kills-G.raidK0);boomFx(x,y-8,40);radialCrack(x,y,8,46,'#ffb040');dust(x,y,78,'#5a4a3a');addDecal('s',x,y+2,1.7);
   G.gfx.push({k:'shock',x,y,r:70,life:.4,max:.4,col:'#ffd890'});G.rings.push({x,y,life:.4,max:.4,col:'#ffb040',beam:true});
   G.fires.push({x,y:y+2,r:34,life:3.6,max:3.6,tk:.25});G.shake=Math.min(1,G.shake+.35);G.flash=Math.max(G.flash,.08);
   after(.1,()=>boomFx(x+rand(-18,18),y-4+rand(-6,6),14));}
@@ -1988,7 +1994,7 @@ function finish(){
   state='result'; const L=G.L,ML=maxLv(), earned=Math.round((Math.floor(G.kills/5)+(G.won?3+L:0))*DF().rew),final=G.won&&L>=ML;
   SAVE.seeds+=earned; stAdd('chips',earned); if(G.won&&L>=SAVE.maxL&&L<ML)SAVE.maxL=L+1;
   const tpGain=final?(TP_REW[G.diff]||2):0;if(tpGain)SAVE.tp=(SAVE.tp||0)+tpGain;
-  if(G.won){stMax('maxWin',L);if(L>=3&&G.fence>=G.fenceMax)stMax('perfect',1);
+  if(G.won){stMax('maxWin',L);if(L>=3&&G.fence>=G.fenceMax)stMax('perfect',1);if(L>=10&&G.fence>=G.fenceMax)stMax('perfect10',1);if(G.diff==='hell')stMax('winHell',L);if(L>=8&&!G.turEver&&turCount()===0)stMax('noTur',1);
     SAVE.camp={grid:G.grid.map(row=>row.map(b=>b?{type:b.type,lvl:b.lvl}:null)),bought:Object.assign({},G.bought),tur:G.tur.map(t=>t?{k:t.k,l:t.lvl}:0)};}
   SAVE.battle=null;checkAch(); persist();
   const next=G.won&&!final?L+1:L;
