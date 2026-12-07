@@ -2404,7 +2404,7 @@ function GAME_wheel(d){if(uiActive())uiWheel(d);}
 function GAME_key(k){if(k==='escape'||k==='back'){if(GUI.ask){GUI.ask=null;return;}if(state==='play')openPause();else if(state==='paused'){hideAll();state='play';}}}
 
 // ====== 背景（静态绘制一次：底层 BG + 前景遮挡层 FG）======
-let BG=null,FG=null,PROPS=[];
+let BG=null,FG=null,PROPS=[],WALLOV=null;
 function kit(g,R){
   const px=(c,x,y,w=1,h=1)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));};
   const ell=(c,cx,cy,rx,ry)=>{for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(j*j)/(ry*ry))));px(c,cx-w,cy+j,w*2+1,1);}};
@@ -2593,6 +2593,8 @@ function paintBG(){
   for(let y=FT;y<FB;y+=12){const rust=R()<.12;px(rust?'#6a3a20':'#454a52',FX,y,WW,10);px(rust?'#8a4e28':'#5a6068',FX,y,WW,2);px('#2a2e34',FX,y+10,WW,2);px('#8a929a',FX+3,y+4,2,2);px('#8a929a',FX+WW-5,y+4,2,2);px('#33383e',FX+WW/2,y+2,1,8);if(!rust&&R()<.15)px('#6a3a20',FX+4+R()*(WW-10),y+3,4,3);}
   for(let i=0;i<5;i++){const y0=q(FIELD_T+i*LANE+22.5);for(let kk=0;kk<60;kk++)for(let j=0;j<WW-8;j++)px(((j+kk)>>2)%2?'#e8c040':'#14161a',FX+4+j,y0+kk,1,1);
     px('#8a929a',FX+2,y0-4,WW-4,2);px('#8a929a',FX+2,y0+60,WW-4,2);}
+  // 壁垒外侧凸出的立柱、尖刺、铁丝：画进单独的透明图层，绘制时放在围墙投影之上，不被阴影盖住
+  const wallParts=px=>{
   for(let i=0;i<=5;i++){const y=q(FIELD_T+i*LANE-8);
     px('#05080a',FX-8,y,WW+16,32);px('#6e747c',FX-6,y+2,WW+12,28);px('#9aa2aa',FX-6,y+2,WW+12,3);px('#454a52',FX-6,y+26,WW+12,4);
     px('#5a6068',FX-6,y+8,2,16);px('#5a6068',FX+WW+4,y+8,2,16);
@@ -2600,6 +2602,9 @@ function paintBG(){
   for(let y=FT+8;y<FB;y+=24){const ly=(y-FT)%LN;if(ly<LN*.14||ly>LN*.88)continue;
     px('#05080a',FX+WW,y,16,8);px('#8a929a',FX+WW,y+2,12,4);px('#c4ccd4',FX+WW,y+2,12,1);px('#e8ece8',FX+WW+12,y+3,4,2);}
   for(let y=FT+4;y<FB-4;y++){const x=FX+WW+24+Math.round(5*Math.sin(y*.45));px('#4a5058',x,y,1,1);if(y%9===0)px('#8a929a',x-1,y,3,1);}
+  };
+  wallParts(px);
+  WALLOV=newC(WW+40,HF);{const wo=WALLOV.getContext('2d');wo.translate(-(FX-8),0);wallParts(kit(wo,R).px);}PF_seal(WALLOV);
   // 底栏
   px('#05080a',0,FB,WF,HF-FB);px('#141920',0,BT,WF,HF-BT);px('#2e3640',0,BT,WF,2);
   for(let x=0;x<WF;x+=24)px((x/24|0)%2?'#14161a':'#a07a20',x,FB,24,4);
@@ -2779,6 +2784,7 @@ function draw(){
     if(d.flip){ctx.save();ctx.translate(d.x,0);ctx.scale(-1,1);ctx.drawImage(c,-w/2,d.y-h/2,w,h);ctx.restore();}else ctx.drawImage(c,d.x-w/2,d.y-h/2,w,h);}
   ctx.globalAlpha=1;
   if(WSH)ctx.drawImage(WSH,FENCE_X+WALL_W,FIELD_T,26,FIELD_B-FIELD_T+6);   // 围墙在地面上的投影
+  if(WALLOV)ctx.drawImage(WALLOV,FENCE_X-8/Z,0,WALLOV.width/Z,WALLOV.height/Z);
   for(let i=0;i<=5;i++){const y=FIELD_T+i*LANE-8,fx=FENCE_X+WALL_W/2,fy=y+9,fl=Math.sin(tt*14+i*2)*.5+.5,fl2=Math.sin(tt*21+i)*.5+.5;
     if(((tt*1.5+i*.37)%2)<.25){P('#ffd84a',FENCE_X+6,y+9,9,4.5);P('#fff0a0',FENCE_X+7.5,y+9,3,.75);}}
 
@@ -2958,7 +2964,7 @@ function GAME_PACKLIST(){const L=[];const add=c=>{if(c)L.push(c);};
   for(const k in ICON)add(ICON[k]);
   if(DECAL)for(const k in DECAL)for(const c of DECAL[k])add(c);
   for(const p of PROPS)add(p.c);
-  if(GLOOM)add(GLOOM);if(WSH)add(WSH);
+  if(GLOOM)add(GLOOM);if(WSH)add(WSH);if(WALLOV)add(WALLOV);
   MTINT.forEach(v=>add(v));MWH.forEach(v=>add(v));HIC.forEach(m=>{for(const r of [1,2,4,8])if(m[r])add(m[r]);});
   darkCache.forEach(v=>add(v));trimCache.forEach(v=>add(v));
   add(BG);add(FG);add(MB);add(MW);add(MF);

@@ -33071,6 +33071,7 @@ end
 BG = NULL
 FG = NULL
 PROPS = {}
+WALLOV = NULL
 function kit(self, g, R)
     local tireFlat
     local function px(____, c, x, y, w, h)
@@ -37047,163 +37048,176 @@ function paintBG(self)
             i = i + 1
         end
     end
-    do
-        local i = 0
-        while i <= 5 do
-            local y = q(_G, FIELD_T + i * LANE - 8)
-            px(
-                _G,
-                "#05080a",
-                FX - 8,
-                y,
-                WW + 16,
-                32
-            )
-            px(
-                _G,
-                "#6e747c",
-                FX - 6,
-                y + 2,
-                WW + 12,
-                28
-            )
-            px(
-                _G,
-                "#9aa2aa",
-                FX - 6,
-                y + 2,
-                WW + 12,
-                3
-            )
-            px(
-                _G,
-                "#454a52",
-                FX - 6,
-                y + 26,
-                WW + 12,
-                4
-            )
-            px(
-                _G,
-                "#5a6068",
-                FX - 6,
-                y + 8,
-                2,
-                16
-            )
-            px(
-                _G,
-                "#5a6068",
-                FX + WW + 4,
-                y + 8,
-                2,
-                16
-            )
-            px(
-                _G,
-                "#0e1014",
-                FX + 6,
-                y + 10,
-                16,
-                10
-            )
-            px(
-                _G,
-                "#8a5a1a",
-                FX + 8,
-                y + 12,
-                12,
-                6
-            )
-            px(
-                _G,
-                "#e8a040",
-                FX + 8,
-                y + 12,
-                12,
-                3
-            )
-            px(
-                _G,
-                "#fff0c0",
-                FX + 10,
-                y + 12,
-                4,
-                1
-            )
-            i = i + 1
-        end
-    end
-    do
-        local y = FT + 8
-        while y < FB do
-            do
-                local ly = __MOD(y - FT, LN)
-                if ly < LN * 0.14 or ly > LN * 0.88 then
-                    goto __continue2326
-                end
+    local function wallParts(____, px)
+        do
+            local i = 0
+            while i <= 5 do
+                local y = q(_G, FIELD_T + i * LANE - 8)
                 px(
                     _G,
                     "#05080a",
-                    FX + WW,
+                    FX - 8,
                     y,
-                    16,
-                    8
+                    WW + 16,
+                    32
                 )
                 px(
                     _G,
-                    "#8a929a",
-                    FX + WW,
+                    "#6e747c",
+                    FX - 6,
                     y + 2,
-                    12,
+                    WW + 12,
+                    28
+                )
+                px(
+                    _G,
+                    "#9aa2aa",
+                    FX - 6,
+                    y + 2,
+                    WW + 12,
+                    3
+                )
+                px(
+                    _G,
+                    "#454a52",
+                    FX - 6,
+                    y + 26,
+                    WW + 12,
                     4
                 )
                 px(
                     _G,
-                    "#c4ccd4",
-                    FX + WW,
-                    y + 2,
+                    "#5a6068",
+                    FX - 6,
+                    y + 8,
+                    2,
+                    16
+                )
+                px(
+                    _G,
+                    "#5a6068",
+                    FX + WW + 4,
+                    y + 8,
+                    2,
+                    16
+                )
+                px(
+                    _G,
+                    "#0e1014",
+                    FX + 6,
+                    y + 10,
+                    16,
+                    10
+                )
+                px(
+                    _G,
+                    "#8a5a1a",
+                    FX + 8,
+                    y + 12,
                     12,
-                    1
+                    6
                 )
                 px(
                     _G,
-                    "#e8ece8",
-                    FX + WW + 12,
-                    y + 3,
+                    "#e8a040",
+                    FX + 8,
+                    y + 12,
+                    12,
+                    3
+                )
+                px(
+                    _G,
+                    "#fff0c0",
+                    FX + 10,
+                    y + 12,
                     4,
-                    2
-                )
-            end
-            ::__continue2326::
-            y = y + 24
-        end
-    end
-    do
-        local y = FT + 4
-        while y < FB - 4 do
-            local x = FX + WW + 24 + math.floor(5 * math.sin(y * 0.45) + 0.5)
-            px(
-                _G,
-                "#4a5058",
-                x,
-                y,
-                1,
-                1
-            )
-            if __MOD(y, 9) == 0 then
-                px(
-                    _G,
-                    "#8a929a",
-                    x - 1,
-                    y,
-                    3,
                     1
                 )
+                i = i + 1
             end
-            y = y + 1
+        end
+        do
+            local y = FT + 8
+            while y < FB do
+                do
+                    local ly = __MOD(y - FT, LN)
+                    if ly < LN * 0.14 or ly > LN * 0.88 then
+                        goto __continue2327
+                    end
+                    px(
+                        _G,
+                        "#05080a",
+                        FX + WW,
+                        y,
+                        16,
+                        8
+                    )
+                    px(
+                        _G,
+                        "#8a929a",
+                        FX + WW,
+                        y + 2,
+                        12,
+                        4
+                    )
+                    px(
+                        _G,
+                        "#c4ccd4",
+                        FX + WW,
+                        y + 2,
+                        12,
+                        1
+                    )
+                    px(
+                        _G,
+                        "#e8ece8",
+                        FX + WW + 12,
+                        y + 3,
+                        4,
+                        2
+                    )
+                end
+                ::__continue2327::
+                y = y + 24
+            end
+        end
+        do
+            local y = FT + 4
+            while y < FB - 4 do
+                local x = FX + WW + 24 + math.floor(5 * math.sin(y * 0.45) + 0.5)
+                px(
+                    _G,
+                    "#4a5058",
+                    x,
+                    y,
+                    1,
+                    1
+                )
+                if __MOD(y, 9) == 0 then
+                    px(
+                        _G,
+                        "#8a929a",
+                        x - 1,
+                        y,
+                        3,
+                        1
+                    )
+                end
+                y = y + 1
+            end
         end
     end
+    wallParts(_G, px)
+    WALLOV = newC(_G, WW + 40, HF)
+    do
+        local wo = WALLOV:getContext("2d")
+        wo:translate(-(FX - 8), 0)
+        wallParts(
+            _G,
+            kit(_G, wo, R).px
+        )
+    end
+    PF_seal(WALLOV)
     px(
         _G,
         "#05080a",
@@ -38417,7 +38431,7 @@ function drawBossWarn(self)
             do
                 local al = (0.32 - k * 0.05) * a * (0.45 + 0.55 * bl)
                 if al <= 0 then
-                    goto __continue2450
+                    goto __continue2452
                 end
                 ctx.fillStyle = ("rgba(255,30,20," .. __TS__NumberToFixed(al, 3)) .. ")"
                 local d = k * 7
@@ -38426,7 +38440,7 @@ function drawBossWarn(self)
                 ctx:fillRect(d, 0, 7, H)
                 ctx:fillRect(W - d - 7, 0, 7, H)
             end
-            ::__continue2450::
+            ::__continue2452::
             k = k + 1
         end
     end
@@ -39154,6 +39168,15 @@ function draw(self)
             FIELD_B - FIELD_T + 6
         )
     end
+    if __T(WALLOV) then
+        ctx:drawImage(
+            WALLOV,
+            FENCE_X - 8 / Z,
+            0,
+            WALLOV.width / Z,
+            WALLOV.height / Z
+        )
+    end
     do
         local i = 0
         while i <= 5 do
@@ -39250,7 +39273,7 @@ function draw(self)
                 local y = laneY(_G, i)
                 if __T(tu) then
                     drawTurret(_G, i, tu, tt)
-                    goto __continue2507
+                    goto __continue2510
                 end
                 if __LT(
                     turCount(_G),
@@ -39305,7 +39328,7 @@ function draw(self)
                     )
                 end
             end
-            ::__continue2507::
+            ::__continue2510::
             i = i + 1
         end
     end
@@ -39397,7 +39420,7 @@ function draw(self)
                     o.c.width / Z,
                     o.c.height / Z
                 )
-                goto __continue2523
+                goto __continue2526
             end
             local ____drawEnt_637 = drawEnt
             local ____G_636 = _G
@@ -39456,7 +39479,7 @@ function draw(self)
                 )
             end
         end
-        ::__continue2523::
+        ::__continue2526::
     end
     for ____, e in __TS__Iterator(G.enemies) do
         if __T(e.mut) then
@@ -39609,7 +39632,7 @@ function draw(self)
     for ____, e in __TS__Iterator(G.enemies) do
         do
             if not __T(e.fly) then
-                goto __continue2547
+                goto __continue2550
             end
             P(
                 _G,
@@ -39621,12 +39644,12 @@ function draw(self)
             )
             drawEnt(_G, e, -27 * SC)
         end
-        ::__continue2547::
+        ::__continue2550::
     end
     for ____, p in __TS__Iterator(G.proj) do
         do
             if __GT(p.delay, 0) then
-                goto __continue2550
+                goto __continue2553
             end
             local ____jo_641 = p.a
             if not __T(____jo_641) then
@@ -39698,12 +39721,12 @@ function draw(self)
                 )
             end
         end
-        ::__continue2550::
+        ::__continue2553::
     end
     for ____, a in __TS__Iterator(G.ep) do
         do
             if __LT(a.k, 0) then
-                goto __continue2555
+                goto __continue2558
             end
             local z = __T(a.big) and 1.5 or 1
             P(
@@ -39739,7 +39762,7 @@ function draw(self)
                 1
             )
         end
-        ::__continue2555::
+        ::__continue2558::
     end
     for ____, r in __TS__Iterator(G.rk) do
         local ____jo_643 = r.a
@@ -39912,7 +39935,7 @@ function draw(self)
     for ____, q in __TS__Iterator(G.parts) do
         do
             if __T(q.fire) then
-                goto __continue2566
+                goto __continue2569
             end
             local ____temp_647
             if q.g == 0 then
@@ -39943,7 +39966,7 @@ function draw(self)
                 )
             end
         end
-        ::__continue2566::
+        ::__continue2569::
     end
     for ____, g in __TS__Iterator(G.rings) do
         local k = 1 - g.life / g.max
@@ -41046,6 +41069,9 @@ function GAME_PACKLIST(self)
     end
     if __T(WSH) then
         add(_G, WSH)
+    end
+    if __T(WALLOV) then
+        add(_G, WALLOV)
     end
     MTINT:forEach(function(____, v) return add(_G, v) end)
     MWH:forEach(function(____, v) return add(_G, v) end)
