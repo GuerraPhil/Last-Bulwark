@@ -1228,7 +1228,7 @@ const UNIT={
   rabbit:{name:'枪手营',cn:'步枪手',cost:50,every:6,hp:5,dmg:1.6,range:140,spd:20,atk:1.4,air:true,ranged:true,lock:'rabbit',
     desc:'1 级背着信号背包、端能量步枪的乱发青年；2 级戴绿光护目镜和防毒面具的迷彩步枪手；3 级「火力手」：红色面罩、肩扛火箭筒，每次三连发，射程更远。唯一能打下腐鸦的兵种。 【技能·集束火箭】随机锁定一片区域，连射 6 枚曲射火箭覆盖轰炸。'},
   cow:{name:'战车库',cn:'改装战车',cost:110,every:13,hp:60,dmg:6,range:27,spd:34,atk:1.5,air:false,knock:true,lock:'cow',
-    desc:'1 级装防滚架和车顶射灯的锈橙越野吉普，靠冲撞作战；2 级橄榄绿轻型坦克，停在远处用主炮曲射炮击，炮弹落地范围爆炸；3 级「破城战车」：骷髅涂装的六轮重装甲车，射程更远，一次齐射两发炮弹，敌人贴脸时才会冲撞。 【技能·钢铁冲锋】随机引擎全开向前冲锋，撞飞并击晕沿途所有敌人，身后拖出火焰尾迹。'},
+    desc:'1 级装防滚架和车顶射灯的锈橙越野吉普，靠冲撞作战；2 级橄榄绿轻型坦克，停在远处用主炮平射，炮弹直线飞出，命中即范围爆炸；3 级「破城战车」：骷髅涂装的六轮重装甲车，射程更远，一次齐射两发炮弹，敌人贴脸时才会冲撞。 【技能·钢铁冲锋】随机引擎全开向前冲锋，撞飞并击晕沿途所有敌人，身后拖出火焰尾迹。'},
 };
 const TYPES=['chick','goose','rabbit','cow'];
 const ENEMY={
@@ -1489,15 +1489,16 @@ function hitEnemy(e,dmg){
 }
 function hitUnit(u,dmg){if(u.dead)return;dmg*=Math.pow(.92,B('armor'));if(u.tier===3&&u.kind==='goose')dmg*=.5;if(G.domes.length&&domeCover(u)){dmg*=.4;if(Math.random()<.5)sparks(u.x,u.y-14,'#d0fcff',2,50);}u.hp-=dmg;u.hf=.08;if(u.hp<=0){u.dead=true;if(u.kind==='cow'){carBoom(u);return;}addDecal('h',u.x,u.y+1,1);addDying(u);burst(u.x,u.y-9,u.kind==='chick'?'#c0602e':u.kind==='rabbit'?'#3f7a2a':u.kind==='cow'?'#e8c040':'#9aa2aa',4,50);}}
 function startAtk(o,t){o.atkT=0;o.hit=false;o.pend=t;}
-// 战车炮击：曲射炮弹飞向目标位置（带轻微散布），落地范围爆炸
+// 战车炮击：主炮平射，炮弹沿直线高速飞向目标，命中第一个挡路的敌人或到达目标点即范围爆炸
 function fireShell(u,t){const ox=u.x+(u.tier===3?48:34)*u.face,oy=u.y-(u.tier===3?30:24),n=u.tier===3?2:1;sfx('cannon',.75,.08);
-  for(let k=0;k<n;k++){const tx=t.x+(t.vx||0)*.5+rand(-10,10),ty=t.y+rand(-6,6),d=hyp(tx-ox,ty-oy);
-    G.shells.push({sx:ox,sy:oy,tx,ty,k:-k*.18,dur:clamp(d/260,.45,.9),h:28+d*.18,dmg:u.dmg*(n>1?.75:1.05),r:u.tier===3?34:30,x:ox,y:oy});}
+  for(let k=0;k<n;k++){const tx=t.x+(t.vx||0)*.25,ty=aimY(t)+(k?3:0),d=hyp(tx-ox,ty-oy);
+    G.shells.push({sx:ox,sy:oy,tx,ty,k:-k*.15,dur:Math.max(.14,d/380),h:0,dmg:u.dmg*(n>1?.75:1.05),r:u.tier===3?32:28,x:ox,y:oy,gy:t.y});}
   burst(ox,oy,'#fff0a0',7,70);burst(ox,oy+3,'#ff8a3a',5,50);smoke(ox,oy,3,'#6a6460');u.muzzle=.12;u.x-=3*u.face;}
 function updShells(dt){for(const s of G.shells){s.k+=dt/s.dur;if(s.k<0)continue;const k=Math.min(1,s.k);s.px=s.x;s.py=s.y;s.x=s.sx+(s.tx-s.sx)*k;s.y=s.sy+(s.ty-s.sy)*k-Math.sin(k*Math.PI)*s.h;
-    if(Math.random()<.6&&G.parts.length<880)G.parts.push({x:s.x,y:s.y,vx:0,vy:-6,life:.35,col:'#8a8076',g:0});
-    if(s.k>=1){s.done=true;for(const e of G.enemies){if(e.dead||e.fly)continue;const d=hyp(e.x-s.tx,(e.y-s.ty)*1.4);if(d<s.r){hitEnemy(e,s.dmg*(d<s.r*.4?1:.7));if(!e.dead&&!e.boss)e.x+=6;}}
-      boomFx(s.tx,s.ty-4,16);dust(s.tx,s.ty+2,26,'#5a4a3a');addDecal('s',s.tx,s.ty+2,.7);}}
+    if(Math.random()<.5&&G.parts.length<880)G.parts.push({x:s.x,y:s.y,vx:0,vy:-4,life:.25,col:'#8a8076',g:0});
+    if(s.k<1)for(const e of G.enemies){if(e.dead||e.fly)continue;if(Math.abs(e.x-s.x)<9&&Math.abs(aimY(e)-s.y)<12){s.k=1;s.tx=s.x;s.ty=s.y;s.gy=e.y;break;}}
+    if(s.k>=1){s.done=true;const gy=s.gy===undefined?s.ty:s.gy;for(const e of G.enemies){if(e.dead||e.fly)continue;const d=hyp(e.x-s.tx,(e.y-gy)*1.4);if(d<s.r){hitEnemy(e,s.dmg*(d<s.r*.4?1:.7));if(!e.dead&&!e.boss)e.x+=6;}}
+      boomFx(s.tx,s.ty,16);dust(s.tx,gy+2,26,'#5a4a3a');}}
   G.shells=G.shells.filter(s=>!s.done);}
 function unitStrike(u){
   const t=u.pend; if(!t||t.dead)return;
@@ -1561,7 +1562,7 @@ function updTurrets(dt){
       else tu.salvo=0;}}}
 }
 function updRockets(dt){
-  for(const s of G.shells){if(s.k<0||s.px===undefined)continue;seg('#ffb040',2,s.px,s.py,s.x,s.y,.7);ctx.globalAlpha=1;P('#05080a',s.x-2.5,s.y-2.5,5,5);P('#4a4e54',s.x-1.5,s.y-1.5,3,3);P('#c4ccd4',s.x-1.5,s.y-1.5,1,1);oval('#000000',s.tx,s.ty+1,3+Math.min(1,s.k)*3,1.5+Math.min(1,s.k)*1.2,.25);}
+  for(const s of G.shells){if(s.k<0||s.px===undefined)continue;const dx=s.x-s.sx,dy=s.y-s.sy,L=hyp(dx,dy)||1,ux=dx/L,uy=dy/L;seg('#ff8a3a',3,s.x-ux*16,s.y-uy*16,s.x,s.y,.45);seg('#ffd84a',1.5,s.x-ux*10,s.y-uy*10,s.x,s.y,.9);ctx.globalAlpha=1;P('#05080a',s.x-2.5,s.y-2,6,4);P('#c4ccd4',s.x-1.5,s.y-1,4,2);P('#ffffff',s.x+1,s.y-1,1,1);}
   for(const r of G.rk){if(r.delay>0){r.delay-=dt;r.a=Math.atan2(r.vy,r.vx);continue;}r.life-=dt;if(r.t&&!r.t.dead){r.tx=r.t.x;r.ty=aimY(r.t);}
     const dx=r.tx-r.x,dy=r.ty-r.y,d=hyp(dx,dy)||1,kk=Math.min(1,dt*3.2);r.vx+=(dx/d*300-r.vx)*kk;r.vy+=(dy/d*300-r.vy)*kk;
     r.x+=r.vx*dt;r.y+=r.vy*dt;r.a=Math.atan2(r.vy,r.vx);
