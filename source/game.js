@@ -1227,8 +1227,8 @@ const UNIT={
     desc:'1 级灰盔青色护目镜、举大号防暴盾；2 级深蓝全覆盔、举黄纹重盾的防暴队员；3 级「电击盾兵」：银白圆盔青色面罩、举晶体能量盾，受到伤害减半；电击警棍连锁电击 3 个敌人，并使其短暂减速。 【技能·雷霆护盾】随机张开六边形能量护罩，罩内友军受到伤害大幅降低，护罩结束时电磁释放，电击并减速周围敌人。'},
   rabbit:{name:'枪手营',cn:'步枪手',cost:50,every:6,hp:5,dmg:1.6,range:140,spd:20,atk:1.4,air:true,ranged:true,lock:'rabbit',
     desc:'1 级背着信号背包、端能量步枪的乱发青年；2 级戴绿光护目镜和防毒面具的迷彩步枪手；3 级「火力手」：红色面罩、肩扛火箭筒，每次三连发，射程更远。唯一能打下腐鸦的兵种。 【技能·集束火箭】随机锁定一片区域，连射 6 枚曲射火箭覆盖轰炸。'},
-  cow:{name:'战车库',cn:'改装战车',cost:110,every:13,hp:60,dmg:6,range:27,spd:48,atk:1.5,air:false,knock:true,lock:'cow',
-    desc:'1 级装防滚架和车顶射灯的锈橙越野吉普；2 级橄榄绿轻型坦克；3 级「破城战车」：骷髅涂装的六轮重装甲车，长主炮连射两发范围爆炸弹，冲撞把敌人撞得更远。 【技能·钢铁冲锋】随机引擎全开向前冲锋，撞飞并击晕沿途所有敌人，身后拖出火焰尾迹。'},
+  cow:{name:'战车库',cn:'改装战车',cost:110,every:13,hp:60,dmg:6,range:27,spd:34,atk:1.5,air:false,knock:true,lock:'cow',
+    desc:'1 级装防滚架和车顶射灯的锈橙越野吉普，靠冲撞作战；2 级橄榄绿轻型坦克，停在远处用主炮曲射炮击，炮弹落地范围爆炸；3 级「破城战车」：骷髅涂装的六轮重装甲车，射程更远，一次齐射两发炮弹，敌人贴脸时才会冲撞。 【技能·钢铁冲锋】随机引擎全开向前冲锋，撞飞并击晕沿途所有敌人，身后拖出火焰尾迹。'},
 };
 const TYPES=['chick','goose','rabbit','cow'];
 const ENEMY={
@@ -1345,9 +1345,9 @@ const TUT=[
   {tap:1,who:'旁白',text:'核冬之后第七年。沙暴里传来连成一片的低吼——亡潮又来了。你是第七避难所新上任的守备长，身后是三百多名幸存者。'},
   {tap:1,who:'老鬼',text:'新来的守备长？我叫老鬼，守这堵墙十年了。看见右边沙暴里那片黑影没？那就是亡潮，它们只认一件事：撞开我们的壁垒。',tip:'左上角的蓝条是壁垒耐久，归零就失守。'},
   {tap:1,who:'老鬼',text:'左边这片方格是营房地基。有营房才有人手，有人手才守得住墙。金币在顶栏，省着点花。'},
-  {who:'老鬼',text:'先盖一座拾荒营。别小看那帮拾荒的，一把扳手照样能敲碎丧尸的脑壳。',tip:'底栏选中「拾荒营」（已选中），再点一块空地基建造。',tg:()=>[BTN.build[0],cellR(0,0)],enter:()=>{G.sel='chick';tutGold(60);},done:()=>hutN()>=1},
+  {who:'老鬼',text:'先盖一座拾荒营。别小看那帮拾荒的，一把扳手照样能敲碎丧尸的脑壳。',tip:'底栏选中「拾荒营」（已选中），点一块空地基，再点「确认建造」。',tg:()=>[BTN.build[0],cellR(0,0)],enter:()=>{G.sel='chick';tutGold(60);},done:()=>hutN()>=1},
   {who:'瞭望哨',text:'东边有动静！四只感染者摸过来了！',tip:'营房会定时派人出门迎战，看拾荒者把它们收拾掉。',enter:()=>{for(const b of G.grid.flat())if(b)b.tm=[UNIT[b.type].every*.9];tutSpawn([['rat',1],['rat',2],['rat',3],['rat',2]],1.5,600,.8);},done:()=>G.kills>=4},
-  {who:'老鬼',text:'干得不赖。丧尸兜里总能翻出点金币——再盖一座拾荒营，人手越多墙越稳。',tip:'再建一座拾荒营。',tg:()=>[cellR(0,1),cellR(1,0)],enter:()=>tutGold(70),done:()=>hutN()>=2},
+  {who:'老鬼',text:'干得不赖。丧尸兜里总能翻出点金币——再盖一座拾荒营，人手越多墙越稳。',tip:'再建一座拾荒营（点空地基 → 确认建造）。',tg:()=>[cellR(0,1),cellR(1,0)],enter:()=>tutGold(70),done:()=>hutN()>=2},
   {who:'老鬼',text:'两座营房各干各的太浪费。并成一座，老手带新兵，原来的人照样出、出得更快，还能练出更硬的二阶兵。',tip:'按住一座营房，拖到另一座同类同级的营房上松手。',tg:()=>hutRects(),done:()=>G.grid.flat().some(b=>b&&b.lvl>=2)},
   {who:'老鬼',text:'自己的兵自己得心里有数：多久出一个、能扛几下、能打多狠。',tip:'点一下营房查看属性，也能在面板里拆除。',tg:()=>hutRects(),done:()=>G.info&&G.info.k==='hut'},
   {who:'工程师小周',text:'守备长！围墙上的炮位我连夜修好了，就差一门炮。机枪塔最实在，天上地下都能打。',tip:'点围墙上的黄黑条纹空位，建一座机枪塔（最多 5 座）。',tg:()=>[slotR(2)],enter:()=>{tutGold(120);G.info=null;},done:()=>turCount()>=1},
@@ -1437,9 +1437,9 @@ function startLevel(L,keep,endless){
   const bought={chick:0,goose:0,rabbit:0,cow:0};
   if(camp&&camp.bought)for(const k in bought)bought[k]=camp.bought[k]|0;
   G={L,diff:RD,t:0,events:null,evI:0,gold:Math.round((90+30*T('purse'))*dfc.gold)+40*B('gold')+3*GT('g_gold'),fence:fenceMax,fenceMax,
-     grid,tur,units:[],enemies:[],proj:[],rk:[],ep:[],parts:[],rings:[],fx:[],dying:[],timers:[],gfx:[],domes:[],pools:[],spikes:[],
+     grid,tur,units:[],enemies:[],proj:[],rk:[],ep:[],shells:[],parts:[],rings:[],fx:[],dying:[],timers:[],gfx:[],domes:[],pools:[],spikes:[],
      kills:0,sel:'chick',bought,paused:false,speed:SAVE.opt.fast?2:1,slow:0,turMenu:-1,
-     cdP:0,cdS:0,armed:false,info:null,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,decals:[],hitFlash:0,statT:0};
+     cdP:0,cdS:0,armed:false,info:null,confirm:null,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,decals:[],hitFlash:0,statT:0};
   if(endless==='tut')G.events=[];else if(ENDLESS){G.endless=true;G.wave=1;G.events=genWave(1,3);G.banter=4;}else G.events=genLevel(L);
   G.total=G.events.length; state='play'; drag=null; hideAll();sfx('start',.8);
 }
@@ -1456,6 +1456,7 @@ function spawnUnit(type,r,tier=1){
   const d=UNIT[type],tm=TM[tier-1],gt=1+.01*GT('g_'+type),hm=(1+0.15*T('hp'))*tm*(1+.12*B('hp'))*gt,dm=(1+0.15*T('dmg'))*tm*(1+.12*B('dmg'))*gt,y=rowY(r)+rand(-26,26);
   G.units.push(Object.assign(mkEnt(type,SPAWN_X+rand(0,22),y,1,d.spd),{sk:type+tier,tier,hp:d.hp*hm,dmg:d.dmg*dm,range:d.range*(tier===3&&d.ranged?1.25:1),spd:d.spd*TS[tier-1]*(1+.1*B('move'))*rand(.9,1.1),atk:d.atk/(1+.1*B('atk')),
     air:d.air,ranged:d.ranged,knock:d.knock,cd:rand(0,.5),rt:0,tgt:null}));
+  if(type==='cow'&&tier>=2){const u=G.units[G.units.length-1];u.art=true;u.ranged=true;u.range=tier===3?175:150;u.atk=(tier===3?2.6:2.4)/(1+.1*B('atk'));}
 }
 function spawnEnemy(ev){
   const d=ENEMY[ev.type],df=DF(),sc=1+0.15*(G.L-1)+0.1*Math.max(0,G.L-10),hs=sc*DR(df.hp,G.L);
@@ -1488,10 +1489,21 @@ function hitEnemy(e,dmg){
 }
 function hitUnit(u,dmg){if(u.dead)return;dmg*=Math.pow(.92,B('armor'));if(u.tier===3&&u.kind==='goose')dmg*=.5;if(G.domes.length&&domeCover(u)){dmg*=.4;if(Math.random()<.5)sparks(u.x,u.y-14,'#d0fcff',2,50);}u.hp-=dmg;u.hf=.08;if(u.hp<=0){u.dead=true;if(u.kind==='cow'){carBoom(u);return;}addDecal('h',u.x,u.y+1,1);addDying(u);burst(u.x,u.y-9,u.kind==='chick'?'#c0602e':u.kind==='rabbit'?'#3f7a2a':u.kind==='cow'?'#e8c040':'#9aa2aa',4,50);}}
 function startAtk(o,t){o.atkT=0;o.hit=false;o.pend=t;}
+// 战车炮击：曲射炮弹飞向目标位置（带轻微散布），落地范围爆炸
+function fireShell(u,t){const ox=u.x+(u.tier===3?48:34)*u.face,oy=u.y-(u.tier===3?30:24),n=u.tier===3?2:1;sfx('cannon',.75,.08);
+  for(let k=0;k<n;k++){const tx=t.x+(t.vx||0)*.5+rand(-10,10),ty=t.y+rand(-6,6),d=hyp(tx-ox,ty-oy);
+    G.shells.push({sx:ox,sy:oy,tx,ty,k:-k*.18,dur:clamp(d/260,.45,.9),h:28+d*.18,dmg:u.dmg*(n>1?.75:1.05),r:u.tier===3?34:30,x:ox,y:oy});}
+  burst(ox,oy,'#fff0a0',7,70);burst(ox,oy+3,'#ff8a3a',5,50);smoke(ox,oy,3,'#6a6460');u.muzzle=.12;u.x-=3*u.face;}
+function updShells(dt){for(const s of G.shells){s.k+=dt/s.dur;if(s.k<0)continue;const k=Math.min(1,s.k);s.px=s.x;s.py=s.y;s.x=s.sx+(s.tx-s.sx)*k;s.y=s.sy+(s.ty-s.sy)*k-Math.sin(k*Math.PI)*s.h;
+    if(Math.random()<.6&&G.parts.length<880)G.parts.push({x:s.x,y:s.y,vx:0,vy:-6,life:.35,col:'#8a8076',g:0});
+    if(s.k>=1){s.done=true;for(const e of G.enemies){if(e.dead||e.fly)continue;const d=hyp(e.x-s.tx,(e.y-s.ty)*1.4);if(d<s.r){hitEnemy(e,s.dmg*(d<s.r*.4?1:.7));if(!e.dead&&!e.boss)e.x+=6;}}
+      boomFx(s.tx,s.ty-4,16);dust(s.tx,s.ty+2,26,'#5a4a3a');addDecal('s',s.tx,s.ty+2,.7);}}
+  G.shells=G.shells.filter(s=>!s.done);}
 function unitStrike(u){
   const t=u.pend; if(!t||t.dead)return;
   if(u.tier===3&&SKL[u.kind]&&skillReady(u)&&Math.random()<SKL[u.kind].p*(1+.3*B('skill'))){castUnitSkill(u,t);if(u.kind!=='goose')return;}
-  if(u.ranged){const mz=MZ[(u.tier||2)-1];u.mzx=mz[0];u.mzy=mz[1];sfx(u.tier===3?'rocket':'shot_rifle',u.tier===3?.6:.55,.05);
+  if(u.art){const dd=hyp(t.x-u.x,t.y-u.y);if(dd>42){fireShell(u,t);return;}}
+  if(u.ranged&&!u.art){const mz=MZ[(u.tier||2)-1];u.mzx=mz[0];u.mzy=mz[1];sfx(u.tier===3?'rocket':'shot_rifle',u.tier===3?.6:.55,.05);
     if(u.tier===3){for(let k=0;k<3;k++)G.proj.push({x:u.x+mz[0]*u.face,y:u.y-mz[1]+(k-1)*1.5,t,dmg:u.dmg*.65,delay:k*.07});}
     else G.proj.push({x:u.x+mz[0]*u.face,y:u.y-mz[1],t,dmg:u.dmg});u.muzzle=.09;}
   else{sfx(u.kind==='cow'?'hit_crash':u.kind==='goose'&&u.tier===3?'hit_shock':u.kind==='chick'?'hit_blunt':'hit_slash',.6,.05);hitEnemy(t,u.dmg);sparks(t.x,aimY(t),'#fff0c0',2,60);G.fx.push({k:'slash',x:u.x+10.5*u.face,y:u.y-13.5,dir:u.face,life:.16,max:.16,big:u.kind==='cow'||u.tier===3});
@@ -1549,6 +1561,7 @@ function updTurrets(dt){
       else tu.salvo=0;}}}
 }
 function updRockets(dt){
+  for(const s of G.shells){if(s.k<0||s.px===undefined)continue;seg('#ffb040',2,s.px,s.py,s.x,s.y,.7);ctx.globalAlpha=1;P('#05080a',s.x-2.5,s.y-2.5,5,5);P('#4a4e54',s.x-1.5,s.y-1.5,3,3);P('#c4ccd4',s.x-1.5,s.y-1.5,1,1);oval('#000000',s.tx,s.ty+1,3+Math.min(1,s.k)*3,1.5+Math.min(1,s.k)*1.2,.25);}
   for(const r of G.rk){if(r.delay>0){r.delay-=dt;r.a=Math.atan2(r.vy,r.vx);continue;}r.life-=dt;if(r.t&&!r.t.dead){r.tx=r.t.x;r.ty=aimY(r.t);}
     const dx=r.tx-r.x,dy=r.ty-r.y,d=hyp(dx,dy)||1,kk=Math.min(1,dt*3.2);r.vx+=(dx/d*300-r.vx)*kk;r.vy+=(dy/d*300-r.vy)*kk;
     r.x+=r.vx*dt;r.y+=r.vy*dt;r.a=Math.atan2(r.vy,r.vx);
@@ -1582,7 +1595,6 @@ function update(dt){
     if(u.chg>0&&!G.cheer){updCharge(u,dt);continue;}
     if(u.stun>0&&!G.cheer){u.stun-=dt;halt(u);u.atkT=-1;continue;}
     if(u.kind==='cow'&&Math.random()<dt*5&&G.parts.length<900)G.parts.push({x:u.x-20*u.face,y:u.y-29,vx:-12*u.face+rand(-4,4),vy:-18,life:.6,col:'#5a6068',g:0});
-    if(u.kind==='cow'&&u.tier===3){u.cn=(u.cn===undefined?1:u.cn)-dt;if(u.cn<=0){const tg=nearest(EB,u.x,u.y,190,groundOnly);if(tg){u.cn=2.4;const ox=u.x+48*u.face,oy=u.y-30;sfx('cannon',.7,.1);for(const [yo,dl] of [[0,0],[3.75,.12]])G.rk.push({x:ox,y:oy+yo,vx:u.face*150,vy:-50+yo*4,t:tg,tx:tg.x,ty:aimY(tg),dmg:u.dmg*.75,life:3,delay:dl});burst(ox,oy,'#fff0a0',7,70);burst(ox,oy+4,'#ff8a3a',5,50);if(!(u.atkT>=0)){u.atkT=0;u.hit=true;}}else u.cn=.5;}}
     if(G.cheer){halt(u);u.atkT=-1;if(u.chT===undefined)u.chT=-Math.random()*.35;u.chT+=dt;
       if(u.chT>0&&u.kind!=='cow'&&Math.random()<dt*1.6&&G.parts.length<900)G.parts.push({x:u.x+rand(-6,6),y:u.y-44*SC,vx:rand(-10,10),vy:-34,life:.7,col:['#ffd84a','#ff8a3a','#8ae0ff','#ffffff'][(Math.random()*4)|0],g:40});
       continue;}
@@ -1617,7 +1629,7 @@ function update(dt){
     e.y=clamp(e.y,FIELD_T+24,FIELD_B-6);
   }
   separate(dt);
-  updTurrets(dt);updRockets(dt);
+  updTurrets(dt);updRockets(dt);updShells(dt);
   for(const p of G.proj){if(p.delay>0){p.delay-=dt;continue;}const t=p.t;if(t.dead){p.dead=true;continue;}const dx=t.x-p.x,dy=aimY(t)-p.y,d=hyp(dx,dy);
     if(d<10){hitEnemy(t,p.dmg);p.dead=true;burst(p.x,p.y,p.tur?'#ffb040':'#ffd070',p.tur?4:2,40);}else{const v=p.tur?480:340;p.x+=dx/d*v*dt;p.y+=dy/d*v*dt;p.a=Math.atan2(dy,dx);}}
   for(const q of G.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.g===undefined?160:q.g)*dt;if(q.fire){q.vx*=1-dt*2;q.vy*=1-dt*2;}q.life-=dt;}
@@ -2183,7 +2195,7 @@ function drawAchUI(){
     return Math.ceil(ACH.length/2)*(rh+6);});
   uBtn('bAchBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
-const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 10 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 3 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。'],
+const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 10 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['建造营房：','在底栏选好营房种类，点一块空地基会弹出确认窗，显示造价和出兵速度，点「确认建造」才会建造。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 3 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。'],
   ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）；也可以把营房拖到底栏松手拆除。'],
   ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 3 级）或拆除。'],
   ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤。需先在避难所升级里解锁。'],
@@ -2315,6 +2327,7 @@ function gameDown(p){
   if(inR(p,BTN.pause)){G.paused=!G.paused;return;}
   if(inR(p,BTN.speed)){G.speed=G.speed===1?2:1;return;}
   if(G.tut&&TUT[G.step]&&TUT[G.step].tap&&!inR(p,BTN.menu)&&!inR(p,BTN.pause)&&!inR(p,BTN.speed)){tutNext();return;}
+  if(G.confirm&&confClick(p))return;
   if(G.info&&infoClick(p))return;
   if(G.turMenu>=0){const m=menuRect(G.turMenu),i=G.turMenu;G.turMenu=-1;
     if(inR(p,m)){TKS.forEach((k,j)=>{if(inR(p,menuBtn(m,j))){const c=turCost(k);if(G.gold<c)sfx('deny');if(!G.tur[i]&&turCount()<TUR_MAX&&G.gold>=c){G.gold-=c;G.tur[i]=newTur(k,1);G.tur[i].spent=c;sfx('build');
@@ -2331,9 +2344,23 @@ function gameDown(p){
     return;}
   const cell=cellAt(p); if(!cell)return; const b=G.grid[cell.r][cell.c];
   if(b){drag={from:cell,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false};}
-  else if(G.sel){const cost=costOf(G.sel);if(G.gold<cost)sfx('deny');if(G.gold>=cost){G.gold-=cost;G.bought[G.sel]++;sfx('build');
-    G.grid[cell.r][cell.c]={type:G.sel,lvl:1,timer:UNIT[G.sel].every*.7,pulse:.3};burst(GX[cell.c]+27,rowY(cell.r)+15,'#9aa2aa',10,60);}}
+  else if(G.sel){G.info=null;G.confirm={r:cell.r,c:cell.c,type:G.sel};sfx('ui_click',.6,.03);}
 }
+// ====== 建造确认窗 ======
+function confRect(){const C=G.confirm;return{x:GX[COLS-1]+CS+10,y:clamp(CY(C.r)+CS/2-50,FIELD_T+4,FIELD_B-104),w:250,h:100};}
+function confBtns(m){return[{id:'ok',x:m.x+12,y:m.y+m.h-36,w:108,h:28},{id:'no',x:m.x+m.w-120,y:m.y+m.h-36,w:108,h:28}];}
+function confClick(p){const C=G.confirm,m=confRect();for(const b of confBtns(m)){if(!inR(p,b))continue;
+    if(b.id==='ok'){const cost=costOf(C.type);if(G.gold<cost){sfx('deny');toast('金币不足');return true;}
+      if(!G.grid[C.r][C.c]){G.gold-=cost;G.bought[C.type]++;sfx('build');G.grid[C.r][C.c]={type:C.type,lvl:1,timer:UNIT[C.type].every*.7,pulse:.3};burst(GX[C.c]+27,rowY(C.r)+15,'#9aa2aa',10,60);}}
+    G.confirm=null;return true;}
+  if(inR(p,m))return true;G.confirm=null;return false;}
+function drawConfirm(tt){const C=G.confirm;if(!C)return;const m=confRect(),d=UNIT[C.type],cost=costOf(C.type),ok=G.gold>=cost,pl=.5+.5*Math.sin(tt*6);
+  ctx.globalAlpha=.6+.4*pl;ctx.strokeStyle='#e8c040';ctx.lineWidth=2;ctx.strokeRect(GX[C.c]-2,CY(C.r)-2,CS+4,CS+4);ctx.globalAlpha=1;
+  P('#05080a',m.x-2,m.y-2,m.w+4,m.h+4);P('#1a2026',m.x,m.y,m.w,m.h);P('#e8c040',m.x,m.y,m.w,2);P('#05080a',m.x-8,CY(C.r)+CS/2-4,8,8);
+  txt(`建造${d.name}？`,m.x+12,m.y+17,'#e8c040',16);
+  ctx.drawImage(ICON.coin,m.x+12,m.y+34,11,11);txt(`${cost} 金币`,m.x+27,m.y+40,ok?'#e6eef0':'#ff5a4a',14);txt(`每 ${(d.every/prodSpd()).toFixed(1)} 秒出 1 个${d.cn}`,m.x+108,m.y+40,'#8a96a0',12);
+  for(const b of confBtns(m)){const isOk=b.id==='ok',col=isOk?(ok?'#3a5a2a':'#2a3036'):'#2a323a';
+    P('#05080a',b.x-1,b.y-1,b.w+2,b.h+2);P(col,b.x,b.y,b.w,b.h);P('rgba(255,255,255,.1)',b.x,b.y,b.w,2);txt(isOk?'确认建造':'取消',b.x+b.w/2,b.y+b.h/2,isOk&&!ok?'#6a747e':'#e6eef0',14,'center');}}
 function gameMove(p){if(drag){drag.x=p.x;drag.y=p.y;if(hyp(p.x-drag.sx,p.y-drag.sy)>8)drag.moved=true;}}
 function gameUp(p){
   if(!drag)return; const f=drag.from,moved=drag.moved; drag=null; if(!G||G.over||state!=='play')return;
@@ -2864,6 +2891,7 @@ function draw(){
   if(hpR<.3&&Math.random()<.4)P('#ffb040',FENCE_X+Math.random()*WALL_W,FIELD_T+Math.random()*(FIELD_B-FIELD_T),1.5,1.5);
   if(G.hitFlash>0)P('rgba(255,58,58,.35)',FENCE_X-2,FIELD_T,WALL_W+4,FIELD_B-FIELD_T);
   drawGloom(tt);
+  drawConfirm(tt);
   if(G.turMenu>=0)drawTurMenu(G.turMenu);
   drawInfo();
   // 拖拽
