@@ -15,6 +15,12 @@ for _f in glob.glob(os.path.join(HERE, '..', 'lua', '*.lua')): src += open(_f, e
 chars = set(ch for ch in src if ord(ch) > 127)
 chars |= set(chr(c) for c in range(32, 127))
 chars |= set('０１２３４５６７８９：；，。！？、…—·「」『』（）《》【】～✓×→←↑↓★☆％＋－')
+# 额外收录 GB2312 一级常用汉字（3755 字）：以后改文案、加内容基本不用再更新字体文件
+# （TapTap 工程只能同步 scripts/ 下的 Lua，字体文件更新需要重新导入，所以字库一次放足）
+for hi in (range(0xB0, 0xD8) if not os.environ.get('LB_FONT_SMALL') else []):
+    for lo in range(0xA1, 0xFF):
+        try: chars.add(bytes([hi, lo]).decode('gb2312'))
+        except UnicodeDecodeError: pass
 need = {ord(c) for c in chars}
 files = sorted(glob.glob(os.path.join(CACHE, 'package', 'files', '*-400-normal.woff')))
 base = None; have = set()

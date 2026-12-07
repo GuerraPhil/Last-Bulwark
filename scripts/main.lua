@@ -56,9 +56,15 @@ local function audioInit()
   bgmSrc = n:CreateComponent("SoundSource"); bgmSrc.soundType = SOUND_MUSIC
   return true
 end
+-- 新增音效的资源文件还没同步进工程时，用相近的已有音效代替，避免没声音
+local SND_FALLBACK = { plane = "engine" }
 local function getSnd(name)
   local s = sndCache[name]
-  if s == nil then s = cache:GetResource("Sound", "lbsounds/" .. name .. ".ogg") or false; sndCache[name] = s end
+  if s == nil then
+    s = cache:GetResource("Sound", "lbsounds/" .. name .. ".ogg") or false
+    if not s and SND_FALLBACK[name] then s = getSnd(SND_FALLBACK[name]) or false end
+    sndCache[name] = s
+  end
   return s or nil
 end
 function PF_sfx(name, vol)
