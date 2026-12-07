@@ -1815,6 +1815,12 @@ function oval(col,x,y,rx,ry,a){if(rx<=0||ry<=0||a<=0)return;const st=Math.max(1.
   const y0=Math.round((y-ry)/st)*st;for(let yy=y0;yy<y+ry;yy+=st){const t=(yy+st/2-y)/ry;if(t<=-1||t>=1)continue;const hw=rx*Math.sqrt(1-t*t),xl=Math.round((x-hw)/st)*st,xr=Math.round((x+hw)/st)*st;if(xr>xl)ctx.fillRect(xl,yy,xr-xl,st);}}
 function disk(col,x,y,r,a){oval(col,x,y,r,r,a);}
 function seg(col,w,x0,y0,x1,y1,a){ctx.globalAlpha=Math.min(1,Math.max(0,a));ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();}
+// 敌人来向压暗：战场右侧逐渐变暗（像素化竖条渐变）并有缓慢飘动的暗雾，仍然看得见
+function drawGloom(tt){const x0=FENCE_X+WALL_W+(W-FENCE_X-WALL_W)*.36,x1=W,top=FIELD_T,h=BAR_T-FIELD_T,n=30,bw=(x1-x0)/n;
+  for(let i=0;i<n;i++){const q=(i+1)/n,a=.5*q*q*(3-2*q);P(`rgba(4,7,12,${a.toFixed(3)})`,Math.floor(x0+i*bw),top,Math.ceil(bw)+1,h);}
+  for(let k=0;k<7;k++){const sp=6+k*1.7,x=x1-((tt*sp+k*97)%((x1-x0)*1.15))+40,y=top+((k*61)%h),r=46+(k%3)*18,f=Math.max(0,Math.min(1,(x-x0)/(x1-x0)));
+    oval('#060a10',x,y+Math.sin(tt*.4+k)*8,r*1.6,r*.55,.10*f);}
+  ctx.globalAlpha=1;}
 function drawGroundFx(tt){
   for(const p of G.pools){const a=Math.min(1,p.life/.5,(p.max-p.life)/.25+.2),r=p.r;
     oval('#0e1a08',p.x,p.y,r+2,r*.5+1.5,.8*a);oval('#2a5a12',p.x,p.y,r,r*.5,.85*a);oval('#5aa828',p.x-1,p.y-.5,r*.7,r*.32,.75*a);oval('#a8f060',p.x-r*.3,p.y-r*.12,r*.25,r*.1,.6*a);
@@ -2842,6 +2848,7 @@ function draw(){
   if(hpR<.6){for(let i=0;i<5;i++){const y=FIELD_T+i*LANE+18;P('#14161a',FENCE_X+4,y,2.25,12);P('#14161a',FENCE_X+6.25,y+10.5,4.5,2.25);P('#14161a',FENCE_X+11,y+44,2.25,15);P('#14161a',FENCE_X+13.25,y+50,3,1.5);}}
   if(hpR<.3&&Math.random()<.4)P('#ffb040',FENCE_X+Math.random()*WALL_W,FIELD_T+Math.random()*(FIELD_B-FIELD_T),1.5,1.5);
   if(G.hitFlash>0)P('rgba(255,58,58,.35)',FENCE_X-2,FIELD_T,WALL_W+4,FIELD_B-FIELD_T);
+  drawGloom(tt);
   if(G.turMenu>=0)drawTurMenu(G.turMenu);
   drawInfo();
   // 拖拽
