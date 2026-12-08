@@ -2051,8 +2051,16 @@ function drawAdUI(dt){
 function takeAllBuffs(){const bs=buffOpts.slice();for(const b of bs){if(ENDLESS&&G&&G.endless)EBUF[b.id]=(EBUF[b.id]||0)+1;else{if(!SAVE.buffs)SAVE.buffs={};SAVE.buffs[b.id]=B(b.id)+1;}}
   persist();sfx('buff');toast(`获得全部增益：<b>${bs.map(b=>b.name).join('、')}</b>`);
   if(ENDLESS&&G&&G.endless){hideAll();state='play';}else show('result');}
-function rollBuffs(){const pool=BUFFS.filter(b=>B(b.id)<b.max&&(!b.req||b.req()));const out=[];
-  while(out.length<3&&pool.length){const i=(Math.random()*pool.length)|0;out.push(pool[i]);pool.splice(i,1);}return out;}
+const buffPool=()=>BUFFS.filter(b=>B(b.id)<b.max&&(!b.req||b.req()));
+// ex：刷新时尽量换掉当前的选项（可选的不够 3 个新的时，再从当前选项里补）
+function rollBuffs(ex){const all=buffPool(),pool=all.filter(b=>!ex||ex.indexOf(b)<0),rest=all.filter(b=>ex&&ex.indexOf(b)>=0),out=[];
+  if(!ex)BUFF_REF=0;
+  while(out.length<3&&pool.length){const i=(Math.random()*pool.length)|0;out.push(pool[i]);pool.splice(i,1);}
+  while(out.length<3&&rest.length){const i=(Math.random()*rest.length)|0;out.push(rest[i]);rest.splice(i,1);}return out;}
+// 看广告刷新三选一：每次奖励最多刷新 BUFF_REF_MAX 次
+const BUFF_REF_MAX=3;let BUFF_REF=0,BUFF_FX=0;
+const canRefBuff=()=>BUFF_REF<BUFF_REF_MAX&&buffPool().length>buffOpts.length;
+function refreshBuffs(){BUFF_REF++;buffOpts=rollBuffs(buffOpts);BUFF_FX=PF_now();sfx('buff',.6);toast('增益选项已刷新');}
 function takeBuff(b){sfx('buff');if(ENDLESS&&G&&G.endless){EBUF[b.id]=(EBUF[b.id]||0)+1;toast(`获得增益：<b>${b.name}</b>`);hideAll();state='play';return;}if(!SAVE.buffs)SAVE.buffs={};SAVE.buffs[b.id]=B(b.id)+1;persist();toast(`获得增益：<b>${b.name}</b>`);show('result');}
 function drawBuffUI(){
   uDim();const c=uCard(800,404);let y=c.y+40;uTitle(G&&G.endless?`撑过了第 ${G.wave-1} 波`:resultInfo?resultInfo.title:'守住了',c,y);y+=32;
@@ -2071,7 +2079,11 @@ function drawBuffUI(){
     for(let k=0;k<b.max;k++){const px=cx-(b.max*12-4)/2+k*12;uRect(UC.edge,px,y+176,8,8);uRect(k<n?b.col:k===n?'#ffffff':UC.inner,px+1,y+177,6,6);}
     uText(n?`已有 ${n} 层 → ${n+1} 层`:'新增益',cx,y+198,UC.muted,12,'center');
     uHit('buff'+i,x,y,cw,ch,()=>takeBuff(b));});
-  y+=ch+14;if(buffOpts.length>1){const bw=300;uBtn('buffAd',`看广告 · ${buffOpts.length} 项全部获得`,c.x+c.w/2-bw/2,y,bw,36,()=>showAd('buffs',takeAllBuffs),'cy',17);}
+  {const fq=1-(PF_now()-BUFF_FX)/350;if(fq>0){ctx.globalAlpha=.5*fq;uRect('#ffffff',x0,y,cw*3+gap*2,ch);ctx.globalAlpha=1;}}
+  y+=ch+14;const bts=[];
+  if(buffOpts.length>1)bts.push(['buffAd',`看广告 · ${buffOpts.length} 项全部获得`,()=>showAd('buffs',takeAllBuffs),'cy',false]);
+  if(buffPool().length>buffOpts.length){const left=BUFF_REF_MAX-BUFF_REF;bts.push(['buffRef',left>0?`看广告 · 刷新选项（剩 ${left} 次）`:'本次刷新次数已用完',()=>showAd('buffref',refreshBuffs),'alt',left<=0]);}
+  if(bts.length){const bw=300,gp=16,bx=c.x+c.w/2-(bw*bts.length+gp*(bts.length-1))/2;bts.forEach((q,i)=>uBtn(q[0],q[1],bx+i*(bw+gp),y,bw,36,q[2],q[3],17,q[4]));}
   else uText('点击卡片选择',c.x+c.w/2,y+10,UC.dim,13,'center');
 }
 // ====== 界面（原 HTML 浮层，改为画布绘制；坐标 = 逻辑 1170×540）======

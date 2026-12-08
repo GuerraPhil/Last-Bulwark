@@ -84,9 +84,9 @@ python3 source/harness/run.py "$PWD/scripts" actions.json out
 
 ## 激励视频广告（预留接口）
 
-游戏里已经留好两个看广告的位置：建造时金币不够（营房确认窗、炮塔菜单，每夜最多 3 次），以及每夜结算的三选一增益（看广告三项全拿）。
+游戏里已经留好三个看广告的位置：建造时金币不够（营房确认窗、炮塔菜单，每夜最多 3 次）；每夜结算的三选一增益可以看广告三项全拿，也可以看广告刷新选项（每次奖励最多刷新 3 次）。
 
 接入 TapTap 广告 SDK 时只需改 `source/lua/main.lua` 里的两个函数：
 
 - `PF_adMode()`：返回 `"sdk"`（当前返回 `"mock"`，游戏会显示 3 秒的测试占位广告）。
-- `PF_showRewardedAd(place, cb)`：播放广告；看完调用 `cb(nil, true)`，中途关闭或失败调用 `cb(nil, false)`。`place` 是 `"gold"` 或 `"buffs"`。
+- `PF_showRewardedAd(place, cb)`：播放广告；看完调用 `cb(nil, true)`，中途关闭或失败调用 `cb(nil, false)`。`place` 是 `"gold"`、`"buffs"` 或 `"buffref"`（刷新增益选项）。
