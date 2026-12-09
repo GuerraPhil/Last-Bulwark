@@ -187,10 +187,6 @@ def horn(d=2.8, f=55):
     t = T(d); x = osc(f, d, 'saw') * .6 + osc(f * 1.5, d, 'saw') * .3
     return filt(x, 'lp', 320) * adsr(len(t), .5, .3, .8, .8)
 add('siren', reverb(mix(at(boom(.9, 900, 80, 40) * .9, 0), at(siren_wail(2.8), .15), at(horn(2.8) * .8, .1)), .8, .35), .6)
-# 集束火箭专属：锁定提示音（三声越来越急的电子“嘀”，最后一声长鸣确认锁定）
-def _beep(f, d, v=.5):
-    return osc(f, d, 'square', .3) * adsr(int(d * SR), .003, .02, .7, .02) * v
-add('rk_lock', mix(at(_beep(1500, .05), 0), at(_beep(1500, .05), .08), at(_beep(1700, .045), .15), at(_beep(2100, .16, .55), .21)) * .9, .45)
 # 集束火箭专属：齐射发射音——低沉“咚”的抛射、点火爆裂、拖着尾焰呼啸远去的嘶声
 def rk_salvo():
     d = .75; n = int(d * SR)

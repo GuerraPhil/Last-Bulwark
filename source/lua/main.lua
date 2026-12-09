@@ -57,7 +57,7 @@ local function audioInit()
   return true
 end
 -- 新增音效的资源文件还没同步进工程时，用相近的已有音效代替，避免没声音
-local SND_FALLBACK = { plane = "engine", rk_lock = "skill", rk_salvo = "rocket" }
+local SND_FALLBACK = { plane = "engine", rk_salvo = "rocket" }
 local function getSnd(name)
   local s = sndCache[name]
   if s == nil then
