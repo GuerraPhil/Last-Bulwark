@@ -2069,7 +2069,7 @@ const adGold=cost=>Math.max(30,Math.ceil((cost-G.gold+20)/10)*10);
 const adGoldLeft=()=>G&&(G.adGold||0)<AD_GOLD_MAX;
 function showAd(place,cb){
   // 接入真实广告时：先立刻显示「广告加载中」遮罩（让玩家知道点击生效了），隔两帧再调用 SDK，
-  // 这样即使 SDK 拉取广告需要几秒、甚至卡住主线程，画面也不会像死机；超过 4 秒可以取消返回游戏。
+  // 这样即使 SDK 拉取广告需要几秒、甚至卡住主线程，画面也不会像死机。
   if(PF_adMode()==='sdk'){AD={place,t:0,cb,ps:state,sc:GUI.screen,sdk:true,called:false,fr:0};if(state==='play')state='adpause';show('adwait');return;}
   AD={place,t:0,cb,ps:state,sc:GUI.screen};if(state==='play')state='adpause';show('ad');}
 function adCall(){const a=AD;a.called=true;
@@ -2079,10 +2079,9 @@ function adCall(){const a=AD;a.called=true;
 function adPreload(){if(PF_adMode()==='sdk'&&typeof PF_preloadRewardedAd==='function')PF_preloadRewardedAd();}
 function drawAdWaitUI(dt){
   if(!AD){hideAll();return;}AD.t+=dt||0;AD.fr++;if(!AD.called&&AD.fr>=2)adCall();
-  uRect('rgba(0,0,0,.6)',0,0,W,H);uHit('dim',0,0,W,H,null);const c=uCard(420,AD.t>4?200:150);let y=c.y+46;
+  uRect('rgba(0,0,0,.6)',0,0,W,H);uHit('dim',0,0,W,H,null);const c=uCard(420,150);let y=c.y+46;
   const dots='.'.repeat(1+(Math.floor(AD.t*2)%3));uText('广告加载中'+dots,c.x+c.w/2,y,UC.ink,22,'center');y+=40;
-  uText('加载完成后会自动播放',c.x+c.w/2,y,UC.muted,14,'center');y+=34;
-  if(AD.t>4)uBtn('adCancel','取消，返回游戏',c.x+c.w/2-100,y,200,40,()=>finishAd(false),'ghost',17);}
+  uText('加载完成后会自动播放',c.x+c.w/2,y,UC.muted,14,'center');}
 function finishAd(ok){const a=AD;AD=null;if(!a)return;
   if(a.ps==='play'){hideAll();state='play';}else{state=a.ps;show(a.sc);}
   if(ok){sfx('coin',.8);a.cb();}}

@@ -89,5 +89,5 @@ python3 source/harness/run.py "$PWD/scripts" actions.json out
 接入 TapTap 广告 SDK 时只需改 `source/lua/main.lua` 里的两个函数：
 
 - `PF_adMode()`：返回 `"sdk"`（当前返回 `"mock"`，游戏会显示 3 秒的测试占位广告）。
-- `PF_showRewardedAd(place, cb)`：播放广告；看完调用 `cb(nil, true)`（也可以写 `cb(true)`），中途关闭或失败调用 `cb(nil, false)`。玩家点击后游戏会先立刻显示「广告加载中」遮罩，两帧后才调用它；等待超过 4 秒，玩家可以取消返回游戏。
+- `PF_showRewardedAd(place, cb)`：播放广告；看完调用 `cb(nil, true)`（也可以写 `cb(true)`），中途关闭或失败调用 `cb(nil, false)`。玩家点击后游戏会先立刻显示「广告加载中」遮罩，两帧后才调用它。遮罩上没有取消按钮，所以无论看完、失败还是玩家中途关闭，都必须调用 cb，否则游戏会一直停在加载遮罩上。
 - `PF_preloadRewardedAd()`（可选）：预加载下一条广告。游戏启动时和每次看完广告后会调用它；实现后玩家点「看广告」就能立刻播放，不用等网络加载。`place` 是 `"gold"`、`"buffs"` 或 `"buffref"`（刷新增益选项）。
