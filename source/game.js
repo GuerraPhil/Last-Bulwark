@@ -45,6 +45,11 @@ const GTAL=[
   {id:'g_gold',name:'物资储备',desc:'每夜开局金币 +3',max:20},
 ];
 const GT=id=>(SAVE.gtal&&SAVE.gtal[id])||0;
+// 天赋升级费用逐级递增：每 5 级多 1 点（1~5 级 1 点、6~10 级 2 点……16~20 级 4 点）
+const gtCost=r=>1+Math.floor(r/5);
+// 通关天赋点：每个难度首次通关给满额，之后重复通关只给一半（向下取整）
+const tpClear=d=>{const full=TP_REW[d]||2;return SAVE.clr&&SAVE.clr[d]?Math.floor(full/2):full;};
+const END_TP=15;
 const SKP=()=>1+.02*GT('g_skill');
 
 
@@ -856,13 +861,13 @@ function initSPR(){SPR={};
   SPR.cow2=frames(72,52,6,6,33,49,drCar2,WALK_P,'walk',null);sprDone('cow2');
   SPR.cow3=frames(98,62,6,12,36,57,drCar3,WALK_P,'walk',null);sprDone('cow3');
   SPR.rat=frames(52,52,6,6,23,50,drZomb,WALK_P,'walk',{mg:1,ic:26});sprDone('rat');
-  SPR.beetle=frames(68,56,6,6,28,50,drBloat,WALK_P,'walk',{mg:1,ic:26});sprDone('beetle');
+  SPR.beetle=frames(68,56,6,6,28,50,drBloat,WALK_P,'walk',{mg:1,ic:26});SPR.beetle.sc=1.22;sprDone('beetle');
   SPR.crow=frames(64,48,6,8,30,38,drVult,IDLE_P,'idle',{mg:1,ic:26});sprDone('crow');
   SPR.king=frames(170,176,12,22,79,162,drBoss,WALK_P,'walk',{ic:26});sprDone('king');
   SPR.runner=frames(52,52,6,6,23,50,drRunner,WALK_P,'walk',{mg:1,ic:26});sprDone('runner');
   SPR.crawler=frames(56,40,6,6,30,38,drCrawl,WALK_P,'walk',{mg:1,ic:26});sprDone('crawler');
   SPR.spitter=frames(52,52,6,6,23,50,drSpit,WALK_P,'walk',{mg:1,ic:26});sprDone('spitter');
-  SPR.brute=frames(70,58,6,6,30,52,drBrute,WALK_P,'walk',{mg:1,ic:26});sprDone('brute');
+  SPR.brute=frames(70,58,6,6,30,52,drBrute,WALK_P,'walk',{mg:1,ic:26});SPR.brute.sc=1.22;sprDone('brute');
   SPR.miner=frames(60,42,8,8,32,40,drMiner,WALK_P,'walk',{mg:1,ic:26});sprDone('miner');
   SPR.hazmat=frames(52,52,6,6,23,50,drHazmat,WALK_P,'walk',{mg:1,ic:26});sprDone('hazmat');
   SPR.toxic=frames(58,60,8,12,25,56,drToxic,WALK_P,'walk',{mg:1,ic:26});SPR.toxic.sc=1.12;sprDone('toxic');
@@ -875,10 +880,10 @@ const ANIM={
   rabbit:{dur:.3,hit:.02,stride:7.5,br:3,sh:10},
   cow:{dur:.45,hit:.18,stride:9,br:12,sh:26},
   rat:{dur:.42,hit:.2,stride:6,br:2.5,sh:10},
-  beetle:{dur:.46,hit:.22,stride:4.5,br:3,sh:22},
+  beetle:{dur:.46,hit:.22,stride:4.5,br:3,sh:26},
   crow:{dur:.36,hit:.14,stride:1,br:8,sh:12,hover:true},
   king:{dur:.9,hit:.5,stride:3.75,br:2,sh:46},
-  runner:{dur:.3,hit:.12,stride:9,br:4,sh:10},crawler:{dur:.4,hit:.2,stride:5,br:2,sh:18},spitter:{dur:.6,hit:.32,stride:6,br:2.5,sh:12},brute:{dur:.55,hit:.28,stride:6,br:2,sh:24},
+  runner:{dur:.3,hit:.12,stride:9,br:4,sh:10},crawler:{dur:.4,hit:.2,stride:5,br:2,sh:18},spitter:{dur:.6,hit:.32,stride:6,br:2.5,sh:12},brute:{dur:.55,hit:.28,stride:6,br:2,sh:29},
   miner:{dur:.4,hit:.2,stride:5,br:2,sh:18},hazmat:{dur:.42,hit:.2,stride:6,br:2.5,sh:10},toxic:{dur:.55,hit:.28,stride:6,br:2,sh:16},ogre:{dur:.9,hit:.5,stride:3.75,br:2,sh:46},
 };
 
@@ -2042,19 +2047,19 @@ function finish(){
   if(G.tut){state='result';TUTP=false;ENDLESS=false;const first=G.won&&!SAVE.tutDone;if(first){SAVE.tutDone=1;SAVE.seeds+=10;}persist();
     resultInfo=G.won?{title:'天亮了',tut:true,text:'尸潮退回了沙暴里。老鬼拍了拍你的肩：“守备长，第七避难所交给你了。” 教学完成！'+(first?'奖励 10 枚芯片。':'')+'正式游戏里：营房最高合并到 3 级，3 阶兵会随机释放专属技能；每守住一夜可以挑选一项增益；芯片用来在避难所升级，通关获得的天赋点永久有效。还可以试试没有终点的无尽模式。'}
       :{title:'壁垒被攻破了',tut:true,text:'老鬼把你从废墟里拽了出来：“没事，墙塌了还能再砌。再来一次！”'};show('result');return;}
-  if(G.endless){endStat();state='result';const w=G.wave-1,dd=DF(),earned=Math.round((Math.floor(G.kills/5)+w*2)*dd.rew),tpg=Math.floor(w/10);
+  if(G.endless){endStat();state='result';const w=G.wave-1,dd=DF(),earned=Math.round((Math.floor(G.kills/5)+w*2)*dd.rew),tpg=Math.floor(w/END_TP);
     SAVE.seeds+=earned;stAdd('chips',earned);if(tpg)SAVE.tp=(SAVE.tp||0)+tpg;if(!SAVE.endBest)SAVE.endBest={};const best=w>endBest(G.diff);if(best)SAVE.endBest[G.diff]=w;SAVE.battle=null;checkAch();persist();
-    resultInfo={title:`无尽模式 · 撑过 ${w} 波`,endless:true,text:`${dd.name}难度，消灭敌人 ${G.kills} 个，回收芯片 ${earned} 枚`+(tpg?`，获得天赋点 ${tpg} 点`:'')+`。${best?'刷新了最高纪录！':`最高纪录：${endBest(G.diff)} 波。`}每撑过 10 波可得 1 个天赋点。`,next:1,nextLabel:'再来一局'};
+    resultInfo={title:`无尽模式 · 撑过 ${w} 波`,endless:true,text:`${dd.name}难度，消灭敌人 ${G.kills} 个，回收芯片 ${earned} 枚`+(tpg?`，获得天赋点 ${tpg} 点`:'')+`。${best?'刷新了最高纪录！':`最高纪录：${endBest(G.diff)} 波。`}每撑过 ${END_TP} 波可得 1 个天赋点。`,next:1,nextLabel:'再来一局'};
     ENDLESS=false;show('result');return;}
   state='result'; const L=G.L,ML=maxLv(), earned=Math.round((Math.floor(G.kills/5)+(G.won?3+L:0))*DF().rew),final=G.won&&L>=ML;
   SAVE.seeds+=earned; stAdd('chips',earned); if(G.won&&L>=SAVE.maxL&&L<ML)SAVE.maxL=L+1;
-  const tpGain=final?(TP_REW[G.diff]||2):0;if(tpGain)SAVE.tp=(SAVE.tp||0)+tpGain;
+  const tpGain=final?tpClear(G.diff):0;if(tpGain)SAVE.tp=(SAVE.tp||0)+tpGain;if(final){if(!SAVE.clr)SAVE.clr={};SAVE.clr[G.diff]=(SAVE.clr[G.diff]||0)+1;}
   if(G.won){stMax('maxWin',L);if(L>=3&&G.fence>=G.fenceMax)stMax('perfect',1);if(L>=10&&G.fence>=G.fenceMax)stMax('perfect10',1);if(G.diff==='hell')stMax('winHell',L);if(L>=8&&!G.turEver&&turCount()===0)stMax('noTur',1);
     SAVE.camp={grid:G.grid.map(row=>row.map(b=>b?{type:b.type,lvl:b.lvl}:null)),bought:Object.assign({},G.bought),tur:G.tur.map(t=>t?{k:t.k,l:t.lvl}:0)};}
   SAVE.battle=null;checkAch(); persist();
   const next=G.won&&!final?L+1:L;
   resultInfo={title:G.won?(final?`全部 ${ML} 夜守住了！`:`第 ${L} 夜守住了`):'壁垒被攻破了',final,
-    text:`消灭敌人 ${G.kills} 个，回收芯片 ${earned} 枚（共 ${SAVE.seeds} 枚）。`+(final?`你带着幸存者撑过了${DF().name}难度的全部 ${ML} 夜，获得天赋点 ${tpGain} 点（共 ${SAVE.tp} 点，可在主菜单「天赋」中使用）。重新开始会清空本轮进度，从第 1 夜开始，天赋永久保留。`:G.won?`${campCount()} 座营房、${campTur()} 座炮塔原样保留到下一夜。`:'营房和炮塔恢复到这一夜开始时的样子。去避难所升级后再来，重打前几夜也能攒芯片。'),
+    text:`消灭敌人 ${G.kills} 个，回收芯片 ${earned} 枚（共 ${SAVE.seeds} 枚）。`+(final?`你带着幸存者撑过了${DF().name}难度的全部 ${ML} 夜，获得天赋点 ${tpGain} 点${SAVE.clr[G.diff]>1?'（重复通关减半）':''}（共 ${SAVE.tp} 点，可在主菜单「天赋」中使用）。重新开始会清空本轮进度，从第 1 夜开始，天赋永久保留。`:G.won?`${campCount()} 座营房、${campTur()} 座炮塔原样保留到下一夜。`:'营房和炮塔恢复到这一夜开始时的样子。去避难所升级后再来，重打前几夜也能攒芯片。'),
     next,nextLabel:final?'重新开始':G.won?`开始第 ${next} 夜`:'再战一次'};
   if(G.won&&!final){buffOpts=rollBuffs();if(buffOpts.length){show('buff');return;}}
   show('result');
@@ -2265,14 +2270,14 @@ let shopCat='build';
 const canBuy=t=>{const r=T(t.id);return r<t.max&&(!t.req||T(t.req)>0)&&SAVE.seeds>=t.cost*(r+1);};
 function drawGtalUI(){
   uDim();const c=uCard(980,520);let y=c.y+34;uTitle('天赋',c,y);y+=30;
-  uText(`天赋点：${SAVE.tp||0}　·　通关获得（简单 ${TP_REW.easy} · 普通 ${TP_REW.normal} · 困难 ${TP_REW.hard} · 噩梦 ${TP_REW.hell}），无尽每 10 波 1 点，达成成就也能获得，永久有效`,c.x+c.w/2,y,UC.muted,14,'center');y+=24;
+  uText(`天赋点：${SAVE.tp||0}　·　首次通关（简单 ${TP_REW.easy} · 普通 ${TP_REW.normal} · 困难 ${TP_REW.hard} · 噩梦 ${TP_REW.hell}，重复通关减半），无尽每 ${END_TP} 波 1 点，成就也能领取`,c.x+c.w/2,y,UC.muted,14,'center');y+=24;
   const cols=4,gap=8,vx=c.x+22,vw=c.w-44,gw=(vw-gap*(cols-1))/cols,gh=84;
-  GTAL.forEach((t,i)=>{const x=vx+(i%cols)*(gw+gap),yy=y+Math.floor(i/cols)*(gh+gap),r=GT(t.id),max=r>=t.max,can=!max&&(SAVE.tp||0)>=1;
+  GTAL.forEach((t,i)=>{const x=vx+(i%cols)*(gw+gap),yy=y+Math.floor(i/cols)*(gh+gap),r=GT(t.id),max=r>=t.max,cost=gtCost(r),can=!max&&(SAVE.tp||0)>=cost;
     ctx.globalAlpha=can||max?1:.6;uFrame(x,yy,gw,gh,UC.dark,max?UC.leaf:UC.edge);
     uText(t.name,x+10,yy+16,UC.cyan,16);uText(t.desc,x+10,yy+38,UC.muted,12);
     uRect(UC.edge,x+10,yy+52,gw-20,6);uRect(UC.leaf,x+11,yy+53,(gw-22)*r/t.max,4);
-    uText(max?'已满级':`${r}/${t.max}　升级需 1 点`,x+10,yy+70,max?UC.leaf:UC.ink,13);ctx.globalAlpha=1;
-    uHit('gt'+t.id,x,yy,gw,gh,()=>{if(!can)return;SAVE.tp=(SAVE.tp||0)-1;if(!SAVE.gtal)SAVE.gtal={};SAVE.gtal[t.id]=r+1;persist();sfx('upgrade');});});
+    uText(max?'已满级':`${r}/${t.max}　升级需 ${cost} 点`,x+10,yy+70,max?UC.leaf:UC.ink,13);ctx.globalAlpha=1;
+    uHit('gt'+t.id,x,yy,gw,gh,()=>{if(!can)return;SAVE.tp=(SAVE.tp||0)-cost;if(!SAVE.gtal)SAVE.gtal={};SAVE.gtal[t.id]=r+1;persist();sfx('upgrade');});});
   uBtn('bGtBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show(backTo));
 }
 function drawShopUI(){
@@ -2304,7 +2309,7 @@ function drawEndSelUI(){
     uText(`最高 ${endBest(k)} 波`,x+dw/2,y+31,on?'#0b0e12':UC.muted,11,'center');uHit('ed'+k,x,y,dw,40,()=>{SAVE.endDiff=k;persist();});});
   y+=52;const d=DIFF[ed];uFrame(c.x+40,y,c.w-80,150,UC.dark);
   uPara(d.desc.split('。').slice(1).join('。'),c.x+56,y+12,c.w-112,UC.ink,14,20,'center');
-  uPara('每 5 波出现 Boss，越往后越多；每撑过 3 波挑选一项本局增益。避难所升级和天赋生效，战役的营房、炮塔和增益不带入。失守后按撑过的波数结算芯片，每 10 波另得 1 个天赋点。',c.x+56,y+62,c.w-112,UC.muted,13,19,'center');
+  uPara('每 5 波出现 Boss，越往后越多；每撑过 3 波挑选一项本局增益。避难所升级和天赋生效，战役的营房、炮塔和增益不带入。失守后按撑过的波数结算芯片，每 15 波另得 1 个天赋点。',c.x+56,y+62,c.w-112,UC.muted,13,19,'center');
   y+=166;const b1=200,b2=140,gap=12,tx=c.x+c.w/2-(b1+b2+gap)/2;
   uBtn('esGo',`开始 · ${d.name}`,tx,y,b1,40,startEndless);uBtn('esBack','返回',tx+b1+gap,y,b2,40,()=>show('menu'),'ghost');
 }
@@ -2396,11 +2401,11 @@ function drawAchUI(){
   if(un.length){uBtn('bAchAll',`全部领取（+${un.reduce((s,a)=>s+a.rew,0)} 天赋点）`,c.x+c.w/2-200,c.y+c.h-54,260,40,()=>achClaim(achUnclaimed()),'alt',17);uBtn('bAchBack','返回',c.x+c.w/2+80,c.y+c.h-54,120,40,()=>show('menu'));}
   else uBtn('bAchBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
-const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 10 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['广告奖励：','建造时金币不够，可以在确认窗或炮塔菜单里看广告领取金币（每夜最多 3 次）；每夜结算的三选一增益，看广告可以三项全部拿走。'],['建造营房：','在底栏选好营房种类，点一块空地基会弹出确认窗，显示造价和出兵速度，点「确认建造」才会建造。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 3 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。'],
+const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 15 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['广告奖励：','建造时金币不够，可以在确认窗或炮塔菜单里看广告领取金币（每夜最多 3 次）；每夜结算的三选一增益，看广告可以三项全部拿走。'],['建造营房：','在底栏选好营房种类，点一块空地基会弹出确认窗，显示造价和出兵速度，点「确认建造」才会建造。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 3 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。'],
   ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）；也可以把营房拖到底栏松手拆除。'],
   ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 3 级）或拆除。'],
   ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤；地毯轰炸选一条航线，轰炸机投下整排炸弹并留下火海。需先在避难所升级里解锁。'],
-  ['跨夜保留：','守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。'],['芯片：','消灭敌人、过关都能拿芯片，用于避难所升级。'],['天赋点：','通关、无尽模式每撑过 10 波、达成成就都能拿天赋点，永久强化。']];
+  ['跨夜保留：','守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。'],['芯片：','消灭敌人、过关都能拿芯片，用于避难所升级。'],['天赋点：','首次通关各难度（重复通关减半）、无尽模式每撑过 15 波、领取成就都能拿天赋点。天赋等级越高，升级所需点数越多。']];
 function drawHelpUI(){
   uDim();const c=uCard(820,500);let y=c.y+34;uTitle('玩法说明',c,y);y+=24;
   const vx=c.x+40,vw=c.w-80,vh=c.y+c.h-y-64;
@@ -3004,7 +3009,7 @@ function drawEnt(o,yo=0){const SP=SPR[o.sk||o.kind],f=frameOf(o);
     ctx.globalAlpha=1;drawSpr(o.hf>0?f.w:f.c,o.x,y,fl,SP.ax,SP.ay,k);
     ctx.globalAlpha=.06+.14*pl;drawSpr(f.g,o.x,y,fl,SP.ax,SP.ay,k);ctx.globalAlpha=1;return;}if(o.chT!==undefined&&o.chT>0&&SP.cheer)yo-=Math.abs(Math.sin(o.chT*6.5))*6;drawSpr(o.hf>0?f.w:f.c,o.x,o.y+yo,o.face<0,SP.ax,SP.ay,K*(SP.sc||1));
   if(o.rage>0){if(!f.rd)f.rd=tint(f.c,'#ff2a1a');const pl=.5+.5*Math.sin(G.t*9);ctx.globalAlpha=Math.min(1,o.rage)*(.1+.14*pl);drawSpr(f.rd,o.x,o.y+yo,o.face<0,SP.ax,SP.ay,K*(SP.sc||1));
-    ctx.globalAlpha=Math.min(1,o.rage);const ex=o.x+7*SC*o.face,ey=o.y+yo-41*SC;P('#ffd0c0',ex-1.5,ey-1,3,2);P('#ff3a2a',ex-2.5,ey-1.5,5,3);P('#ffd0c0',ex-1,ey-.5,2,1);seg('#ff3a2a',1.5,ex,ey,ex-16*o.face,ey-3,.55);ctx.globalAlpha=1;}}
+    ctx.globalAlpha=Math.min(1,o.rage);const ex=o.x+7*SC*o.face*(SP.sc||1),ey=o.y+yo-41*SC*(SP.sc||1);P('#ffd0c0',ex-1.5,ey-1,3,2);P('#ff3a2a',ex-2.5,ey-1.5,5,3);P('#ffd0c0',ex-1,ey-.5,2,1);seg('#ff3a2a',1.5,ex,ey,ex-16*o.face,ey-3,.55);ctx.globalAlpha=1;}}
 function drawTurret(i,tu,tt){
   const y=laneY(i),k=tu.k,l=tu.lvl,idx=clamp(Math.round((tu.ang/D2R+60)/15),0,8);
   drawSpr(TBASE[k][l-1],TURX,y+16,false,32,40,KT);
@@ -3077,10 +3082,10 @@ function draw(){
     if(o.muzzle>0){const mx=o.x+(o.mzx||13.5*SC)*o.face,my=o.y-(o.mzy||15*SC);P('rgba(255,176,64,.45)',mx-4.5,my-4.5,9,9);P('#fff0a0',mx-2.25,my-1.5,4.5,3);P('#ffffff',mx-.75,my-.75,1.5,1.5);}
     if(o.boss===true&&Math.random()<.3)P('#8ef04a',o.x-22+Math.random()*44,o.y-60*SC+Math.random()*15,1.5,2.25);}
     DB[k]=[];}
-  for(const e of G.enemies)if(e.mut===true){const hh=((e.kind==='brute'?50:40)+(e.fly?27:0))*SC;P('#05080a',e.x-11,e.y-hh,22,3.5);P('#0e2a08',e.x-10,e.y-hh+.75,20,2);P('#8dff52',e.x-10,e.y-hh+.75,20*Math.max(0,e.hp)/e.maxhp,2);
+  for(const e of G.enemies)if(e.mut===true){const hh=((e.kind==='brute'?60:e.kind==='beetle'?50:40)+(e.fly?27:0))*SC;P('#05080a',e.x-11,e.y-hh,22,3.5);P('#0e2a08',e.x-10,e.y-hh+.75,20,2);P('#8dff52',e.x-10,e.y-hh+.75,20*Math.max(0,e.hp)/e.maxhp,2);
     if(Math.random()<.25)P('#b4ff8a',e.x-8+Math.random()*16,e.y-((e.fly?27:0)+8+Math.random()*26)*SC,1.5,1.5);}
-  for(const o of els)if(!o.mut){const hh=(o.kind==='brute'?46:o.kind==='toxic'?50:36)*SC;P('#05080a',o.x-11,o.y-hh,22,3.5);P('#3a0a0a',o.x-10,o.y-hh+.75,20,2);P('#ff3a3a',o.x-10,o.y-hh+.75,20*Math.max(0,o.hp)/o.maxhp,2);}
-  for(const o of flags){if(o.stun>0){const hy=o.y-(o.boss?150:o.kind==='brute'?56:44)*SC;for(let i=0;i<3;i++){const a=tt*7+i*2.094;P(i===1?'#ffffff':'#ffd84a',o.x+Math.cos(a)*7-1,hy+Math.sin(a)*2.5-1,2.25,2.25);}}
+  for(const o of els)if(!o.mut){const hh=(o.kind==='brute'?56:o.kind==='toxic'?50:o.kind==='beetle'?46:36)*SC;P('#05080a',o.x-11,o.y-hh,22,3.5);P('#3a0a0a',o.x-10,o.y-hh+.75,20,2);P('#ff3a3a',o.x-10,o.y-hh+.75,20*Math.max(0,o.hp)/o.maxhp,2);}
+  for(const o of flags){if(o.stun>0){const hy=o.y-(o.boss?150:o.kind==='brute'?66:o.kind==='beetle'?54:44)*SC;for(let i=0;i<3;i++){const a=tt*7+i*2.094;P(i===1?'#ffffff':'#ffd84a',o.x+Math.cos(a)*7-1,hy+Math.sin(a)*2.5-1,2.25,2.25);}}
     if(o.chg>0)for(let i=0;i<8;i++){const yy=o.y-2-i*5*SC,l=20+((tt*80+i*13)%26);seg(i%2?'#ffffff':'#ffd84a',i%3?1:1.8,o.x-(28+l)*o.face,yy,o.x-26*o.face,yy,.85);}}
   ctx.globalAlpha=1;drawSpikes();drawDomes(tt);
   // 前景遮挡层
