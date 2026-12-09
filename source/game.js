@@ -1799,7 +1799,7 @@ const SKL={
 function after(d,f){G.timers.push({d,f});}
 function callout(o,s,col){G.fx.push({k:'call',x:o.x,y:o.y-(o.boss?150:o.kind==='cow'?56:46)*SC,s,col,life:1.2,max:1.2});}
 function skillReady(o){if(o.skT===undefined)o.skT=rand(2,5);return o.skT<=0;}
-function skillUse(o){sfx('skill',.6,.2);const d=SKL[o.kind];o.skT=d.cd*rand(.85,1.15)*(o.tier?Math.pow(.85,B('skill')):1);callout(o,d.name,d.col);}
+function skillUse(o,snd){if(snd)sfx(snd,.8,.2);else sfx('skill',.6,.2);const d=SKL[o.kind];o.skT=d.cd*rand(.85,1.15)*(o.tier?Math.pow(.85,B('skill')):1);callout(o,d.name,d.col);}
 function dust(x,y,r,col){G.gfx.push({k:'dust',x,y,r,col:col||'#8a7a62',life:.55,max:.55});}
 function sparks(x,y,col,n,sp){for(let i=0;i<n&&G.parts.length<900;i++){const a=rand(-3.1,0),v=rand(sp*.4,sp);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.25,.5),col,g:260});}}
 function smoke(x,y,n,col){for(let i=0;i<n&&G.parts.length<900;i++)G.parts.push({x:x+rand(-6,6),y:y+rand(-4,4),vx:rand(-10,10),vy:rand(-26,-10),life:rand(.45,.65),col:col||'#4a4440',g:0});}
@@ -1821,7 +1821,7 @@ function radialCrack(x,y,n,len,col){for(let i=0;i<n;i++){const a=i/n*6.283+rand(
 const inFront=(o,e,len,half)=>{const dx=(e.x-o.x)*o.face;return dx>-6&&dx<len&&Math.abs(e.y-o.y)<half;};
 
 // —— 三级兵技能 ——
-function castUnitSkill(u,t){skillUse(u);
+function castUnitSkill(u,t){skillUse(u,u.kind==='rabbit'?'rk_lock':0);
   if(u.kind==='chick'){sfx('quake',.9,.2);// 地裂冲击：抡锤砸地，一道裂地冲击波向前推进，掀起碎石，击晕沿途敌人
     G.shake=Math.max(G.shake,.65);{const hx=u.x+12*u.face;for(let k=0;k<10&&G.parts.length<900;k++)G.parts.push({x:hx+rand(-5,5),y:u.y,vx:u.face*rand(10,70)+rand(-30,30),vy:-rand(110,200),life:rand(.5,.8),col:['#6a5a48','#a89880','#4a4038','#ffb040'][k%4]});sparks(hx,u.y-2,'#fff0a0',10,150);}radialCrack(u.x+12*u.face,u.y,5,22,'#ffb040');dust(u.x+12*u.face,u.y,30);
     for(let i=0;i<6;i++)after(i*.06,()=>{const x=u.x+(18+i*15)*u.face,y=u.y+rand(-3,3);
@@ -1836,7 +1836,7 @@ function castUnitSkill(u,t){skillUse(u);
     sfx('shield_up',.8,.2);G.domes.push({u,x:u.x,y:u.y,t:0,max:3.2});
     for(let n=0;n<6;n++)G.fx.push({k:'bolt',pts:boltPath([[u.x+rand(-6,6),u.y-60*SC],[u.x+rand(-34,34),u.y+rand(-4,6)]]),life:.22,max:.22});sparks(u.x,u.y-20,'#d0fcff',18,120);return;}
   if(u.kind==='rabbit'){// 集束火箭：锁定区域，肩扛火箭筒连射 6 枚曲射火箭覆盖轰炸
-    const tx=t.x,ty=t.y;G.gfx.push({k:'lock',x:tx,y:ty,life:1.3,max:1.3});G.gfx.push({k:'laser',u,x:tx,y:ty,life:1.1,max:1.1});const mz=MZ[2];for(let k=0;k<3;k++)after(.15+k*.18,()=>sfx('rocket',.6,.05));
+    const tx=t.x,ty=t.y;G.gfx.push({k:'lock',x:tx,y:ty,life:1.3,max:1.3});G.gfx.push({k:'laser',u,x:tx,y:ty,life:1.1,max:1.1});const mz=MZ[2];for(let k=0;k<3;k++)after(.18+k*.17,()=>sfx('rk_salvo',.75,.05));
     for(let k=0;k<6;k++)G.rk.push({x:u.x+mz[0]*u.face,y:u.y-mz[1],vx:u.face*rand(40,80),vy:-rand(170,230),t:null,tx:tx+rand(-26,26),ty:ty-6+rand(-14,14),dmg:u.dmg*1.1*SKP(),life:3,delay:.15+k*.09,big:true});
     u.muzzle=.35;smoke(u.x+mz[0]*u.face,u.y-mz[1],12,'#8a8076');fireParts(u.x+mz[0]*u.face,u.y-mz[1],8,70);sparks(u.x+mz[0]*u.face,u.y-mz[1],'#fff0a0',10,140);return;}
   if(u.kind==='cow'){// 钢铁冲锋：引擎轰鸣，全速冲撞，撞飞沿途所有敌人并留下火焰尾迹
