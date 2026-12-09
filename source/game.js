@@ -50,7 +50,7 @@ const gtCost=r=>1+Math.floor(r/5);
 // 通关天赋点：每个难度首次通关给满额，之后重复通关只给一半（向下取整）
 const tpClear=d=>{const full=TP_REW[d]||2;return SAVE.clr&&SAVE.clr[d]?Math.floor(full/2):full;};
 const END_TP=15;
-const SKP=()=>1+.02*GT('g_skill');
+const SKP=()=>(1+.02*GT('g_skill'))*(1+.1*T('hecharge'));
 
 
 // ====== 像素工具 ======
@@ -1265,17 +1265,26 @@ const TAL=[
   {cat:'build',id:'goose',name:'解锁盾兵营',desc:'举防暴盾的重甲兵，顶住前排',max:1,cost:5},
   {cat:'build',id:'rabbit',name:'解锁枪手营',desc:'远程步枪手，唯一能打腐鸦的兵',max:1,cost:6},
   {cat:'build',id:'cow',name:'解锁战车库',desc:'改装战车冲进尸群，把敌人撞飞',max:1,cost:25,req:'goose'},
-  {cat:'build',id:'brood',name:'招募广播',desc:'所有营房出兵速度 +10%',max:3,cost:6},
-  {cat:'troop',id:'hp',name:'防护服',desc:'全军生命 +15%',max:5,cost:5},
-  {cat:'troop',id:'dmg',name:'改装武器',desc:'全军攻击 +15%',max:5,cost:5},
-  {cat:'def',id:'fence',name:'加固壁垒',desc:'壁垒耐久 +50',max:5,cost:4},
-  {cat:'def',id:'tur',name:'炮塔改装',desc:'所有炮塔伤害 +25%',max:3,cost:6},
-  {cat:'logi',id:'purse',name:'战备库存',desc:'开局金币 +30',max:5,cost:4},
-  {cat:'logi',id:'bounty',name:'回收协议',desc:'击杀获得金币 +40%',max:3,cost:8},
+  {cat:'build',id:'brood',name:'招募广播',desc:'所有营房出兵速度 +10%',max:6,cost:6},
+  {cat:'build',id:'ration',name:'建材配给',desc:'营房建造费用 -4%',max:5,cost:6},
+  {cat:'troop',id:'hp',name:'防护服',desc:'全军生命 +15%',max:10,cost:5},
+  {cat:'troop',id:'dmg',name:'改装武器',desc:'全军攻击 +15%',max:10,cost:5},
+  {cat:'troop',id:'armor',name:'战术护甲',desc:'全军受到的伤害 -4%',max:5,cost:7},
+  {cat:'troop',id:'medic',name:'战地医疗',desc:'我军每秒恢复 0.6% 生命',max:5,cost:7},
+  {cat:'def',id:'fence',name:'加固壁垒',desc:'壁垒耐久 +50',max:10,cost:4},
+  {cat:'def',id:'tur',name:'炮塔改装',desc:'所有炮塔伤害 +25%',max:6,cost:6},
+  {cat:'def',id:'turrng',name:'炮塔测距',desc:'所有炮塔射程 +5%',max:5,cost:7},
+  {cat:'def',id:'wrep',name:'壁垒自修',desc:'壁垒每秒恢复 0.15% 耐久',max:5,cost:7},
+  {cat:'logi',id:'purse',name:'战备库存',desc:'开局金币 +30',max:8,cost:4},
+  {cat:'logi',id:'bounty',name:'回收协议',desc:'击杀获得金币 +40%',max:5,cost:8},
+  {cat:'logi',id:'salvage',name:'芯片回收',desc:'每局结算的芯片 +8%',max:5,cost:8},
   {cat:'skill',id:'pumpkin',name:'迫击炮',desc:'点战场呼叫炮击，范围爆炸',max:1,cost:12},
   {cat:'skill',id:'storm',name:'震爆弹',desc:'全场敌人减速 5 秒并受伤',max:1,cost:16},
   {cat:'skill',id:'air',name:'地毯轰炸',desc:'呼叫轰炸机沿选定航线横穿战场，投下一整排重磅炸弹，炸点留下燃烧的火海',max:1,cost:32,req:'pumpkin'},
+  {cat:'skill',id:'reload',name:'快速装填',desc:'迫击炮、震爆弹、地毯轰炸冷却 -6%',max:5,cost:9,req:'pumpkin'},
+  {cat:'skill',id:'hecharge',name:'高爆装药',desc:'迫击炮、震爆弹、地毯轰炸和三级兵技能伤害 +10%',max:5,cost:9,req:'pumpkin'},
 ];
+const TAL_MAX=TAL.reduce((a,t)=>a+t.max,0);
 const BANTER=[
   '瞭望哨：东边起沙暴了，尸群跟着沙一起来。','老鬼：枪擦亮，油加满，今晚别睡。','瞭望哨：臃肿者！别让它们挤到墙根。','瞭望哨：天上有腐鸦，枪手上墙！',
   '老鬼：盾牌都顶住，一步也别退。','瞭望哨：今晚的尸群比昨天多一倍。','老鬼：汽油不多了，战车省着跑。','瞭望哨：沙暴里有东西在动……',
@@ -1304,7 +1313,7 @@ const ACH=[
   {id:'perfect',name:'毫发无伤',desc:'第 3 夜及以后，壁垒满耐久守住一夜',goal:1,stat:'perfect',rew:1},
   {id:'strike',name:'精准炮击',desc:'一发迫击炮消灭 10 个敌人',goal:10,stat:'strikeMax',rew:1},
   {id:'elite',name:'精英猎手',desc:'累计消灭 100 个精英怪',goal:100,stat:'k_elite',rew:1},
-  {id:'tal',name:'全面武装',desc:'买满全部 35 级避难所升级',goal:35,stat:'talSum',rew:1},
+  {id:'tal',name:'全面武装',desc:`买满全部 ${TAL_MAX} 级避难所升级`,goal:TAL_MAX,stat:'talSum',rew:1},
   {id:'e10',name:'亡潮初涉',desc:'无尽模式撑过 10 波',goal:10,stat:'endWave',rew:1},
   {id:'e25',name:'不灭壁垒',desc:'无尽模式撑过 25 波',goal:25,stat:'endWave',rew:2},
   {id:'e50',name:'永夜守望',desc:'无尽模式撑过 50 波',goal:50,stat:'endWave',rew:3},
@@ -1485,7 +1494,7 @@ function startLevel(L,keep,endless){
   if(endless==='tut')G.events=[];else if(ENDLESS){G.endless=true;G.wave=1;G.events=genWave(1,3);G.banter=4;}else G.events=genLevel(L);
   G.total=G.events.length; state='play'; drag=null; hideAll();sfx('start',.8);
 }
-const costOf=t=>Math.round(UNIT[t].cost*Math.pow(1.35,G.bought[t])*Math.pow(.92,B('cheap')));
+const costOf=t=>Math.round(UNIT[t].cost*Math.pow(1.35,G.bought[t])*Math.pow(.92,B('cheap'))*(1-.04*T('ration')));
 const PROD=[[[1,1,1]],[[1,1/1.6,1],[2,1.4,1]],[[1,.5,1],[2,1/1.2,1],[3,1.2,1]]],TIERC=['#c4ccd4','#46e0e8','#e8c040'];
 const outCount=b=>(1+(b.type==='chick'?T('brood'):0))*(1<<(b.lvl-1));
 
@@ -1497,7 +1506,7 @@ function spawnUnit(type,r,tier=1){
   sfx('spawn',.5,.25);
   if(!SAVE.seen['u_'+type+tier]){SAVE.seen['u_'+type+tier]=1;if(type!=='chick'||tier>1)toast(`新角色：<b>${tier} 级${UNIT[type].cn}</b>（已收录图鉴）`);}
   const d=UNIT[type],tm=TM[tier-1],gt=1+.01*GT('g_'+type),hm=(1+0.15*T('hp'))*tm*(1+.12*B('hp'))*gt,dm=(1+0.15*T('dmg'))*tm*(1+.12*B('dmg'))*gt,y=rowY(r)+rand(-26,26);
-  G.units.push(Object.assign(mkEnt(type,SPAWN_X+rand(0,22),y,1,d.spd),{sk:type+tier,tier,hp:d.hp*hm,dmg:d.dmg*dm,range:d.range*(tier===3&&d.ranged?1.25:1),spd:d.spd*TS[tier-1]*(1+.1*B('move'))*rand(.9,1.1),atk:d.atk/(1+.1*B('atk')),
+  G.units.push(Object.assign(mkEnt(type,SPAWN_X+rand(0,22),y,1,d.spd),{sk:type+tier,tier,hp:d.hp*hm,mhp:d.hp*hm,dmg:d.dmg*dm,range:d.range*(tier===3&&d.ranged?1.25:1),spd:d.spd*TS[tier-1]*(1+.1*B('move'))*rand(.9,1.1),atk:d.atk/(1+.1*B('atk')),
     air:d.air,ranged:d.ranged,knock:d.knock,cd:rand(0,.5),rt:0,tgt:null}));
   if(type==='cow'&&tier>=2){const u=G.units[G.units.length-1];u.art=true;u.ranged=true;u.range=tier===3?175:150;u.atk=(tier===3?2.6:2.4)/(1+.1*B('atk'));}
 }
@@ -1543,7 +1552,7 @@ function hitEnemy(e,dmg){
     if(e.kind==='hazmat'){G.pools.push({x:e.x,y:e.y+2,r:18,life:2.6,max:2.6,dmg:e.dmg*.3});G.gfx.push({k:'gas',x:e.x,y:e.y-8,life:2.4,max:2.4,r:24});burst(e.x,e.y-12,'#b04a32',5,60);}
     if(e.boss){G.shake=1;G.flash=.4;if(G.endless)stAdd('endBoss');}}
 }
-function hitUnit(u,dmg){if(u.dead)return;dmg*=Math.pow(.92,B('armor'));if(u.tier===3&&u.kind==='goose')dmg*=.5;if(G.domes.length&&domeCover(u)){dmg*=.4;if(Math.random()<.5)sparks(u.x,u.y-14,'#d0fcff',2,50);}u.hp-=dmg;u.hf=.08;if(u.hp<=0){u.dead=true;if(u.kind==='cow'){carBoom(u);return;}addDecal('h',u.x,u.y+1,1);addDying(u);burst(u.x,u.y-9,u.kind==='chick'?'#c0602e':u.kind==='rabbit'?'#3f7a2a':u.kind==='cow'?'#e8c040':'#9aa2aa',4,50);}}
+function hitUnit(u,dmg){if(u.dead)return;dmg*=Math.pow(.92,B('armor'))*(1-.04*T('armor'));if(u.tier===3&&u.kind==='goose')dmg*=.5;if(G.domes.length&&domeCover(u)){dmg*=.4;if(Math.random()<.5)sparks(u.x,u.y-14,'#d0fcff',2,50);}u.hp-=dmg;u.hf=.08;if(u.hp<=0){u.dead=true;if(u.kind==='cow'){carBoom(u);return;}addDecal('h',u.x,u.y+1,1);addDying(u);burst(u.x,u.y-9,u.kind==='chick'?'#c0602e':u.kind==='rabbit'?'#3f7a2a':u.kind==='cow'?'#e8c040':'#9aa2aa',4,50);}}
 function startAtk(o,t){o.atkT=0;o.hit=false;o.pend=t;}
 // 战车炮击：主炮平射，炮弹沿直线高速飞向目标，命中第一个挡路的敌人或到达目标点即范围爆炸
 function fireShell(u,t){const ox=u.x+(u.tier===3?48:34)*u.face,oy=u.y-(u.tier===3?30:24),n=u.tier===3?2:1;sfx('cannon',.75,.08);
@@ -1592,7 +1601,7 @@ const turSY=(tu,y)=>tu.k==='tesla'?y+4-(86-TESTOP(tu.lvl))*KT:tu.k==='flame'?y+4
 function updTurrets(dt){
   for(let i=0;i<5;i++){const tu=G.tur[i];if(!tu)continue;
     tu.cd-=dt;tu.rec=Math.max(0,tu.rec-dt);tu.mz=Math.max(0,tu.mz-dt);tu.glow=Math.max(0,tu.glow-dt);tu.rt-=dt;tu.fire=Math.max(0,tu.fire-dt);
-    const k=tu.k,R=TT[k].range,y=laneY(i),ox=TURX,sy=turSY(tu,y);
+    const k=tu.k,R=TT[k].range*(1+.05*T('turrng')),y=laneY(i),ox=TURX,sy=turSY(tu,y);
     if(tu.rt<=0||!tu.tgt||tu.tgt.dead){tu.rt=.25;let best=null,bx=1e9;
       for(const e of G.enemies){if(e.dead||(k==='flame'&&e.fly))continue;const dx=e.x-ox,dy=aimY(e)-sy;if(dx<0||dx*dx+dy*dy>R*R)continue;if(e.x<bx){bx=e.x;best=e;}}tu.tgt=best;}
     const t=tu.tgt;
@@ -1698,7 +1707,8 @@ function update(dt){
   G.fx=G.fx.filter(g=>g.life>0);
   // 环境音：丧尸低吼、腐鸦啼叫
   if(!G.over&&G.enemies.length){if(Math.random()<dt*.35)sfx('groan',.45,2.5);if(Math.random()<dt*.5&&G.enemies.some(e=>e.fly))sfx('crow',.4,2);}
-  if(B('regen')&&!G.over&&G.fence>0)G.fence=Math.min(G.fenceMax,G.fence+G.fenceMax*.004*B('regen')*dt);
+  {const rg=.004*B('regen')+.0015*T('wrep');if(rg>0&&!G.over&&G.fence>0)G.fence=Math.min(G.fenceMax,G.fence+G.fenceMax*rg*dt);}
+  {const md=.006*T('medic');if(md>0)for(const u of G.units)if(!u.dead&&u.mhp&&u.hp<u.mhp)u.hp=Math.min(u.mhp,u.hp+u.mhp*md*dt);}
   G.statT-=dt;
   if(G.statT<=0){G.statT=.5;const huts=G.grid.flat().filter(x=>!!x),tus=G.tur.filter(x=>!!x);
     stMax('armyMax',G.units.length);stMax('hutMax',huts.length);if(huts.some(b=>b.lvl>=3))stMax('hut3',1);
@@ -1714,7 +1724,8 @@ function damageFence(d){if(G.over)return;sfx('wall_hit',.55,.15);G.fence=Math.ma
 function fenceLost(){if(G.over)return;G.fence=0;G.over=true;G.won=false;G.endT=1.2;sfx('lose',1,1);}
 
 // ====== 技能 ======
-const CDP=()=>15*Math.pow(.85,B('cd')),CDS=()=>28*Math.pow(.85,B('cd'));
+const RLD=()=>Math.pow(.94,T('reload'));
+const CDP=()=>15*Math.pow(.85,B('cd'))*RLD(),CDS=()=>28*Math.pow(.85,B('cd'))*RLD();
 function throwPumpkin(x,y){// 迫击炮：落点锁定 → 炮弹呼啸坠落 → 火球爆炸 + 冲击波 + 地裂 + 焦痕
   const dmg=40*(1+0.2*T('dmg'))*SKP();G.cdP=CDP();G.armed=false;
   sfx('whistle',.8,.2);G.gfx.push({k:'reticle',x,y,life:.6,max:.6});G.fx.push({k:'shell',x,y,life:.45,max:.45});
@@ -1731,7 +1742,7 @@ function storm(){// 震爆弹：电磁脉冲从战场中央扩散，波及之处
 }
 
 // 地毯轰炸：标定航线 → 轰炸机从壁垒后方低空掠过 → 沿线投下一整排重磅炸弹 → 连环爆炸，炸点燃起火海
-const CDA=()=>48*Math.pow(.85,B('cd')),AIR_N=9,AIR_V=520;
+const CDA=()=>48*Math.pow(.85,B('cd'))*RLD(),AIR_N=9,AIR_V=520;
 const airAlt=y=>Math.max(FIELD_T+22,y-78);
 function airRaid(y){y=clamp(y,FIELD_T+20,FIELD_B-14);G.cdA=CDA();G.armA=false;sfx('plane',1,.5);
   const x0=FENCE_X+WALL_W+46,x1=W-24,drops=[];for(let i=0;i<AIR_N;i++)drops.push({x:x0+(x1-x0)*i/(AIR_N-1)+rand(-10,10),y:y+rand(-8,8)});
@@ -2053,11 +2064,11 @@ function finish(){
   if(G.tut){state='result';TUTP=false;ENDLESS=false;const first=G.won&&!SAVE.tutDone;if(first){SAVE.tutDone=1;SAVE.seeds+=10;}persist();
     resultInfo=G.won?{title:'天亮了',tut:true,text:'尸潮退回了沙暴里。老鬼拍了拍你的肩：“守备长，第七避难所交给你了。” 教学完成！'+(first?'奖励 10 枚芯片。':'')+'正式游戏里：营房最高合并到 3 级，3 阶兵会随机释放专属技能；每守住一夜可以挑选一项增益；芯片用来在避难所升级，通关获得的天赋点永久有效。还可以试试没有终点的无尽模式。'}
       :{title:'壁垒被攻破了',tut:true,text:'老鬼把你从废墟里拽了出来：“没事，墙塌了还能再砌。再来一次！”'};show('result');return;}
-  if(G.endless){endStat();state='result';const w=G.wave-1,dd=DF(),earned=Math.round((Math.floor(G.kills/5)+w*2)*dd.rew),tpg=Math.floor(w/END_TP);
+  if(G.endless){endStat();state='result';const w=G.wave-1,dd=DF(),earned=Math.round((Math.floor(G.kills/5)+w*2)*dd.rew*(1+.08*T('salvage'))),tpg=Math.floor(w/END_TP);
     SAVE.seeds+=earned;stAdd('chips',earned);if(tpg)SAVE.tp=(SAVE.tp||0)+tpg;if(!SAVE.endBest)SAVE.endBest={};const best=w>endBest(G.diff);if(best)SAVE.endBest[G.diff]=w;SAVE.battle=null;checkAch();persist();
     resultInfo={title:`无尽模式 · 撑过 ${w} 波`,endless:true,text:`${dd.name}难度，消灭敌人 ${G.kills} 个，回收芯片 ${earned} 枚`+(tpg?`，获得天赋点 ${tpg} 点`:'')+`。${best?'刷新了最高纪录！':`最高纪录：${endBest(G.diff)} 波。`}每撑过 ${END_TP} 波可得 1 个天赋点。`,next:1,nextLabel:'再来一局'};
     ENDLESS=false;show('result');return;}
-  state='result'; const L=G.L,ML=maxLv(), earned=Math.round((Math.floor(G.kills/5)+(G.won?3+L:0))*DF().rew),final=G.won&&L>=ML;
+  state='result'; const L=G.L,ML=maxLv(), earned=Math.round((Math.floor(G.kills/5)+(G.won?3+L:0))*DF().rew*(1+.08*T('salvage'))),final=G.won&&L>=ML;
   SAVE.seeds+=earned; stAdd('chips',earned); if(G.won&&L>=SAVE.maxL&&L<ML)SAVE.maxL=L+1;
   const tpGain=final?tpClear(G.diff):0;if(tpGain)SAVE.tp=(SAVE.tp||0)+tpGain;if(final){if(!SAVE.clr)SAVE.clr={};SAVE.clr[G.diff]=(SAVE.clr[G.diff]||0)+1;}
   if(G.won){stMax('maxWin',L);if(L>=3&&G.fence>=G.fenceMax)stMax('perfect',1);if(L>=10&&G.fence>=G.fenceMax)stMax('perfect10',1);if(G.diff==='hell')stMax('winHell',L);if(L>=8&&!G.turEver&&turCount()===0)stMax('noTur',1);
@@ -2597,10 +2608,10 @@ const prodSpd=()=>1+.1*T('brood')+.1*B('prod')+.01*GT('g_prod');
 const tuSpent=tu=>tu.spent||(TT[tu.k].cost+(tu.lvl>=2?upCost(tu.k,1):0)+(tu.lvl>=3?upCost(tu.k,2):0));
 const tuRefund=tu=>Math.round(tuSpent(tu)*.5);
 function tuStats(tu){const k=tu.k,m=turMult(tu.lvl,k);
-  if(k==='gun')return[`单发伤害 ${(3*m).toFixed(1)}`,`射速 每 0.6 秒 1 发`,`射程 ${TT[k].range}`,`对地 / 对空`];
-  if(k==='flame')return[`灼烧伤害 ${(.7*m/.15).toFixed(1)} / 秒`,`扇形持续喷火${tu.lvl>=3?'（双喷口）':''}`,`射程 ${TT[k].range}`,`只能打地面`];
-  if(k==='tesla')return[`电弧伤害 ${(7*m).toFixed(1)}`,`每 1.3 秒 · 连锁 ${2+tu.lvl} 个`,`射程 ${TT[k].range}`,`对地 / 对空`];
-  return[`单枚伤害 ${(7*m).toFixed(1)}（范围）`,`每 3.2 秒齐射 ${tu.lvl*2} 枚`,`射程 ${TT[k].range}`,`对地 / 对空`];}
+  if(k==='gun')return[`单发伤害 ${(3*m).toFixed(1)}`,`射速 每 0.6 秒 1 发`,`射程 ${Math.round(TT[k].range*(1+.05*T('turrng')))}`,`对地 / 对空`];
+  if(k==='flame')return[`灼烧伤害 ${(.7*m/.15).toFixed(1)} / 秒`,`扇形持续喷火${tu.lvl>=3?'（双喷口）':''}`,`射程 ${Math.round(TT[k].range*(1+.05*T('turrng')))}`,`只能打地面`];
+  if(k==='tesla')return[`电弧伤害 ${(7*m).toFixed(1)}`,`每 1.3 秒 · 连锁 ${2+tu.lvl} 个`,`射程 ${Math.round(TT[k].range*(1+.05*T('turrng')))}`,`对地 / 对空`];
+  return[`单枚伤害 ${(7*m).toFixed(1)}（范围）`,`每 3.2 秒齐射 ${tu.lvl*2} 枚`,`射程 ${Math.round(TT[k].range*(1+.05*T('turrng')))}`,`对地 / 对空`];}
 function infoRect(){const I=G.info;if(!I)return null;
   if(I.k==='hut'){const L=PROD[G.grid[I.r][I.c].lvl-1].length;const h=96+L*36;return{x:FENCE_X+WALL_W+12,y:clamp(CY(I.r)+27-h/2,FIELD_T+4,FIELD_B-h-4),w:330,h};}
   return{x:FENCE_X+WALL_W+12,y:clamp(laneY(I.i)-62,FIELD_T+4,FIELD_B-128),w:300,h:124};}
