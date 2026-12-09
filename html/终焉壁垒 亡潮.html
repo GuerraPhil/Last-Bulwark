@@ -1630,14 +1630,14 @@ function frameOf(o){
   return SP.idle[((((o.at*A.br+o.seed)|0)%4)+4)%4];
 }
 // 疾跑者死后：背上的绿光灯罐过载闪烁 0.3 秒后爆炸，炸伤附近的人类（离壁垒很近时也会炸到壁垒）
-const RUN_R=34;
+const RUN_R=50;
 function runnerBlast(e){const x=e.x,y=e.y,dmg=e.dmg*2.5;
   G.fx.push({k:'runlamp',x:x-4*e.face,y:y-14*SC,life:.3,max:.3});sfx('zap',.3,.05);
   after(.3,()=>{// 灯罐炸裂：绿色荧光液体向四周喷溅，落地留下一滩滩液渍
-    sfx('splash',.8,.05);G.shake=Math.max(G.shake,.25);G.fx.push({k:'boom',x,y:y-10,r:14,life:.45,max:.45,green:true});
-    for(let k=0;k<26&&G.parts.length<900;k++){const a=rand(-3.05,-.1),v=rand(60,190);G.parts.push({x:x+rand(-3,3),y:y-10,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,life:rand(.45,.8),col:['#8ef04a','#b8ff50','#4a8a2a','#e8ffc0'][k%4],g:420});}
+    sfx('splash',.8,.05);G.shake=Math.max(G.shake,.25);G.fx.push({k:'boom',x,y:y-10,r:20,life:.5,max:.5,green:true});
+    for(let k=0;k<34&&G.parts.length<900;k++){const a=rand(-3.05,-.1),v=rand(80,250);G.parts.push({x:x+rand(-3,3),y:y-10,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,life:rand(.45,.8),col:['#8ef04a','#b8ff50','#4a8a2a','#e8ffc0'][k%4],g:420});}
     for(let k=0;k<3&&G.parts.length<900;k++)G.parts.push({x:x-4,y:y-12,vx:rand(-30,30),vy:-rand(150,220),life:.6,col:'#5a6a5a',g:420});
-    const sp=[];for(let k=0;k<9;k++){const a=Math.random()*6.283,d=rand(4,RUN_R*.95);sp.push([Math.cos(a)*d,Math.sin(a)*d*.45,rand(1.5,4.5),Math.random()]);}
+    const sp=[];for(let k=0;k<13;k++){const a=Math.random()*6.283,d=rand(4,RUN_R*.95);sp.push([Math.cos(a)*d,Math.sin(a)*d*.45,rand(1.5,4.5),Math.random()]);}
     G.gfx.push({k:'splat',x,y,sp,life:3,max:3});
     for(const u of G.units){if(u.dead)continue;const d=hyp(u.x-x,(u.y-y)*1.4);if(d<RUN_R)hitUnit(u,dmg*(1-d/RUN_R*.5));}
     if(x<FENCE_X+WALL_W+40)damageFence(dmg*.6);});}

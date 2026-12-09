@@ -852,19 +852,19 @@ function runnerBlast(self, e)
                 k = "boom",
                 x = x,
                 y = y - 10,
-                r = 14,
-                life = 0.45,
-                max = 0.45,
+                r = 20,
+                life = 0.5,
+                max = 0.5,
                 green = true
             })
             do
                 local k = 0
-                while k < 26 and __LT(
+                while k < 34 and __LT(
                     __LEN(G.parts),
                     900
                 ) do
                     local a = rand(_G, -3.05, -0.1)
-                    local v = rand(_G, 60, 190)
+                    local v = rand(_G, 80, 250)
                     __CM(
                         G.parts,
                         "push",
@@ -909,7 +909,7 @@ function runnerBlast(self, e)
             local sp = {}
             do
                 local k = 0
-                while k < 9 do
+                while k < 13 do
                     local a = math.random() * 6.283
                     local d = rand(_G, 4, RUN_R * 0.95)
                     sp[#sp + 1] = {
@@ -31311,7 +31311,7 @@ function spawnEnemy(self, ev)
         sfx(_G, "roar", 1, 0.5)
     end
 end
-RUN_R = 34
+RUN_R = 50
 function startAtk(self, o, t)
     o.atkT = 0
     o.hit = false
