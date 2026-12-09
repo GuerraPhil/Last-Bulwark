@@ -175,7 +175,18 @@ def plane(d=2.6):
     return filt(mix(body * buzz, rumble), 'lp', 1500) * vol
 add('plane', plane(), .85)
 add('whoosh', filt(N(.5), 'band', [300, 2400]) * adsr(.5 * SR, .2, .1, .5, .2) * .8, .55)
-add('siren', mix(*[at(osc(gl(a, b, .4), .4, 'square', .45) * .5, i * .4) for i, (a, b) in enumerate([(600, 900), (900, 600), (600, 900), (900, 600)])]) * adsr(1.6 * SR, .02, .1, .9, .2), .35)
+# Boss 来袭警报：一声沉重的低音撞击，接着是防空警报式的长鸣（缓升—缓降—再升），底下压着低沉的号角，带回响
+def siren_wail(d=2.8):
+    t = T(d); n = len(t)
+    seg = np.interp(t, [0, .9, 1.2, 2.0, 2.8], [210, 520, 540, 270, 470])
+    f = seg * (1 + .012 * np.sin(2 * np.pi * 5 * t))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    tone = np.sin(ph) * .6 + (2 * ((ph / (2 * np.pi)) % 1) - 1) * .35 + np.sin(ph * 2) * .15
+    return filt(tone, 'lp', 1800) * adsr(n, .25, .2, .9, .5)
+def horn(d=2.8, f=55):
+    t = T(d); x = osc(f, d, 'saw') * .6 + osc(f * 1.5, d, 'saw') * .3
+    return filt(x, 'lp', 320) * adsr(len(t), .5, .3, .8, .8)
+add('siren', reverb(mix(at(boom(.9, 900, 80, 40) * .9, 0), at(siren_wail(2.8), .15), at(horn(2.8) * .8, .1)), .8, .35), .6)
 
 # ---------- 旋律提示 ----------
 def note(m): return 440 * 2 ** ((m - 69) / 12)
