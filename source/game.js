@@ -1289,11 +1289,11 @@ const ACH=[
   {id:'n1',name:'第一夜',desc:'守住第 1 夜',goal:1,stat:'maxWin',rew:1},
   {id:'n5',name:'坚守者',desc:'守住第 5 夜',goal:5,stat:'maxWin',rew:1},
   {id:'n10',name:'荒原之王',desc:'击败尸山巨人，守住第 10 夜',goal:10,stat:'maxWin',rew:2},
-  {id:'k100',name:'清道夫',desc:'累计消灭 100 个敌人',goal:100,stat:'kills',rew:1},
-  {id:'k1000',name:'尸潮粉碎者',desc:'累计消灭 1000 个敌人',goal:1000,stat:'kills',rew:1},
-  {id:'k5000',name:'亡潮终结者',desc:'累计消灭 5000 个敌人',goal:5000,stat:'kills',rew:2},
-  {id:'crow',name:'打鸟专家',desc:'累计击落 100 只腐鸦',goal:100,stat:'k_crow',rew:1},
-  {id:'beetle',name:'放气',desc:'累计消灭 200 个臃肿者',goal:200,stat:'k_beetle',rew:1},
+  {id:'k100',name:'清道夫',desc:'累计消灭 200 个敌人',goal:200,stat:'kills',rew:1},
+  {id:'k1000',name:'尸潮粉碎者',desc:'累计消灭 2000 个敌人',goal:2000,stat:'kills',rew:1},
+  {id:'k5000',name:'亡潮终结者',desc:'累计消灭 10000 个敌人',goal:10000,stat:'kills',rew:2},
+  {id:'crow',name:'打鸟专家',desc:'累计击落 200 只腐鸦',goal:200,stat:'k_crow',rew:1},
+  {id:'beetle',name:'放气',desc:'累计消灭 400 个臃肿者',goal:400,stat:'k_beetle',rew:1},
   {id:'lv3',name:'精英营房',desc:'把一座营房升到 3 级',goal:1,stat:'hut3',rew:1},
   {id:'full',name:'满员避难所',desc:'12 个地基全部建满营房',goal:12,stat:'hutMax',rew:1},
   {id:'tur5',name:'钢铁防线',desc:'同时拥有 5 座炮塔',goal:5,stat:'turMax',rew:1},
@@ -1303,21 +1303,21 @@ const ACH=[
   {id:'army',name:'人海战术',desc:'战场上同时有 150 名我军',goal:150,stat:'armyMax',rew:1},
   {id:'perfect',name:'毫发无伤',desc:'第 3 夜及以后，壁垒满耐久守住一夜',goal:1,stat:'perfect',rew:1},
   {id:'strike',name:'精准炮击',desc:'一发迫击炮消灭 10 个敌人',goal:10,stat:'strikeMax',rew:1},
-  {id:'elite',name:'精英猎手',desc:'累计消灭 50 个精英怪',goal:50,stat:'k_elite',rew:1},
-  {id:'tal',name:'全面武装',desc:'累计购买 20 级避难所升级',goal:20,stat:'talSum',rew:1},
+  {id:'elite',name:'精英猎手',desc:'累计消灭 100 个精英怪',goal:100,stat:'k_elite',rew:1},
+  {id:'tal',name:'全面武装',desc:'买满全部 35 级避难所升级',goal:35,stat:'talSum',rew:1},
   {id:'e10',name:'亡潮初涉',desc:'无尽模式撑过 10 波',goal:10,stat:'endWave',rew:1},
   {id:'e25',name:'不灭壁垒',desc:'无尽模式撑过 25 波',goal:25,stat:'endWave',rew:2},
   {id:'e50',name:'永夜守望',desc:'无尽模式撑过 50 波',goal:50,stat:'endWave',rew:3},
   {id:'eh15',name:'噩梦长夜',desc:'噩梦难度的无尽模式撑过 15 波',goal:15,stat:'endWaveHell',rew:2},
   {id:'ekill',name:'血肉磨坊',desc:'一局无尽模式消灭 1500 个敌人',goal:1500,stat:'endKillRun',rew:1},
-  {id:'ewaves',name:'百战老兵',desc:'无尽模式累计撑过 100 波',goal:100,stat:'endWaves',rew:1},
+  {id:'ewaves',name:'百战老兵',desc:'无尽模式累计撑过 200 波',goal:200,stat:'endWaves',rew:1},
   {id:'hell20',name:'噩梦征服者',desc:'噩梦难度守住第 20 夜',goal:20,stat:'winHell',rew:3},
-  {id:'k20000',name:'万尸冢',desc:'累计消灭 20000 个敌人',goal:20000,stat:'kills',rew:2},
+  {id:'k20000',name:'万尸冢',desc:'累计消灭 40000 个敌人',goal:40000,stat:'kills',rew:2},
   {id:'perfect10',name:'铜墙铁壁',desc:'第 10 夜及以后，壁垒满耐久守住一夜',goal:1,stat:'perfect10',rew:2},
   {id:'air25',name:'焦土',desc:'一次地毯轰炸消灭 25 个敌人',goal:25,stat:'airMax',rew:2},
-  {id:'boss30',name:'弑巨者',desc:'累计击败 30 只 Boss',goal:30,stat:'bossKills',rew:2},
+  {id:'boss30',name:'弑巨者',desc:'累计击败 60 只 Boss',goal:60,stat:'bossKills',rew:2},
   {id:'notur',name:'血肉长城',desc:'第 8 夜及以后，全程不用炮塔守住一夜',goal:1,stat:'noTur',rew:2},
-  {id:'eboss',name:'屠巨者',desc:'无尽模式累计击败 10 只 Boss',goal:10,stat:'endBoss',rew:2},
+  {id:'eboss',name:'屠巨者',desc:'无尽模式累计击败 20 只 Boss',goal:20,stat:'endBoss',rew:2},
 ];
 
 // ====== 关卡生成 ======
@@ -1430,11 +1430,15 @@ const stMax=(k,v)=>{if(v>st(k))SAVE.st[k]=v;};
 const achVal=a=>a.stat==='talSum'?Object.values(SAVE.tal).reduce((s,v)=>s+v,0):a.stat==='bossKills'?st('k_king')+st('k_ogre'):st(a.stat);
 
 // 成就奖励改为手动领取：ach 记录是否达成，achC 记录是否已领取（老存档迁移时视为已领）
-const achUnclaimed=()=>ACH.filter(a=>SAVE.ach[a.id]&&!SAVE.achC[a.id]);
-function achClaim(list){let n=0;for(const a of list){if(!SAVE.ach[a.id]||SAVE.achC[a.id])continue;SAVE.achC[a.id]=1;SAVE.tp=(SAVE.tp||0)+a.rew;n+=a.rew;}
+// 已解锁：已领取的永久算数；未领取的需要当前进度仍达到目标（目标调高后老存档不会直接白拿）
+const achOk=a=>!!SAVE.ach[a.id]&&(!!SAVE.achC[a.id]||achVal(a)>=a.goal);
+const achUnclaimed=()=>ACH.filter(a=>achOk(a)&&!SAVE.achC[a.id]);
+function achClaim(list){let n=0;for(const a of list){if(!achOk(a)||SAVE.achC[a.id])continue;SAVE.achC[a.id]=1;SAVE.tp=(SAVE.tp||0)+a.rew;n+=a.rew;}
   if(n){sfx('coin',.9,.1);sfx('ach',.6,.3);toast(`领取成功：+${n} 天赋点（在主菜单「天赋」里使用）`);persist();}}
 function checkAch(){
   let any=false;
+  // 目标调高后：已解锁但还没领取、又达不到新目标的成就，收回解锁状态（已领取的不受影响）
+  for(const a of ACH)if(SAVE.ach[a.id]&&!(SAVE.achC&&SAVE.achC[a.id])&&achVal(a)<a.goal){delete SAVE.ach[a.id];any=true;}
   for(const a of ACH)if(!SAVE.ach[a.id]&&achVal(a)>=a.goal){SAVE.ach[a.id]=1;any=true;sfx('ach',.8,.5);toast(`成就达成：<b>${a.name}</b>　可到主菜单「成就」领取 ${a.rew} 天赋点`);}
   if(any)persist();
 }
@@ -2233,7 +2237,7 @@ function drawMenuUI(){
   const grid=[['mGtal',`天赋${SAVE.tp?'（'+SAVE.tp+' 点）':''}`,'alt',()=>{backTo='menu';show('gtal');}],['mCodex','图鉴','cy',()=>show('codex')],['mAch',achUnclaimed().length?`成就（${achUnclaimed().length} 个待领取）`:'成就',achUnclaimed().length?'alt':'cy',()=>show('ach')],['mSlots','存档','ghost',()=>{slotsFrom='menu';show('slots');}],
     ['mHelp','玩法说明','ghost',()=>show('help')],['mSet','设置','ghost',()=>{setFrom='menu';show('settings');}]];
   grid.forEach(([k,l,cl,fn],i)=>uBtn(k,l,bx+(i%2)*(bw+10),y+Math.floor(i/2)*42,bw,36,fn,cl,17));
-  y+=134;const done=ACH.filter(a=>SAVE.ach[a.id]).length;
+  y+=134;const done=ACH.filter(achOk).length;
   uText(`芯片 ${SAVE.seeds} 枚　·　天赋点 ${SAVE.tp||0}　·　成就 ${done}/${ACH.length}　·　最远第 ${SAVE.maxL} 夜`,c.x+c.w/2,y,UC.muted,14,'center');
 }
 function drawSelectUI(){
@@ -2387,11 +2391,11 @@ function drawCodexUI(){
   uBtn('bCodexBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
 function drawAchUI(){
-  uDim();const c=uCard(820,520);let y=c.y+34;uTitle('成就',c,y);y+=30;const done=ACH.filter(a=>SAVE.ach[a.id]).length;
+  uDim();const c=uCard(820,520);let y=c.y+34;uTitle('成就',c,y);y+=30;const done=ACH.filter(achOk).length;
   const un=achUnclaimed();uText(`已达成 ${done}/${ACH.length}。达成后在这里点「领取」获得天赋点（在主菜单「天赋」里使用）。`,c.x+c.w/2,y,UC.muted,14,'center');y+=20;
   const vx=c.x+22,vw=c.w-44,vh=c.y+c.h-y-64;
   uScroll(vx,y,vw,vh,y0=>{const gw=(vw-8-6)/2,rh=60;
-    ACH.forEach((a,i)=>{const x=vx+(i%2)*(gw+6),yy=y0+Math.floor(i/2)*(rh+6),v=Math.min(a.goal,achVal(a)),ok=!!SAVE.ach[a.id];
+    ACH.forEach((a,i)=>{const x=vx+(i%2)*(gw+6),yy=y0+Math.floor(i/2)*(rh+6),v=Math.min(a.goal,achVal(a)),ok=achOk(a);
       uFrame(x,yy,gw,rh,UC.dark,ok?UC.leaf:UC.edge);uFrame(x+10,yy+14,30,30,ok?UC.leaf:'#262d34');uText(ok?'✓':'?',x+25,yy+29,ok?'#0b0e12':UC.dim,18,'center');
       uText(a.name,x+50,yy+15,UC.ink,16);uText(a.desc,x+50,yy+33,UC.muted,12);
       const bw=gw-150;uRect(UC.edge,x+50,yy+44,bw,8);uRect('#262d34',x+51,yy+45,bw-2,6);uRect(ok?UC.leaf:UC.cyan,x+51,yy+45,(bw-2)*v/a.goal,6);
