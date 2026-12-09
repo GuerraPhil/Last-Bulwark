@@ -122,9 +122,27 @@ def voice(f0, f1, d, forms=((600, 1.), (1200, .6), (2500, .25)), trem=6, vib=.04
     t = T(d); f = gl(f0, f1, d) * (1 + vib * np.sin(2 * np.pi * 5.5 * t)); src = osc(f, d, 'saw') + N(d) * noise
     y = sum(filt(src, 'band', [fc * .8, fc * 1.25]) * g for fc, g in forms)
     return y * (1 - .35 * (.5 + .5 * np.sin(2 * np.pi * trem * t)))
-add('zdie1', mix(voice(150, 70, .55) * adsr(.55 * SR, .03, .1, .8, .2), at(wet(.2, 200, 120) * .6, .35)), .6)
-add('zdie2', mix(voice(120, 60, .6, ((500, 1.), (1000, .5), (2200, .2))) * adsr(.6 * SR, .02, .1, .8, .25), at(filt(N(.2), 'lp', 500) * env(.2 * SR, .002, .08), .45)), .6)
-add('hdie', voice(230, 150, .28, ((750, 1.), (1150, .7), (2600, .3)), 0, .02, .08) * adsr(.28 * SR, .01, .05, .8, .12), .5)
+# 死亡音效：不用合成嗓音（听起来像电流嗡嗡），改成「受击 + 倒地」的拟音，干脆利落
+def squish(d=.18, f0=900, f1=250):
+    # 湿软的「噗嗤」：带通噪声，中心频率从高往低扫
+    x = N(d); n = len(x); out = np.zeros(n); seg = 256
+    for i in range(0, n, seg):
+        k = i / n; fc = f0 * (f1 / f0) ** k
+        out[i:i + seg] = filt(x[i:i + seg + 64], 'band', [fc * .6, fc * 1.6])[:len(out[i:i + seg])]
+    return out * env(n, .003, d * .45)
+def bones(n=5, d=.12):
+    # 几下细碎的骨头断裂声
+    x = np.zeros(int(d * SR))
+    for k in range(n): x = mix(x, at(filt(N(.012), 'hp', 1800) * env(.012 * SR, .0003, .004) * rng.uniform(.4, 1), rng.random() * d * .8))
+    return x
+def bodyfall(f=75, d=.22):
+    # 身体倒地的闷响
+    return osc(gl(f * 1.8, f * .7, d), d) * env(d * SR, .002, d * .16) * .9 + filt(N(d), 'lp', 450) * env(d * SR, .001, d * .22) * 1.2
+add('zdie1', mix(squish(.2, 1100, 300), at(bones(5, .1) * .7, .02), at(bodyfall(70, .25), .16)), .6)
+add('zdie2', mix(squish(.24, 800, 220) * .9, at(bones(3, .08) * .6, .05), at(bodyfall(62, .28), .2), at(filt(N(.15), 'lp', 900) * env(.15 * SR, .002, .05) * .4, .22)), .6)
+# 人类阵亡：一记沉闷的中弹声 + 装备磕碰的金属声 + 倒地
+add('hdie', mix(filt(N(.06), 'lp', 1400) * env(.06 * SR, .001, .025) * .9, osc(gl(240, 120, .08), .08, 'tri') * env(.08 * SR, .002, .03) * .3,
+                at(clank((1250, 1880), .18) * .35, .07), at(bodyfall(85, .22) * .9, .12), at(crumble(.15) * .25, .14)), .5)
 add('groan', voice(105, 88, 1.3, ((450, 1.), (900, .5), (2100, .2)), 3, .05, .2) * adsr(1.3 * SR, .25, .2, .8, .45), .45)
 def caw(d=.22): return voice(650, 480, d, ((1500, 1.), (2600, .5)), 32, .02, .3) * adsr(d * SR, .01, .03, .8, .08)
 add('crow', mix(caw(), at(caw(.18), .27)), .45)
