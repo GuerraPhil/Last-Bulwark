@@ -43000,7 +43000,7 @@ function draw(self)
     ctx:fillRect(0, 0, SW, SH)
     local ____temp_756
     if __T(G) and __GT(G.shake, 0) and __T(SAVE.opt.shake) then
-        ____temp_756 = (math.random() - 0.5) * G.shake * 5 * S
+        ____temp_756 = math.floor((math.random() - 0.5) * G.shake * 5 * S + 0.5)
     else
         ____temp_756 = 0
     end
@@ -43010,7 +43010,7 @@ function draw(self)
         0,
         0,
         S,
-        OX + sh,
+        OX,
         OY
     )
     ctx.imageSmoothingEnabled = false
@@ -43022,6 +43022,23 @@ function draw(self)
         drawMenu(_G)
         ctx:restore()
         return
+    end
+    if __T(sh) then
+        ctx:drawImage(
+            BG,
+            0,
+            0,
+            W,
+            H
+        )
+        ctx:setTransform(
+            S,
+            0,
+            0,
+            S,
+            OX + sh,
+            OY
+        )
     end
     ctx:drawImage(
         BG,
@@ -43175,7 +43192,7 @@ function draw(self)
                 local y = laneY(_G, i)
                 if __T(tu) then
                     drawTurret(_G, i, tu, tt)
-                    goto __continue2842
+                    goto __continue2843
                 end
                 if __LT(
                     turCount(_G),
@@ -43230,7 +43247,7 @@ function draw(self)
                     )
                 end
             end
-            ::__continue2842::
+            ::__continue2843::
             i = i + 1
         end
     end
@@ -43333,7 +43350,7 @@ function draw(self)
             do
                 local arr = DB[k + 1]
                 if #arr == 0 then
-                    goto __continue2871
+                    goto __continue2872
                 end
                 do
                     local n = 0
@@ -43348,7 +43365,7 @@ function draw(self)
                                     o.c.width / Z,
                                     o.c.height / Z
                                 )
-                                goto __continue2874
+                                goto __continue2875
                             end
                             local ____drawEnt_760 = drawEnt
                             local ____G_759 = _G
@@ -43407,13 +43424,13 @@ function draw(self)
                                 )
                             end
                         end
-                        ::__continue2874::
+                        ::__continue2875::
                         n = n + 1
                     end
                 end
                 DB[k + 1] = {}
             end
-            ::__continue2871::
+            ::__continue2872::
             k = k + 1
         end
     end
@@ -43557,7 +43574,7 @@ function draw(self)
     for ____, e in __TS__Iterator(G.enemies) do
         do
             if not __T(e.fly) then
-                goto __continue2896
+                goto __continue2897
             end
             P(
                 _G,
@@ -43569,12 +43586,12 @@ function draw(self)
             )
             drawEnt(_G, e, -27 * SC)
         end
-        ::__continue2896::
+        ::__continue2897::
     end
     for ____, p in __TS__Iterator(G.proj) do
         do
             if __GT(p.delay, 0) then
-                goto __continue2899
+                goto __continue2900
             end
             local ____jo_764 = p.a
             if not __T(____jo_764) then
@@ -43646,12 +43663,12 @@ function draw(self)
                 )
             end
         end
-        ::__continue2899::
+        ::__continue2900::
     end
     for ____, a in __TS__Iterator(G.ep) do
         do
             if __LT(a.k, 0) then
-                goto __continue2904
+                goto __continue2905
             end
             local z = __T(a.big) and 1.5 or 1
             P(
@@ -43687,7 +43704,7 @@ function draw(self)
                 1
             )
         end
-        ::__continue2904::
+        ::__continue2905::
     end
     for ____, g in __TS__Iterator(G.fx) do
         if g.k == "trail" then
@@ -43717,7 +43734,7 @@ function draw(self)
     for ____, s in __TS__Iterator(G.shells) do
         do
             if __LT(s.k, 0) or s.px == nil then
-                goto __continue2910
+                goto __continue2911
             end
             local dx = s.x - s.sx
             local dy = s.y - s.sy
@@ -43792,7 +43809,7 @@ function draw(self)
                 1
             )
         end
-        ::__continue2910::
+        ::__continue2911::
     end
     for ____, r in __TS__Iterator(G.rk) do
         local ____jo_767 = r.a
@@ -43965,7 +43982,7 @@ function draw(self)
     for ____, q in __TS__Iterator(G.parts) do
         do
             if __T(q.fire) then
-                goto __continue2921
+                goto __continue2922
             end
             local ____temp_771
             if q.g == 0 then
@@ -43996,7 +44013,7 @@ function draw(self)
                 )
             end
         end
-        ::__continue2921::
+        ::__continue2922::
     end
     for ____, g in __TS__Iterator(G.rings) do
         local k = 1 - g.life / g.max

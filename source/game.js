@@ -3054,10 +3054,12 @@ function drawTurMenu(i){
 }
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#030405';ctx.fillRect(0,0,SW,SH);
-  const sh=G&&G.shake>0&&SAVE.opt.shake?(Math.random()-.5)*G.shake*5*S:0;
-  ctx.setTransform(S,0,0,S,OX+sh,OY);ctx.imageSmoothingEnabled=false;
+  // 震屏只作用于战场层：裁剪区域在未偏移的坐标下设定（否则顶栏/底栏/右上角按钮会被跟着晃动的裁剪框随机切掉一条边而闪烁），偏移取整到物理像素
+  const sh=G&&G.shake>0&&SAVE.opt.shake?Math.round((Math.random()-.5)*G.shake*5*S):0;
+  ctx.setTransform(S,0,0,S,OX,OY);ctx.imageSmoothingEnabled=false;
   ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
   if(!G){drawMenu();ctx.restore();return;}
+  if(sh){ctx.drawImage(BG,0,0,W,H);ctx.setTransform(S,0,0,S,OX+sh,OY);}
   ctx.drawImage(BG,0,0,W,H);
   const tt=PF_now()/1000;
   for(const d of G.decals){const c=d.c,q=Math.min(1,d.t/.18),k=K*d.sc*(.6+.4*q),w=c.width*k,h=c.height*k;ctx.globalAlpha=.82*Math.min(1,d.t/.08+.3);
