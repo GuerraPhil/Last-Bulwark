@@ -15,9 +15,9 @@ const D2R=Math.PI/180;
 
 // ====== 存档 ======
 const KEY='last-bulwark-v1';
-const DEF=()=>({diff:'normal',seeds:0,tal:{},buffs:{},tp:0,gtal:{},endBest:{},maxL:1,camp:null,st:{},ach:{},seen:{},opt:{shake:true,fast:false,sfx:true,bgm:true},battle:null});
+const DEF=()=>({diff:'normal',seeds:0,tal:{},buffs:{},tp:0,gtal:{},endBest:{},maxL:1,camp:null,st:{},ach:{},achC:{},seen:{},opt:{shake:true,fast:false,sfx:true,bgm:true},battle:null});
 let SAVE=DEF();
-try{const s=PF_storeGet(KEY); if(s){const o=JSON.parse(s);SAVE=Object.assign(DEF(),o);SAVE.opt=Object.assign(DEF().opt,o.opt||{});SAVE.st=o.st||{};SAVE.ach=o.ach||{};SAVE.seen=o.seen||{};if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}}}catch(e){}
+try{const s=PF_storeGet(KEY); if(s){const o=JSON.parse(s);SAVE=Object.assign(DEF(),o);SAVE.opt=Object.assign(DEF().opt,o.opt||{});SAVE.st=o.st||{};SAVE.ach=o.ach||{};SAVE.achC=o.achC||Object.assign({},SAVE.ach);SAVE.seen=o.seen||{};if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}}}catch(e){}
 const persist=()=>{PF_storeSet(KEY,JSON.stringify(SAVE));};
 let TUTP=false;
 const T=id=>(id==='pumpkin'&&TUTP)?1:(SAVE.tal[id]||0);
@@ -1407,13 +1407,13 @@ function drawTutorial(tt){const s=TUT[G.step];if(!s)return;
 const CELL=48,BW=22,BH=12;
 const EB=Array.from({length:BW*BH},()=>[]), UB=Array.from({length:BW*BH},()=>[]);
 /** @param {any[][]} B @param {any[]} list */
-function fill(B,list){for(let i=0;i<B.length;i++)B[i]=[];for(const e of list){if(e.dead)continue;B[clamp(e.x/CELL|0,0,BW-1)+clamp(e.y/CELL|0,0,BH-1)*BW].push(e);}}
+function fill(B,list){for(let i=0;i<B.length;i++)B[i]=[];for(const e of list){if(e.dead===true)continue;B[clamp(e.x/CELL|0,0,BW-1)+clamp(e.y/CELL|0,0,BH-1)*BW].push(e);}}
 /** @param {any[][]} B @param {number} x @param {number} y @param {number} R @param {any} [filter] */
 function nearest(B,x,y,R,filter){
   const c0=clamp((x-R)/CELL|0,0,BW-1),c1=clamp((x+R)/CELL|0,0,BW-1),r0=clamp((y-R)/CELL|0,0,BH-1),r1=clamp((y+R)/CELL|0,0,BH-1);
   let best=null,bd=R*R;
-  for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++)for(const e of B[cx+cy*BW]){
-    if(e.dead||(filter&&!filter(e)))continue; const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy; if(d<bd){bd=d;best=e;}
+  for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){const arr=B[cx+cy*BW];for(let j=0;j<arr.length;j++){const e=arr[j];
+    if(e.dead===true)continue; const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy; if(d<bd&&(!filter||filter(e))){bd=d;best=e;}}
   }
   return best;
 }
@@ -1424,9 +1424,13 @@ const stAdd=(k,v=1)=>{SAVE.st[k]=st(k)+v;};
 const stMax=(k,v)=>{if(v>st(k))SAVE.st[k]=v;};
 const achVal=a=>a.stat==='talSum'?Object.values(SAVE.tal).reduce((s,v)=>s+v,0):a.stat==='bossKills'?st('k_king')+st('k_ogre'):st(a.stat);
 
+// 成就奖励改为手动领取：ach 记录是否达成，achC 记录是否已领取（老存档迁移时视为已领）
+const achUnclaimed=()=>ACH.filter(a=>SAVE.ach[a.id]&&!SAVE.achC[a.id]);
+function achClaim(list){let n=0;for(const a of list){if(!SAVE.ach[a.id]||SAVE.achC[a.id])continue;SAVE.achC[a.id]=1;SAVE.tp=(SAVE.tp||0)+a.rew;n+=a.rew;}
+  if(n){sfx('coin',.9,.1);sfx('ach',.6,.3);toast(`领取成功：+${n} 天赋点（在主菜单「天赋」里使用）`);persist();}}
 function checkAch(){
   let any=false;
-  for(const a of ACH)if(!SAVE.ach[a.id]&&achVal(a)>=a.goal){SAVE.ach[a.id]=1;SAVE.tp=(SAVE.tp||0)+a.rew;any=true;sfx('ach',.8,.5);toast(`成就解锁：<b>${a.name}</b>　+${a.rew} 天赋点`);}
+  for(const a of ACH)if(!SAVE.ach[a.id]&&achVal(a)>=a.goal){SAVE.ach[a.id]=1;any=true;sfx('ach',.8,.5);toast(`成就达成：<b>${a.name}</b>　可到主菜单「成就」领取 ${a.rew} 天赋点`);}
   if(any)persist();
 }
 
@@ -2096,7 +2100,7 @@ function hideAll(){GUI.screen=null;GUI.press=null;}
 function show(id){GUI.screen=id;GUI.scrollY=0;GUI.press=null;GUI.codexFi=0;GUI.pcw=0;GUI.pch=0;}
 function goMenu(){state='menu';ENDLESS=false;TUTP=false;G=null;drag=null;show('menu');}
 const hasProg=()=>!!(SAVE.battle||SAVE.camp||SAVE.maxL>1||SAVE.seeds>0||Object.keys(SAVE.tal).some(k=>SAVE.tal[k]>0));
-function newGame(){const k=DEF();for(const f of ['ach','seen','seenV','st','opt','tp','gtal','endBest'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
+function newGame(){const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
 function toast(html){GUI.toastQ.push(html);}
 function tickToast(dt){
   if(GUI.toastT>0){GUI.toastT-=dt;if(GUI.toastT<=0)GUI.toastCur=null;}
@@ -2160,7 +2164,7 @@ function drawMenuUI(){
   if(pr){const bt=SAVE.battle;uBtn('mResume',bt?`继续战斗 · 第 ${bt.L} 夜`:`继续征程 · 最远第 ${SAVE.maxL} 夜`,bx,y,440,44,()=>{if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;show('select');}},'',22);y+=50;}
   uBtn('mStart','开始游戏',bx,y,440,44,()=>{const go=()=>{newGame();show('select');};if(hasProg())ask('开始新游戏','开始新游戏会把一切重置：营房、炮塔、芯片、避难所升级、已解锁的夜晚和未完成的战斗都会清空（成就、图鉴、天赋和存档槽里的存档保留）。','重新开始',go);else go();},'',22);y+=50;
   uBtn('mEndless','无尽模式',bx,y,215,44,()=>show('endsel'),'cy',20);uBtn('mTut',SAVE.tutDone?'新手教学':'新手教学（推荐）',bx+225,y,215,44,startTutorial,'cy',20);y+=50;
-  const grid=[['mGtal',`天赋${SAVE.tp?'（'+SAVE.tp+' 点）':''}`,'alt',()=>{backTo='menu';show('gtal');}],['mCodex','图鉴','cy',()=>show('codex')],['mAch','成就','cy',()=>show('ach')],['mSlots','存档','ghost',()=>{slotsFrom='menu';show('slots');}],
+  const grid=[['mGtal',`天赋${SAVE.tp?'（'+SAVE.tp+' 点）':''}`,'alt',()=>{backTo='menu';show('gtal');}],['mCodex','图鉴','cy',()=>show('codex')],['mAch',achUnclaimed().length?`成就（${achUnclaimed().length} 个待领取）`:'成就',achUnclaimed().length?'alt':'cy',()=>show('ach')],['mSlots','存档','ghost',()=>{slotsFrom='menu';show('slots');}],
     ['mHelp','玩法说明','ghost',()=>show('help')],['mSet','设置','ghost',()=>{setFrom='menu';show('settings');}]];
   grid.forEach(([k,l,cl,fn],i)=>uBtn(k,l,bx+(i%2)*(bw+10),y+Math.floor(i/2)*42,bw,36,fn,cl,17));
   y+=134;const done=ACH.filter(a=>SAVE.ach[a.id]).length;
@@ -2318,16 +2322,18 @@ function drawCodexUI(){
 }
 function drawAchUI(){
   uDim();const c=uCard(820,520);let y=c.y+34;uTitle('成就',c,y);y+=30;const done=ACH.filter(a=>SAVE.ach[a.id]).length;
-  uText(`已达成 ${done}/${ACH.length}。达成后立即发放天赋点（在主菜单「天赋」里使用）。`,c.x+c.w/2,y,UC.muted,14,'center');y+=20;
+  const un=achUnclaimed();uText(`已达成 ${done}/${ACH.length}。达成后在这里点「领取」获得天赋点（在主菜单「天赋」里使用）。`,c.x+c.w/2,y,UC.muted,14,'center');y+=20;
   const vx=c.x+22,vw=c.w-44,vh=c.y+c.h-y-64;
   uScroll(vx,y,vw,vh,y0=>{const gw=(vw-8-6)/2,rh=60;
     ACH.forEach((a,i)=>{const x=vx+(i%2)*(gw+6),yy=y0+Math.floor(i/2)*(rh+6),v=Math.min(a.goal,achVal(a)),ok=!!SAVE.ach[a.id];
       uFrame(x,yy,gw,rh,UC.dark,ok?UC.leaf:UC.edge);uFrame(x+10,yy+14,30,30,ok?UC.leaf:'#262d34');uText(ok?'✓':'?',x+25,yy+29,ok?'#0b0e12':UC.dim,18,'center');
       uText(a.name,x+50,yy+15,UC.ink,16);uText(a.desc,x+50,yy+33,UC.muted,12);
       const bw=gw-150;uRect(UC.edge,x+50,yy+44,bw,8);uRect('#262d34',x+51,yy+45,bw-2,6);uRect(ok?UC.leaf:UC.cyan,x+51,yy+45,(bw-2)*v/a.goal,6);
-      uText(ok?'已领取':`${v}/${a.goal}`,x+gw-10,yy+20,UC.gold,13,'right');uText(`+${a.rew} 天赋点`,x+gw-10,yy+38,UC.cyan,13,'right');});
+      if(ok&&!SAVE.achC[a.id])uBtn('achC_'+a.id,`领取 +${a.rew}`,x+gw-98,yy+14,88,32,()=>achClaim([a]),'alt',15);
+      else{uText(ok?'已领取':`${v}/${a.goal}`,x+gw-10,yy+20,UC.gold,13,'right');uText(`+${a.rew} 天赋点`,x+gw-10,yy+38,UC.cyan,13,'right');}});
     return Math.ceil(ACH.length/2)*(rh+6);});
-  uBtn('bAchBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
+  if(un.length){uBtn('bAchAll',`全部领取（+${un.reduce((s,a)=>s+a.rew,0)} 天赋点）`,c.x+c.w/2-200,c.y+c.h-54,260,40,()=>achClaim(achUnclaimed()),'alt',17);uBtn('bAchBack','返回',c.x+c.w/2+80,c.y+c.h-54,120,40,()=>show('menu'));}
+  else uBtn('bAchBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
 const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 10 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['广告奖励：','建造时金币不够，可以在确认窗或炮塔菜单里看广告领取金币（每夜最多 3 次）；每夜结算的三选一增益，看广告可以三项全部拿走。'],['建造营房：','在底栏选好营房种类，点一块空地基会弹出确认窗，显示造价和出兵速度，点「确认建造」才会建造。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 3 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。'],
   ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）；也可以把营房拖到底栏松手拆除。'],
@@ -2382,7 +2388,7 @@ function drawSlotsUI(){
     const save=()=>{const go=()=>{if(slotsFrom==='pause')saveBattle();PF_storeSet(slotKey(n),JSON.stringify({save:SAVE,time:PF_time()}));toast(`已保存到存档 ${n}`);};
       if(sl)ask('覆盖存档',`覆盖存档 ${n}？`,'覆盖',go);else go();};
     if(sl){uBtn('s'+n,'保存',bx,y+5,84,24,save,'',14);
-      uBtn('l'+n,'读取',bx,y+31,84,24,()=>ask('读取存档',`读取存档 ${n}？当前进度会被替换。`,'读取',()=>{const o=sl.save;SAVE=Object.assign(DEF(),o);SAVE.opt=Object.assign(DEF().opt,o.opt||{});if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}persist();toast(`已读取存档 ${n}`);if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;startLevel(SAVE.maxL);}}),'alt',14);
+      uBtn('l'+n,'读取',bx,y+31,84,24,()=>ask('读取存档',`读取存档 ${n}？当前进度会被替换。`,'读取',()=>{const o=sl.save;SAVE=Object.assign(DEF(),o);SAVE.achC=o.achC||Object.assign({},o.ach||{});SAVE.opt=Object.assign(DEF().opt,o.opt||{});if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}persist();toast(`已读取存档 ${n}`);if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;startLevel(SAVE.maxL);}}),'alt',14);
       uBtn('x'+n,'删除',bx,y+57,84,24,()=>ask('删除存档',`删除存档 ${n}？`,'删除',()=>{PF_storeRemove(slotKey(n));}),'ghost',14);}
     else uBtn('s'+n,'保存',bx,y+30,84,26,save,'',14);
     y+=rh+8;}
@@ -2559,15 +2565,29 @@ const AB=Array.from({length:BW*BH},()=>[]);
 // 角色脚底最高能到的位置：保证整个身体（含飞行高度）都在顶栏下面，不被 UI 挡住
 function minY(o){if(o.mny===undefined){const SP=SPR[o.sk||o.kind];o.mny=FIELD_T+4+(SP?SP.ay*K*(SP.sc||1):40)+(o.fly?27*SC:0);}return o.mny;}
 const sepR=o=>Math.max(7,ANIM[o.kind].sh*SC*.72);
-function separate(dt){const all=[];for(const u of G.units)if(!u.dead)all.push(u);for(const e of G.enemies)if(!e.dead&&!(e.hop>0))all.push(e);fill(AB,all);
-  const k=Math.min(1,dt*10);
-  for(const o of all){if(o.chg>0)continue;const ro=sepR(o),cx=clamp(o.x/CELL|0,0,BW-1),cy=clamp(o.y/CELL|0,0,BH-1);let px=0,py=0;
-    for(let yy=Math.max(0,cy-1);yy<=Math.min(BH-1,cy+1);yy++)for(let xx=Math.max(0,cx-2);xx<=Math.min(BW-1,cx+2);xx++)for(const v of AB[xx+yy*BW]){
-      if(v===o||v.dead||!!v.fly!==!!o.fly)continue;const same=(v.tier!==undefined)===(o.tier!==undefined),mn=(ro+sepR(v))*(same?1:.6);
-      const dx=o.x-v.x,dy=(o.y-v.y)*1.4,d=hyp(dx,dy);if(d>=mn)continue;
-      if(d<.01){const a=(o.seed*7.3)%6.283;px+=Math.cos(a)*mn*.5;py+=Math.sin(a)*mn*.5;continue;}
-      const f=(mn-d)/d*.5*(v.boss&&!o.boss?1.6:o.boss&&!v.boss?.25:1);px+=dx*f;py+=dy*f/1.4*1.3;}
-    if(px||py){o.x+=clamp(px,-6,6)*k;o.y=clamp(o.y+clamp(py,-6,6)*k,minY(o),FIELD_B-6);}}}
+// 单位间推挤（防重叠）。性能要点（后期几百个单位时这是最耗时的部分，Lua 端尤甚）：
+// 地面/空中分两张网格互不检测；每个单位的推挤半径等属性缓存在对象上；先比平方距离再开方；
+// 只查左右各 1 格（推挤距离 < 一格 48）；每两帧做一次、步长加倍，效果相同、开销减半。
+const AG=Array.from({length:BW*BH},()=>[]),AF=Array.from({length:BW*BH},()=>[]);
+function sepPrep(o){if(o._sr===undefined){o._sr=sepR(o);o._ti=o.tier!==undefined?1:0;o._bs=o.boss===true?1:0;}}
+function separate(dt){
+  G.sepF=G.sepF===1?0:1;if(G.sepF===1)return;
+  const dd=dt*2;
+  for(let i=0;i<AG.length;i++){AG[i]=[];AF[i]=[];}
+  const all=[];
+  for(const u of G.units){if(u.dead===true)continue;sepPrep(u);all.push(u);const B=u.fly===true?AF:AG;B[clamp(u.x/CELL|0,0,BW-1)+clamp(u.y/CELL|0,0,BH-1)*BW].push(u);}
+  for(const e of G.enemies){if(e.dead===true||e.hop>0)continue;sepPrep(e);all.push(e);const B=e.fly===true?AF:AG;B[clamp(e.x/CELL|0,0,BW-1)+clamp(e.y/CELL|0,0,BH-1)*BW].push(e);}
+  const k=Math.min(1,dd*10);
+  for(let n=0;n<all.length;n++){const o=all[n];if(o.chg>0)continue;
+    const ro=o._sr*1,oti=o._ti,obs=o._bs,ox=o.x,oy=o.y,B=o.fly===true?AF:AG;
+    const cx=clamp(ox/CELL|0,0,BW-1),cy=clamp(oy/CELL|0,0,BH-1);let px=0,py=0;
+    const y0=cy>0?cy-1:0,y1=cy<BH-1?cy+1:BH-1,x0=cx>0?cx-1:0,x1=cx<BW-1?cx+1:BW-1;
+    for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){const arr=B[xx+yy*BW];
+      for(let j=0;j<arr.length;j++){const v=arr[j];if(v===o)continue;
+        const mn=(ro+v._sr*1)*(v._ti===oti?1:.6),dx=ox-v.x,dy=(oy-v.y)*1.4,d2=dx*dx+dy*dy;if(d2>=mn*mn)continue;
+        if(d2<.0001){const a=(o.seed*7.3)%6.283;px+=Math.cos(a)*mn*.5;py+=Math.sin(a)*mn*.5;continue;}
+        const d=Math.sqrt(d2),f=(mn-d)/d*.5*(v._bs===1&&obs===0?1.6:obs===1&&v._bs===0?.25:1);px+=dx*f;py+=dy*f*.9286;}}
+    if(px!==0||py!==0){o.x+=clamp(px,-6,6)*k;o.y=clamp(o.y+clamp(py,-6,6)*k,minY(o),FIELD_B-6);}}}
 // 平台输入入口（逻辑坐标）
 function uiP(x,y){const z=GUI.uz||1;return{x:(x-W/2)/z+W/2,y:(y-H/2)/z+H/2};}
 function GAME_down(x,y){const p={x,y};if(uiActive()){uiDown(uiP(x,y));return;}gameDown(p);}
@@ -2904,9 +2924,10 @@ function box(b,fill,on){ctx.fillStyle='#05080a';ctx.fillRect(b.x,b.y,b.w,b.h);ct
   if(on){ctx.fillStyle='#46e0e8';ctx.fillRect(b.x,b.y,3,b.h);ctx.fillRect(b.x+b.w-3,b.y,3,b.h);}}
 const P=(c,x,y,w=1,h=1)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
 const MUTO=[[-1.5,0],[1.5,0],[0,-1.5],[0,1.5]];
+const DBN=600,DB=Array.from({length:DBN},()=>[]);   // 绘制深度桶（按 y 取整）
 function drawSpr(img,x,y,flip,ax,ay,k=K){
   const rr=img.r||1,w=img.width*k/rr,h=img.height*k/rr;x=Math.round(x*2)/2;y=Math.round(y*2)/2;
-  if(flip){ctx.save();ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(img,-ax*k,y-ay*k,w,h);ctx.restore();}
+  if(flip)ctx.drawImageFlip(img,x+ax*k-w,y-ay*k,w,h);
   else ctx.drawImage(img,x-ax*k,y-ay*k,w,h);
 }
 function drawHut(x,y,type,lvl,pulse,n){
@@ -2977,19 +2998,26 @@ function draw(){
   drawGroundFx(tt);
   for(const g of G.dying)drawDying(g);
   // 地面单位
-  const ground=G.units.concat(G.enemies.filter(e=>!e.fly));
+  // 地面单位：一次遍历收集需要额外标记的单位；按 y 分桶排序代替比较排序（几百个单位时快很多）
+  const ground=[],els=[],muts=[],flags=[];
+  for(const u of G.units)ground.push(u);for(const e of G.enemies)if(e.fly!==true)ground.push(e);
   ctx.fillStyle='rgba(0,0,0,.35)';
-  for(const o of ground){const s=ANIM[o.kind].sh*SC;ctx.fillRect(Math.round(o.x-s*.75),Math.round(o.y-1.5),s*1.5,3);}
-  for(const o of ground)if(o.elite){const a=.35+.25*Math.sin(tt*6+o.seed);ctx.strokeStyle=`rgba(255,60,40,${a.toFixed(2)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(o.x,o.y,(o.kind==='brute'||o.kind==='toxic'?16:12)*SC,4.5*SC,0,0,6.29);ctx.stroke();}
-  for(const o of ground)if(o.mut){const a=.22+.12*Math.sin(tt*5+o.seed);ctx.fillStyle=`rgba(120,255,70,${a.toFixed(2)})`;ctx.beginPath();ctx.ellipse(o.x,o.y,15,5,0,0,6.29);ctx.fill();}
-  const layer=ground.concat(PROPS);layer.sort((a,b)=>(a.prop?a.by:a.y)-(b.prop?b.by:b.y));
-  for(const o of layer){if(o.prop){ctx.drawImage(o.c,o.x,o.y,o.c.width/Z,o.c.height/Z);continue;}drawEnt(o,o.hop>0?-Math.sin((1-o.hop/.7)*Math.PI)*40:0);
+  for(const o of ground){if(o._shw===undefined)o._shw=ANIM[o.kind].sh*SC*1.5;const s=o._shw;ctx.fillRect(Math.round(o.x-s/2),Math.round(o.y-1.5),s,3);
+    if(o.elite===true)els.push(o);if(o.mut===true)muts.push(o);if(o.stun>0||o.rage>0||o.chg>0)flags.push(o);}
+  for(const o of els){const a=.35+.25*Math.sin(tt*6+o.seed);ctx.strokeStyle=`rgba(255,60,40,${a.toFixed(2)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(o.x,o.y,(o.kind==='brute'||o.kind==='toxic'?16:12)*SC,4.5*SC,0,0,6.29);ctx.stroke();}
+  for(const o of muts){const a=.22+.12*Math.sin(tt*5+o.seed);ctx.fillStyle=`rgba(120,255,70,${a.toFixed(2)})`;ctx.beginPath();ctx.ellipse(o.x,o.y,15,5,0,0,6.29);ctx.fill();}
+  let k0=DBN,k1=0;
+  const put=(o,y)=>{const k=clamp(y|0,0,DBN-1);DB[k].push(o);if(k<k0)k0=k;if(k>k1)k1=k;};
+  for(const o of ground)put(o,o.y);for(const o of PROPS)put(o,o.by);
+  for(let k=k0;k<=k1;k++){const arr=DB[k];if(arr.length===0)continue;for(let n=0;n<arr.length;n++){const o=arr[n];
+    if(o.prop===true){ctx.drawImage(o.c,o.x,o.y,o.c.width/Z,o.c.height/Z);continue;}drawEnt(o,o.hop>0?-Math.sin((1-o.hop/.7)*Math.PI)*40:0);
     if(o.muzzle>0){const mx=o.x+(o.mzx||13.5*SC)*o.face,my=o.y-(o.mzy||15*SC);P('rgba(255,176,64,.45)',mx-4.5,my-4.5,9,9);P('#fff0a0',mx-2.25,my-1.5,4.5,3);P('#ffffff',mx-.75,my-.75,1.5,1.5);}
-    if(o.boss&&Math.random()<.3)P('#8ef04a',o.x-22+Math.random()*44,o.y-60*SC+Math.random()*15,1.5,2.25);}
-  for(const e of G.enemies)if(e.mut){const hh=((e.kind==='brute'?50:40)+(e.fly?27:0))*SC;P('#05080a',e.x-11,e.y-hh,22,3.5);P('#0e2a08',e.x-10,e.y-hh+.75,20,2);P('#8dff52',e.x-10,e.y-hh+.75,20*Math.max(0,e.hp)/e.maxhp,2);
+    if(o.boss===true&&Math.random()<.3)P('#8ef04a',o.x-22+Math.random()*44,o.y-60*SC+Math.random()*15,1.5,2.25);}
+    DB[k]=[];}
+  for(const e of G.enemies)if(e.mut===true){const hh=((e.kind==='brute'?50:40)+(e.fly?27:0))*SC;P('#05080a',e.x-11,e.y-hh,22,3.5);P('#0e2a08',e.x-10,e.y-hh+.75,20,2);P('#8dff52',e.x-10,e.y-hh+.75,20*Math.max(0,e.hp)/e.maxhp,2);
     if(Math.random()<.25)P('#b4ff8a',e.x-8+Math.random()*16,e.y-((e.fly?27:0)+8+Math.random()*26)*SC,1.5,1.5);}
-  for(const o of ground)if(o.elite&&!o.mut){const hh=(o.kind==='brute'?46:o.kind==='toxic'?50:36)*SC;P('#05080a',o.x-11,o.y-hh,22,3.5);P('#3a0a0a',o.x-10,o.y-hh+.75,20,2);P('#ff3a3a',o.x-10,o.y-hh+.75,20*Math.max(0,o.hp)/o.maxhp,2);}
-  for(const o of ground){if(o.stun>0){const hy=o.y-(o.boss?150:o.kind==='brute'?56:44)*SC;for(let i=0;i<3;i++){const a=tt*7+i*2.094;P(i===1?'#ffffff':'#ffd84a',o.x+Math.cos(a)*7-1,hy+Math.sin(a)*2.5-1,2.25,2.25);}}
+  for(const o of els)if(!o.mut){const hh=(o.kind==='brute'?46:o.kind==='toxic'?50:36)*SC;P('#05080a',o.x-11,o.y-hh,22,3.5);P('#3a0a0a',o.x-10,o.y-hh+.75,20,2);P('#ff3a3a',o.x-10,o.y-hh+.75,20*Math.max(0,o.hp)/o.maxhp,2);}
+  for(const o of flags){if(o.stun>0){const hy=o.y-(o.boss?150:o.kind==='brute'?56:44)*SC;for(let i=0;i<3;i++){const a=tt*7+i*2.094;P(i===1?'#ffffff':'#ffd84a',o.x+Math.cos(a)*7-1,hy+Math.sin(a)*2.5-1,2.25,2.25);}}
     if(o.rage>0)oval('#ff3a2a',o.x,o.y,18*SC,5*SC,.25+.15*Math.sin(tt*14));
     if(o.chg>0)for(let i=0;i<5;i++){const yy=o.y-4-i*7*SC,l=14+((tt*60+i*13)%18);seg(i%2?'#ffffff':'#ffd84a',1,o.x-(28+l)*o.face,yy,o.x-28*o.face,yy,.7);}}
   ctx.globalAlpha=1;drawSpikes();drawDomes(tt);

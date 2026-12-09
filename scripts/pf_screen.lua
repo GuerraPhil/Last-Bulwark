@@ -150,4 +150,13 @@ function Screen:drawImage(img, x, y, w, h)
   nvgFill(vg)
 end
 
+-- 水平镜像绘制到矩形 (x,y,w,h)：不走 save/restore 的 Lua 状态栈（每帧几百个朝左的单位，省掉大量表分配）
+function Screen:drawImageFlip(img, x, y, w, h)
+  if not img or not img.width then return end
+  local vg = self.vg
+  nvgSave(vg); nvgTranslate(vg, x + w, 0); nvgScale(vg, -1, 1)
+  self:drawImage(img, 0, y, w, h)
+  nvgRestore(vg)
+end
+
 return { new = newScreen }

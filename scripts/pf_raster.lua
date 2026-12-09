@@ -22,6 +22,7 @@ local function newCanvas(w, h)
 end
 
 function Canvas:getContext() return self end
+function Canvas:drawImageFlip(img, x, y, w, h) self:save(); self:translate(x + w, 0); self:scale(-1, 1); self:drawImage(img, 0, y, w, h); self:restore() end
 
 -- ---------- state ----------
 function Canvas:save()

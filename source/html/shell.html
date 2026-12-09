@@ -120,6 +120,9 @@ __GAME__
 <script>
 (function(){
   const cv=document.getElementById('cv'),c2=cv.getContext('2d');
+  // 水平镜像绘制：每张贴图第一次镜像时缓存一份翻转好的画布，之后直接画，省掉每个单位的 save/translate/scale/restore
+  const _flipOf=img=>{let f=img._fl;if(!f){f=document.createElement('canvas');f.width=img.width;f.height=img.height;const g=f.getContext('2d');g.translate(img.width,0);g.scale(-1,1);g.drawImage(img,0,0);img._fl=f;}return f;};
+  CanvasRenderingContext2D.prototype.drawImageFlip=function(img,x,y,w,h){this.drawImage(_flipOf(img),x,y,w,h);};
   {const ft=c2.fillText.bind(c2),st=c2.strokeText.bind(c2),me=c2.measureText.bind(c2);
    c2.fillText=(s,x,y,w)=>{_lsApply(c2);return w===undefined?ft(s,x,y):ft(s,x,y,w);};
    c2.strokeText=(s,x,y,w)=>{_lsApply(c2);return w===undefined?st(s,x,y):st(s,x,y,w);};
