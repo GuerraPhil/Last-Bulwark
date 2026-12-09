@@ -12,7 +12,7 @@ local function newScreen(vg, fontFace)
     fillStyle = "#000", strokeStyle = "#000", lineWidth = 1, globalAlpha = 1,
     font = "14px sans", textAlign = "left", textBaseline = "alphabetic", letterSpacing = 0,
     imageSmoothingEnabled = false, lineJoin = "miter", globalCompositeOperation = "source-over",
-    _stack = {}, _hasPath = false,
+    _stack = {}, _hasPath = false, _n = 0,
   }, Screen)
 end
 
@@ -68,16 +68,19 @@ function Screen:ellipse(x, y, rx, ry, rot, a0, a1)
   else nvgEllipse(self.vg, x, y, rx, ry) end
 end
 function Screen:fill()
+  self._n = self._n + 1
   nvgFillColor(self.vg, rgba(self.fillStyle, self.globalAlpha))
   nvgFill(self.vg)
 end
 function Screen:stroke()
+  self._n = self._n + 1
   nvgStrokeColor(self.vg, rgba(self.strokeStyle, self.globalAlpha))
   nvgStrokeWidth(self.vg, self.lineWidth)
   nvgStroke(self.vg)
 end
 function Screen:fillRect(x, y, w, h)
   if w == 0 or h == 0 then return end
+  self._n = self._n + 1
   local vg = self.vg
   nvgBeginPath(vg)
   nvgRect(vg, x, y, w, h)
@@ -112,6 +115,7 @@ Screen._applyFont = applyFont
 function Screen:fillText(s, x, y)
   if s == nil then return end
   s = tostring(s)
+  self._n = self._n + 1
   applyFont(self)
   nvgFillColor(self.vg, rgba(self.fillStyle, self.globalAlpha))
   nvgText(self.vg, x, y, s)
@@ -141,6 +145,7 @@ function Screen:drawImage(img, x, y, w, h)
   w = w or img.width; h = h or img.height
   local t = Atlas.ensure(img)
   if not t then return end
+  self._n = self._n + 1
   local sx, sy = w / img.width, h / img.height
   local vg = self.vg
   local paint = nvgImagePattern(vg, x + (t.tx - t.x) * sx, y + (t.ty - t.y) * sy, t.pw * sx, t.ph * sy, 0, t.handle, self.globalAlpha)
@@ -157,6 +162,16 @@ function Screen:drawImageFlip(img, x, y, w, h)
   nvgSave(vg); nvgTranslate(vg, x + w, 0); nvgScale(vg, -1, 1)
   self:drawImage(img, 0, y, w, h)
   nvgRestore(vg)
+end
+
+-- 中途提交：把目前攒下的绘制指令交给 GPU，再开一帧接着画（游戏在战场中途和画 UI 之前调用）。
+-- NanoVG 一帧的指令缓冲有限，后期几千个单位/特效会挤满缓冲，最后画的 UI 就会被丢掉；分段提交后 UI 总能拿到干净的缓冲。
+-- 提交后变换、裁剪会被重置，由游戏代码重新设置。
+function Screen:flushFrame()
+  local vg = self.vg
+  self._n = 0
+  nvgEndFrame(vg)
+  nvgBeginFrame(vg, _G.SW or graphics:GetWidth(), _G.SH or graphics:GetHeight(), 1.0)
 end
 
 return { new = newScreen }
