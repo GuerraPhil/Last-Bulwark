@@ -1239,7 +1239,7 @@ const ENEMY={
   rat:{name:'感染者',hp:8,dmg:1.5,spd:16,atk:.9,range:18,gold:1,desc:'穿着带血白大褂的感染者，头顶露出脑子，一只眼睛空洞发黄，见活人就扑，数量无穷无尽。'},
   beetle:{name:'臃肿者',hp:36,dmg:3,spd:7,atk:1.1,range:18,gold:3,desc:'胸前嵌着装满黄绿浊液的玻璃罐、套着铆钉铁甲的肉山，皮糙肉厚。第 3 夜开始出现。'},
   crow:{name:'腐鸦',hp:10,dmg:3,spd:42,atk:.9,range:8,gold:2,fly:true,desc:'头背长满红色肉瘤的变异乌鸦，成群扑向壁垒啄咬，近战部队够不着。第 4 夜开始出现。'},
-  runner:{name:'疾跑者',hp:6,dmg:1.5,spd:62,atk:.7,range:16,gold:1,desc:'裹着破兜帽斗篷、背着绿光灯罐的感染者，黑洞洞的脸上一只红眼，跑得飞快，专挑落单的人。第 2 夜开始出现。'},
+  runner:{name:'疾跑者',hp:6,dmg:1.5,spd:62,atk:.7,range:16,gold:1,desc:'裹着破兜帽斗篷、背着绿光灯罐的感染者，黑洞洞的脸上一只红眼，跑得飞快，专挑落单的人。死后背上的灯罐会过载爆炸，炸伤附近的人类，别让它冲到人堆里再倒下。第 2 夜开始出现。'},
   crawler:{name:'爬行者',hp:9,dmg:1.2,spd:7,atk:1,range:14,gold:1,desc:'戴着防毒面具、背着罐子贴地爬行的光头感染者，个子矮，常被忽略。第 2 夜开始出现。'},
   spitter:{name:'喷吐者',hp:52,dmg:5,spd:12,atk:2.2,range:110,gold:6,elite:true,ranged:true,desc:'【精英】肩背鼓起发光的酸液大囊，远远吐出腐蚀酸液，溅射一片，也会隔着距离腐蚀壁垒。 【技能·腐蚀酸雨】随机喷出一串酸液弹，落地形成冒泡的酸池，持续腐蚀站在里面的人。第 5 夜开始出现。'},
   brute:{name:'铁甲暴尸',hp:125,dmg:10,spd:10,atk:1.6,range:22,gold:10,elite:true,armor:.3,desc:'【精英】戴尖刺骑士头盔、披钢护肩的大肚巨尸，受到的伤害降低 30%，一拳能砸倒好几个人。 【技能·暴怒咆哮】随机震天咆哮，击退并震晕前方的人，自身狂暴，攻速和移速提升。第 7 夜开始出现。'},
@@ -1512,12 +1512,21 @@ function frameOf(o){
   if(o.mv&&!A.hover)return SP.walk[(((o.wp|0)%4)+4)%4];
   return SP.idle[((((o.at*A.br+o.seed)|0)%4)+4)%4];
 }
+// 疾跑者死后：背上的绿光灯罐过载闪烁 0.3 秒后爆炸，炸伤附近的人类（离壁垒很近时也会炸到壁垒）
+const RUN_R=34;
+function runnerBlast(e){const x=e.x,y=e.y,dmg=e.dmg*2.5;
+  G.fx.push({k:'runlamp',x:x-4*e.face,y:y-14*SC,life:.3,max:.3});sfx('zap',.3,.05);
+  after(.3,()=>{boomFx(x,y-8,15);sparks(x,y-10,'#b8ff50',10,130);fireParts(x,y-6,6,60);G.shake=Math.max(G.shake,.25);
+    for(let k=0;k<5&&G.parts.length<900;k++){const a=rand(-2.9,-.2),v=rand(80,160);G.parts.push({x,y:y-8,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.4,.6),col:k%2?'#3a4a3a':'#8ef04a'});}
+    for(const u of G.units){if(u.dead)continue;const d=hyp(u.x-x,(u.y-y)*1.4);if(d<RUN_R)hitUnit(u,dmg*(1-d/RUN_R*.5));}
+    if(x<FENCE_X+WALL_W+40)damageFence(dmg*.6);});}
 function hitEnemy(e,dmg){
   if(e.dead)return; if(e.armor)dmg*=1-e.armor; e.hp-=dmg; e.hf=.08;
   if(e.hp<=0){e.dead=true;G.kills++;stAdd('kills');stAdd('k_'+e.kind);if(e.elite)stAdd('k_elite');G.gold+=Math.floor(e.gold*(1+0.4*T('bounty'))*(1+.15*B('bounty'))*DF().kg+Math.random());addDecal('z',e.x,e.y+1,e.boss?2.4:e.kind==='brute'||e.kind==='beetle'?1.3:e.mut?1.2:1);addDying(e);
     burst(e.x,e.y-9,e.kind==='crow'?'#3a2e24':e.kind==='beetle'?'#b0bc8a':'#8ef04a',e.boss?80:6);
     if(e.kind==='crow')burst(e.x,e.y-36,'#8a3a2e',4,60);
     if(e.kind==='rat')burst(e.x,e.y-9,'#5e7a52',3,50);
+    if(e.kind==='runner')runnerBlast(e);
     if(e.kind==='hazmat'){G.pools.push({x:e.x,y:e.y+2,r:18,life:2.6,max:2.6,dmg:e.dmg*.3});G.gfx.push({k:'gas',x:e.x,y:e.y-8,life:2.4,max:2.4,r:24});burst(e.x,e.y-12,'#b04a32',5,60);}
     if(e.boss){G.shake=1;G.flash=.4;if(G.endless)stAdd('endBoss');}}
 }
@@ -1997,6 +2006,7 @@ function drawTopFx(tt){
       disk('#ffd84a',g.x,g.y-1.5,r*(.25+.3*eo(Math.min(1,q*2))),1-q*1.6);disk('#ffffff',g.x,g.y-1.5,r*.35*(1-q*3),1-q*3.5);}
     else if(g.k==='call'){const up=eo(Math.min(1,q*3))*14,pop=q<.12?1.3-q*2.5:1,a=q>.75?(1-q)/.25:1;ctx.globalAlpha=a;
       const sz=Math.round(20*pop);txt(g.s,g.x+1.5,g.y-up+1.5,'#05080a',sz,'center');txt(g.s,g.x,g.y-up,g.col,sz,'center');ctx.globalAlpha=1;}
+    else if(g.k==='runlamp'){const on=Math.floor(q*8)%2===0;disk('#8ef04a',g.x,g.y,9+q*7,.3);disk(on?'#e8ffc0':'#8ef04a',g.x,g.y,on?5:3.5,.95);ctx.globalAlpha=1;}
     else if(g.k==='ghost'){ctx.globalAlpha=(1-q)*.45;drawSpr(g.img,g.x,g.y,g.flip,g.ax,g.ay,g.kk);ctx.globalAlpha=1;}
     else if(g.k==='blast'){// 气浪：一束锥形的高速气流线 + 被压扁的空气波前（锯齿短线），越远越散
       const d=g.dir,R=(n)=>{const v=Math.sin(g.seed+n*12.9898)*43758.5453;return v-Math.floor(v);};
