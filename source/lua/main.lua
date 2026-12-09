@@ -80,8 +80,12 @@ end
 -- 接入 TapTap 广告 SDK 后：让 PF_adMode 返回 "sdk"，并在 PF_showRewardedAd 里播放广告，
 -- 播放完成调用 cb(nil, true)，中途关闭/失败调用 cb(nil, false)（第一个参数是 TS 编译出的 self 占位）。
 -- 未接入时返回 "mock"，游戏内会显示 3 秒的测试占位广告。
+-- sdk 模式下，玩家点击后游戏会立刻显示「广告加载中」遮罩，两帧后才调用 PF_showRewardedAd，超过 4 秒可取消。
 function PF_adMode() return "mock" end
 function PF_showRewardedAd(place, cb) if cb then cb(nil, false) end end
+-- 可选：预加载下一条激励视频（游戏启动时、每次看完广告后调用）。接入 SDK 时在这里提前加载广告，
+-- 玩家点「看广告」时就能立刻播放，不用等网络。未实现也没关系，游戏会先显示「广告加载中」遮罩。
+function PF_preloadRewardedAd() end
 function PF_bgm(name, vol)
   pcall(function()
     audioInit()

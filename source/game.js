@@ -2037,8 +2037,21 @@ let AD=null;
 const adGold=cost=>Math.max(30,Math.ceil((cost-G.gold+20)/10)*10);
 const adGoldLeft=()=>G&&(G.adGold||0)<AD_GOLD_MAX;
 function showAd(place,cb){
-  if(PF_adMode()==='sdk'){const ps=state;if(state==='play')state='adpause';PF_showRewardedAd(place,ok=>{if(state==='adpause')state=ps;if(ok)cb();});return;}
+  // 接入真实广告时：先立刻显示「广告加载中」遮罩（让玩家知道点击生效了），隔两帧再调用 SDK，
+  // 这样即使 SDK 拉取广告需要几秒、甚至卡住主线程，画面也不会像死机；超过 4 秒可以取消返回游戏。
+  if(PF_adMode()==='sdk'){AD={place,t:0,cb,ps:state,sc:GUI.screen,sdk:true,called:false,fr:0};if(state==='play')state='adpause';show('adwait');return;}
   AD={place,t:0,cb,ps:state,sc:GUI.screen};if(state==='play')state='adpause';show('ad');}
+function adCall(){const a=AD;a.called=true;
+  // 兼容两种回调写法：cb(nil, ok)（Lua 平台层约定）和 cb(ok)
+  PF_showRewardedAd(a.place,(x,y)=>{const ok=y===undefined?x:y;if(AD!==a)return;finishAd(ok===true);adPreload();});}
+// 预加载下一条广告（平台层提供 PF_preloadRewardedAd 时才调用）
+function adPreload(){if(PF_adMode()==='sdk'&&typeof PF_preloadRewardedAd==='function')PF_preloadRewardedAd();}
+function drawAdWaitUI(dt){
+  if(!AD){hideAll();return;}AD.t+=dt||0;AD.fr++;if(!AD.called&&AD.fr>=2)adCall();
+  uRect('rgba(0,0,0,.6)',0,0,W,H);uHit('dim',0,0,W,H,null);const c=uCard(420,AD.t>4?200:150);let y=c.y+46;
+  const dots='.'.repeat(1+(Math.floor(AD.t*2)%3));uText('广告加载中'+dots,c.x+c.w/2,y,UC.ink,22,'center');y+=40;
+  uText('加载完成后会自动播放',c.x+c.w/2,y,UC.muted,14,'center');y+=34;
+  if(AD.t>4)uBtn('adCancel','取消，返回游戏',c.x+c.w/2-100,y,200,40,()=>finishAd(false),'ghost',17);}
 function finishAd(ok){const a=AD;AD=null;if(!a)return;
   if(a.ps==='play'){hideAll();state='play';}else{state=a.ps;show(a.sc);}
   if(ok){sfx('coin',.8);a.cb();}}
@@ -2421,7 +2434,7 @@ function drawUI(dt){UIDT=dt||0;
 function drawUIInner(dt){
   if(GUI.screen==='codex'){GUI.codexAcc+=dt;if(GUI.codexAcc>=.14){GUI.codexAcc=0;GUI.codexFi++;}}
   const s=GUI.screen;
-  if(s==='menu')drawMenuUI();else if(s==='select')drawSelectUI();else if(s==='shop')drawShopUI();else if(s==='result')drawResultUI();else if(s==='buff')drawBuffUI();else if(s==='gtal')drawGtalUI();else if(s==='endsel')drawEndSelUI();else if(s==='ad')drawAdUI(UIDT);
+  if(s==='menu')drawMenuUI();else if(s==='select')drawSelectUI();else if(s==='shop')drawShopUI();else if(s==='result')drawResultUI();else if(s==='buff')drawBuffUI();else if(s==='gtal')drawGtalUI();else if(s==='endsel')drawEndSelUI();else if(s==='ad')drawAdUI(UIDT);else if(s==='adwait')drawAdWaitUI(UIDT);
   else if(s==='codex')drawCodexUI();else if(s==='ach')drawAchUI();else if(s==='help')drawHelpUI();else if(s==='settings')drawSettingsUI();
   else if(s==='pause'&&G)drawPauseUI();else if(s==='slots')drawSlotsUI();
   if(GUI.ask)drawAskUI();
@@ -3150,6 +3163,7 @@ function premenu(){
   for(const t of TYPES)darkOf(SPR[t+'1'].idle[0].c);
 }
 function GAME_INIT(){
+  adPreload();
   PF_progress(0.02,'生成角色');initSPR();
   PF_progress(0.40,'细化画面');premenu();
   for(const k in SPR)sealSet(SPR[k]);
