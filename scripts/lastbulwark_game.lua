@@ -35667,6 +35667,7 @@ HELP = {
     {"拆除：", "点营房或炮塔查看属性，可在面板里拆除（返还一半造价）；也可以把营房拖到底栏松手拆除。"},
     {"炮塔：", "点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 3 级）或拆除。"},
     {"技能：", "迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤；地毯轰炸选一条航线，轰炸机投下整排炸弹并留下火海。需先在避难所升级里解锁。"},
+    {"尸潮：", "顶栏右侧的红条是今夜剩余的丧尸数量（还没出场的加上场上活着的），打光就守住这一夜。"},
     {"跨夜保留：", "守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。"},
     {"芯片：", "消灭敌人、过关都能拿芯片，用于避难所升级。"},
     {"天赋点：", "首次通关各难度（重复通关减半）、无尽模式每撑过 15 波、领取成就都能拿天赋点。天赋等级越高，升级所需点数越多。"}
@@ -44433,38 +44434,79 @@ function draw(self)
         "#ffb040",
         16
     )
-    txt(
-        _G,
-        "亡潮",
-        720,
-        15,
-        "#ff8a7a",
-        16
-    )
-    P(
-        _G,
-        "#05080a",
-        752,
-        10,
-        270,
-        10
-    )
-    P(
-        _G,
-        "#3a1410",
-        754,
-        12,
-        266,
-        6
-    )
-    P(
-        _G,
-        "#ff5a4a",
-        754,
-        12,
-        266 * G.evI / G.total,
-        6
-    )
+    do
+        local alive = 0
+        for ____, e in __TS__Iterator(G.enemies) do
+            if not __T(e.dead) then
+                alive = alive + 1
+            end
+        end
+        local left = math.max(0, G.total - G.evI) + alive
+        local ____G_total_784
+        if __T(G.total) then
+            ____G_total_784 = math.min(1, left / G.total)
+        else
+            ____G_total_784 = 0
+        end
+        local fr = ____G_total_784
+        txt(
+            _G,
+            "尸潮",
+            720,
+            15,
+            "#ff8a7a",
+            16
+        )
+        P(
+            _G,
+            "#05080a",
+            752,
+            6,
+            270,
+            18
+        )
+        P(
+            _G,
+            "#3a1410",
+            754,
+            8,
+            266,
+            14
+        )
+        P(
+            _G,
+            "#c8382c",
+            754,
+            8,
+            266 * fr,
+            14
+        )
+        P(
+            _G,
+            "rgba(255,255,255,.22)",
+            754,
+            8,
+            266 * fr,
+            2
+        )
+        local ____txt_787 = txt
+        local ____G_786 = _G
+        local ____temp_785
+        if left > 0 then
+            ____temp_785 = ("剩余 " .. tostring(left)) .. " 只"
+        else
+            ____temp_785 = "已清空"
+        end
+        ____txt_787(
+            ____G_786,
+            ____temp_785,
+            887,
+            15,
+            left > 0 and "#ffe0d8" or "#8ef04a",
+            13,
+            "center"
+        )
+    end
     box(_G, BTN.menu, "#2a323a", false)
     do
         local j = 0
@@ -44519,18 +44561,18 @@ function draw(self)
     )
     for ____, b in ipairs(BTN.build) do
         local ok = unlocked(_G, b.t)
-        local ____ok_784
+        local ____ok_788
         if __T(ok) then
-            ____ok_784 = costOf(_G, b.t)
+            ____ok_788 = costOf(_G, b.t)
         else
-            ____ok_784 = 0
+            ____ok_788 = 0
         end
-        local cost = ____ok_784
-        local ____ja_785 = ok
-        if __T(____ja_785) then
-            ____ja_785 = __GE(G.gold, cost)
+        local cost = ____ok_788
+        local ____ja_789 = ok
+        if __T(____ja_789) then
+            ____ja_789 = __GE(G.gold, cost)
         end
-        local aff = ____ja_785
+        local aff = ____ja_789
         local SP = SPR[b.t .. "1"]
         local fr = SP.idle[__MOD(
             __TRUNC(tt * 3),
@@ -44617,39 +44659,39 @@ function draw(self)
             26
         )
         ctx.globalAlpha = 1
-        local ____txt_788 = txt
-        local ____G_787 = _G
-        local ____has_786
+        local ____txt_792 = txt
+        local ____G_791 = _G
+        local ____has_790
         if __T(has) then
-            ____has_786 = label
+            ____has_790 = label
         else
-            ____has_786 = "未解锁"
+            ____has_790 = "未解锁"
         end
-        ____txt_788(
-            ____G_787,
-            ____has_786,
+        ____txt_792(
+            ____G_791,
+            ____has_790,
             __ADD(b.x, 52),
             __ADD(b.y, 15),
             __T(has) and "#e6eef0" or "#5a646e",
             16
         )
-        local ____txt_792 = txt
-        local ____G_791 = _G
-        local ____temp_790
+        local ____txt_796 = txt
+        local ____G_795 = _G
+        local ____temp_794
         if not __T(has) then
-            ____temp_790 = ""
+            ____temp_794 = ""
         else
-            local ____temp_789
+            local ____temp_793
             if __GT(cd, 0) then
-                ____temp_789 = ("冷却 " .. tostring(math.ceil(cd))) .. " 秒"
+                ____temp_793 = ("冷却 " .. tostring(math.ceil(cd))) .. " 秒"
             else
-                ____temp_789 = __T(on) and "进行中" or "就绪"
+                ____temp_793 = __T(on) and "进行中" or "就绪"
             end
-            ____temp_790 = ____temp_789
+            ____temp_794 = ____temp_793
         end
-        ____txt_792(
-            ____G_791,
-            ____temp_790,
+        ____txt_796(
+            ____G_795,
+            ____temp_794,
             __ADD(b.x, 52),
             __ADD(b.y, 32),
             __GT(cd, 0) and "#8a96a0" or "#8ef04a",
@@ -44692,7 +44734,7 @@ function draw(self)
         "震爆弹",
         __GT(G.slow, 0)
     )
-    local ____array_794 = __TS__SparseArrayNew(
+    local ____array_798 = __TS__SparseArrayNew(
         _G,
         BTN.air,
         ICON.air,
@@ -44704,15 +44746,15 @@ function draw(self)
         CDA(_G),
         "地毯轰炸"
     )
-    local ____jo_793 = G.armA
-    if not __T(____jo_793) then
-        ____jo_793 = __GT(
+    local ____jo_797 = G.armA
+    if not __T(____jo_797) then
+        ____jo_797 = __GT(
             __LEN(G.planes),
             0
         )
     end
-    __TS__SparseArrayPush(____array_794, ____jo_793)
-    ab(__TS__SparseArraySpread(____array_794))
+    __TS__SparseArrayPush(____array_798, ____jo_797)
+    ab(__TS__SparseArraySpread(____array_798))
     txt(
         _G,
         "点地基建营房",
@@ -44838,11 +44880,11 @@ function premenu(self)
         for ____, fr in ipairs({"idle", "walk", "atk"}) do
             for ____, f in __TS__Iterator(SP[fr]) do
                 local b = f.c
-                local ____jo_795 = b.r
-                if not __T(____jo_795) then
-                    ____jo_795 = 1
+                local ____jo_799 = b.r
+                if not __T(____jo_799) then
+                    ____jo_799 = 1
                 end
-                local rr = ____jo_795
+                local rr = ____jo_799
                 local c = hiOf(
                     _G,
                     b,
