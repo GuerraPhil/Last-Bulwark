@@ -329,7 +329,7 @@ end
 function genWave(self, n, t0)
     local ev = {}
     local dd = DF(_G)
-    local total = math.floor((14 + n * 5 + n ^ 1.3) * DR(_G, dd.cnt, n) + 0.5)
+    local total = math.floor(CNT_K * (14 + n * 5 + n ^ 1.3) * DR(_G, dd.cnt, n) + 0.5)
     local dur = 22 + math.min(n, 25) * 1.2
     local bursts = math.max(
         3,
@@ -987,7 +987,7 @@ function hitEnemy(self, e, dmg)
         if __T(e.elite) then
             stAdd(_G, "k_elite")
         end
-        G.gold = G.gold + math.floor(e.gold * (1 + 0.4 * T(_G, "bounty")) * (1 + 0.15 * B(_G, "bounty")) * DF(_G).kg + math.random())
+        G.gold = G.gold + math.floor(e.gold * 1.25 * (1 + 0.4 * T(_G, "bounty")) * (1 + 0.15 * B(_G, "bounty")) * DF(_G).kg + math.random())
         addDecal(
             _G,
             "z",
@@ -3876,7 +3876,7 @@ function finish(self)
         state = "result"
         local w = G.wave - 1
         local dd = DF(_G)
-        local earned = math.floor((math.floor(G.kills / 5) + w * 2) * dd.rew * (1 + 0.08 * T(_G, "salvage")) + 0.5)
+        local earned = math.floor((math.floor(G.kills / 4) + w * 2) * dd.rew * (1 + 0.08 * T(_G, "salvage")) + 0.5)
         local tpg = math.floor(w / END_TP)
         SAVE.seeds = SAVE.seeds + earned
         stAdd(_G, "chips", earned)
@@ -3930,7 +3930,7 @@ function finish(self)
         ____G_won_416 = 0
     end
     local earned = math.floor(__ADD(
-        math.floor(G.kills / 5),
+        math.floor(G.kills / 4),
         ____G_won_416
     ) * DF(_G).rew * (1 + 0.08 * T(_G, "salvage")) + 0.5)
     local ____ja_417 = G.won
@@ -29699,7 +29699,7 @@ UNIT = {chick = {
     name = "拾荒营",
     cn = "拾荒者",
     cost = 25,
-    every = 4.2,
+    every = 5.25,
     hp = 6,
     dmg = 1,
     range = 18,
@@ -29711,7 +29711,7 @@ UNIT = {chick = {
     name = "盾兵营",
     cn = "防暴盾兵",
     cost = 55,
-    every = 8.5,
+    every = 10.6,
     hp = 30,
     dmg = 2.5,
     range = 21,
@@ -29724,7 +29724,7 @@ UNIT = {chick = {
     name = "枪手营",
     cn = "步枪手",
     cost = 50,
-    every = 6,
+    every = 7.5,
     hp = 5,
     dmg = 1.6,
     range = 140,
@@ -29738,7 +29738,7 @@ UNIT = {chick = {
     name = "战车库",
     cn = "改装战车",
     cost = 110,
-    every = 13,
+    every = 16.3,
     hp = 60,
     dmg = 6,
     range = 27,
@@ -30523,7 +30523,8 @@ bossNames = function(____, L, d)
         "、"
     )
 end
-waveTotal = function(____, L, dd) return math.floor(20 * 1.5 ^ (math.min(L, 10) - 1) * (1 + 0.1 * math.max(0, L - 10)) * DR(_G, dd.cnt, L) + 0.5) end
+CNT_K = 0.8
+waveTotal = function(____, L, dd) return math.floor(CNT_K * 20 * 1.5 ^ (math.min(L, 10) - 1) * (1 + 0.1 * math.max(0, L - 10)) * DR(_G, dd.cnt, L) + 0.5) end
 DK = {"easy", "normal", "hard", "hell"}
 DF = function()
     local ____ja_213 = G
