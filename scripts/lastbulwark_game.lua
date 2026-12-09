@@ -29986,16 +29986,16 @@ ACH = {
     {
         id = "k100",
         name = "清道夫",
-        desc = "累计消灭 200 个敌人",
-        goal = 200,
+        desc = "累计消灭 500 个敌人",
+        goal = 500,
         stat = "kills",
         rew = 1
     },
     {
         id = "k1000",
         name = "尸潮粉碎者",
-        desc = "累计消灭 2000 个敌人",
-        goal = 2000,
+        desc = "累计消灭 5000 个敌人",
+        goal = 5000,
         stat = "kills",
         rew = 1
     },
@@ -30010,8 +30010,8 @@ ACH = {
     {
         id = "crow",
         name = "打鸟专家",
-        desc = "累计击落 200 只腐鸦",
-        goal = 200,
+        desc = "累计击落 500 只腐鸦",
+        goal = 500,
         stat = "k_crow",
         rew = 1
     },
@@ -30154,8 +30154,8 @@ ACH = {
     {
         id = "ewaves",
         name = "百战老兵",
-        desc = "无尽模式累计撑过 200 波",
-        goal = 200,
+        desc = "无尽模式累计撑过 500 波",
+        goal = 500,
         stat = "endWaves",
         rew = 1
     },
@@ -30194,8 +30194,8 @@ ACH = {
     {
         id = "boss30",
         name = "弑巨者",
-        desc = "累计击败 60 只 Boss",
-        goal = 60,
+        desc = "累计击败 100 只 Boss",
+        goal = 100,
         stat = "bossKills",
         rew = 2
     },
@@ -30210,8 +30210,8 @@ ACH = {
     {
         id = "eboss",
         name = "屠巨者",
-        desc = "无尽模式累计击败 20 只 Boss",
-        goal = 20,
+        desc = "无尽模式累计击败 50 只 Boss",
+        goal = 50,
         stat = "endBoss",
         rew = 2
     }
