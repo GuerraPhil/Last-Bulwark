@@ -30018,8 +30018,8 @@ ACH = {
     {
         id = "beetle",
         name = "放气",
-        desc = "累计消灭 400 个臃肿者",
-        goal = 400,
+        desc = "累计消灭 500 个臃肿者",
+        goal = 500,
         stat = "k_beetle",
         rew = 1
     },
@@ -30170,8 +30170,8 @@ ACH = {
     {
         id = "k20000",
         name = "万尸冢",
-        desc = "累计消灭 40000 个敌人",
-        goal = 40000,
+        desc = "累计消灭 50000 个敌人",
+        goal = 50000,
         stat = "kills",
         rew = 2
     },
