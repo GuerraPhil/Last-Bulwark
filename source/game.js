@@ -1351,6 +1351,7 @@ const bossNames=(L,d)=>{const n={},o=[];for(const t of bossOf(L,d)){if(!n[t]){n[
 const CNT_K=.64,KILL_G=1.5625,EHP_K=1.15;// 击杀金币同步 ×1/0.64，每夜总收入不变
 const waveTotal=(L,dd)=>Math.round(CNT_K*20*Math.pow(1.5,Math.min(L,10)-1)*(1+.1*Math.max(0,L-10))*DR(dd.cnt,L));
 const DK=['easy','normal','hard','hell'],DF=()=>DIFF[(G&&G.diff)||SAVE.diff]||DIFF.normal;
+const RDIFF=()=>DIFF[(G&&G.diff)||SAVE.diff]?((G&&G.diff)||SAVE.diff):'normal';
 // 前两夜难度效果逐步生效（第 1 夜 50%、第 2 夜 75%、第 3 夜起 100%），避免一开局就卡死
 const DR=(v,L)=>1+(v-1)*Math.min(1,(L+1)/4);
 // 敌人种类权重（相对值，会归一化）：普通种类权重接近，避免后期被某一种刷屏；精英按难度系数缩放
@@ -2251,6 +2252,17 @@ const GEM11=['....OOO....','...OWLMO...','..OWLLMMO..','.OLLLLMMMO.','OLLLLLMMMD
   GEMC={O:'#05080a',W:'#ffffff',L:'#9af6ff',M:'#46e0e8',D:'#1a8a96'};
 function uTalIco(x,y,k=1){x=Math.round(x);y=Math.round(y);for(let r=0;r<11;r++){const row=GEM11[r];for(let c=0;c<11;c++){const ch=row.charAt(c);if(ch!=='.')uRect(GEMC[ch],x+c*k,y+r*k,k,k);}}
   const tw=(PF_now()/700)%3;if(tw<.35){uRect('#ffffff',x+9*k,y,k,k*3);uRect('#ffffff',x+8*k,y+k,k*3,k);}}
+// 难度图标（11×11）：简单=嫩芽，普通=盾牌，困难=骷髅，噩梦=长角的恶魔骷髅（头顶火苗会跳动）
+const DICO={
+  easy:{p:['..OO....OO.','.OLGO..OGGO','OLGGGOOGGgO','OGGGgOGGgO.','.OGggOOgO..','..OOOGOO...','....OGO....','....OGO....','..OOBBBOO..','.OBBbBBbBO.','OOOOOOOOOOO'],c:{O:'#05080a',L:'#d8ffb0',G:'#8ef04a',g:'#3a8a2a',B:'#7a5a32',b:'#4a3418'}},
+  normal:{p:['OOOOOOOOOOO','OLLLLCCCCcO','OLCCCCCCCcO','OLCWCCCWCcO','OLCCWCWCCcO','OLCCCWCCCcO','.OCCCCCCcO.','.OCCCCCCcO.','..OCCCCcO..','...OCCcO...','....OOO....'],c:{O:'#05080a',L:'#c0fcff',C:'#46e0e8',c:'#1a8a96',W:'#0b3a40'}},
+  hard:{p:['...OOOOO...','..OLLLLKO..','.OLLLLLKKO.','OLLLLLLKKKO','OLOOOLOOOKO','OLOOOLOOOKO','OLLLOOLLKKO','.OLLLLLKKO.','..OLOLOKO..','..OLOLOKO..','...OOOOO...'],c:{O:'#05080a',L:'#ffe0b0',K:'#d88a28'}},
+  hell:{p:['OO.......OO','OHO.....OHO','.OHOOOOOHO.','.OLLLLLLKO.','OLOOOLOOOKO','OLOROLOROKO','OLLLOOLLLKO','.OLLLLLLKO.','..OLOLOLO..','..OOOOOOO..','...........'],c:{O:'#05080a',H:'#e8d8c0',L:'#ff9a8a',K:'#c03a2a',R:'#ffd84a'}}};
+function uDiffIco(k,x,y,s=1){const d=DICO[k];if(!d)return;x=Math.round(x);y=Math.round(y);
+  for(let r=0;r<11;r++){const row=d.p[r];for(let c=0;c<11;c++){const ch=row.charAt(c);if(ch!=='.')uRect(d.c[ch],x+c*s,y+r*s,s,s);}}
+  if(k==='hell'){const f=((PF_now()/120)|0)%2;uRect('#ff5a4a',x+(f?2:3)*s,y-(f?2:1)*s,s,s*(f?2:1));uRect('#ffb040',x+(f?8:7)*s,y-(f?1:2)*s,s,s*(f?1:2));uRect('#ffd84a',x+5*s,y+(f?0:-1)*s,s,s);}}
+// 难度按钮里的图标：外加一圈深色底框，选中时（按钮底色是难度色）也看得清
+function uDiffBadge(k,x,y,s){x=Math.round(x);y=Math.round(y);uRect(UC.edge,x-2,y-2,11*s+4,11*s+4);uRect('#141a20',x-1,y-1,11*s+2,11*s+2);uDiffIco(k,x,y,s);}
 // 按钮小图标（9×9 单色像素）
 const ICO={play:['.#.......','.##......','.###.....','.####....','.#####...','.####....','.###.....','.##......','.#.......'],
   inf:['.........','.........','.##...##.','#..#.#..#','#...#...#','#..#.#..#','.##...##.','.........','.........'],
@@ -2283,9 +2295,9 @@ function uBtn(key,label,x,y,w,h,fn,cls='',size=18,disabled=false){
   if(!pr){uRect(shade(base,.38),x+3,iy,w-6,2);uRect(shade(base,.16),x+3,iy+2,2,ih-5);}else uRect(shade(base,-.18),x+3,iy,w-6,2);
   uRect(shade(base,-.3),x+3,iy+ih-3,w-6,3);uRect(shade(base,-.12),x+w-5,iy+2,2,ih-5);
   if(w>70){const ry=Math.round(iy+ih/2-1);uRect(shade(base,-.45),x+8,ry,3,3);uRect(shade(base,.3),x+8,ry,2,2);uRect(shade(base,-.45),x+w-11,ry,3,3);uRect(shade(base,.3),x+w-11,ry,2,2);}
-  const tcol=cls==='ghost'?UC.ink:'#0b0e12',ico=key==='mGtal'?'gem':BTN_ICO[key]||(key.endsWith('Back')?'back':'');
-  if(ico&&w>=80){uFont(size);const tw=ctx.measureText(label).width,k=h>=34?2:1,iw=(ico==='gem'?11:9)*k,gx=Math.round(x+w/2-(tw+iw+8)/2),gy=Math.round(y+h/2+dy-iw/2+1);
-    if(ico==='gem')uTalIco(gx,gy,k);else{uIco(ico,gx+1,gy+1,cls==='ghost'?'rgba(0,0,0,.5)':shade(BTNC[cls]||UC.gold,.45),k);uIco(ico,gx,gy,tcol,k);}
+  const tcol=cls==='ghost'?UC.ink:'#0b0e12',ico=key==='esGo'?'diff':key==='mGtal'?'gem':BTN_ICO[key]||(key.endsWith('Back')?'back':'');
+  if(ico&&w>=80){uFont(size);const tw=ctx.measureText(label).width,k=h>=34?2:1,iw=(ico==='gem'||ico==='diff'?11:9)*k,gx=Math.round(x+w/2-(tw+iw+8)/2),gy=Math.round(y+h/2+dy-iw/2+1);
+    if(ico==='gem')uTalIco(gx,gy,k);else if(ico==='diff')uDiffBadge(endDiff(),gx,gy,k);else{uIco(ico,gx+1,gy+1,cls==='ghost'?'rgba(0,0,0,.5)':shade(BTNC[cls]||UC.gold,.45),k);uIco(ico,gx,gy,tcol,k);}
     uText(label,gx+iw+8,y+h/2+dy+1,tcol,size,'left');}
   else uText(label,x+w/2,y+h/2+dy+1,tcol,size,'center');
   ctx.globalAlpha=1;
@@ -2365,7 +2377,8 @@ function drawSelectUI(){
   uPara('选择要守的夜晚。守住一夜，营房和炮塔原样保留到下一夜；重打前几夜也能攒芯片。',c.x+40,y-10,c.w-80,UC.muted,14,20,'center');y+=26;
   // 难度
   const dw=78,dg=6,dx0=c.x+c.w/2-(dw*4+dg*3)/2+24;uText('难度：',dx0-8,y+16,UC.muted,14,'right');
-  DK.forEach((k,i)=>{const d=DIFF[k],on=k===SAVE.diff,x=dx0+i*(dw+dg);uRect(d.col,x,y,dw,32);uRect(on?d.col:UC.dark,x+2,y+2,dw-4,28);uText(d.name,x+dw/2,y+17,on?'#0b0e12':d.col,15,'center');
+  DK.forEach((k,i)=>{const d=DIFF[k],on=k===SAVE.diff,x=dx0+i*(dw+dg);uRect(d.col,x,y,dw,32);uRect(on?d.col:UC.dark,x+2,y+2,dw-4,28);if(on){uRect(shade(d.col,.4),x+2,y+2,dw-4,2);uRect(shade(d.col,-.3),x+2,y+28,dw-4,2);}else uRect('rgba(255,255,255,.05)',x+2,y+2,dw-4,1);
+    uDiffBadge(k,x+7,y+5,2);uText(d.name,x+dw/2+13,y+17,on?'#0b0e12':d.col,15,'center');
     uHit('d'+k,x,y,dw,32,()=>{SAVE.diff=k;persist();});});
   y+=40;
   const lg=ML>12?4:6,lw=Math.min(40,Math.floor((c.w-60)/ML)-lg),lx0=c.x+c.w/2-(lw*ML+lg*(ML-1))/2;
@@ -2374,7 +2387,7 @@ function drawSelectUI(){
   const L=pickL,dd=DIFF[SAVE.diff],total=waveTotal(L,dd),kinds=['rat'];if(L>=2)kinds.push('runner','crawler');if(L>=3)kinds.push('beetle');if(L>=4)kinds.push('crow');if(L>=5)kinds.push('spitter');if(L>=3)kinds.push('miner');if(L>=4)kinds.push('hazmat');if(L>=6)kinds.push('toxic');if(L>=7)kinds.push('brute');for(const t of bossOf(L,SAVE.diff))if(!kinds.includes(t))kinds.push(t);
   const bw=640,bh=196,bxx=c.x+(c.w-bw)/2;uFrame(bxx,y,bw,bh,UC.dark);
   uFont(17);const p1=`第 ${L} 夜 · `,p3=` · 预计尸潮约 ${total} 只`,w1=ctx.measureText(p1).width,w2=ctx.measureText(dd.name).width,w3=ctx.measureText(p3).width,sx=bxx+bw/2-(w1+w2+w3)/2;
-  uText(p1,sx,y+18,UC.gold,17);uText(dd.name,sx+w1,y+18,dd.col,17);uText(p3,sx+w1+w2,y+18,UC.gold,17);
+  uText(p1,sx-8,y+18,UC.gold,17);uDiffIco(SAVE.diff,sx+w1-6,y+12);uText(dd.name,sx+w1+8,y+18,dd.col,17);uText(p3,sx+w1+w2+8,y+18,UC.gold,17);
   uText(dd.desc,bxx+bw/2,y+40,UC.muted,13,'center');
   const n=kinds.length,cg=n>9?5:8,cw=Math.min(66,Math.floor((640-20)/n)-cg),cx0=bxx+bw/2-(cw*n+cg*(n-1))/2;
   kinds.forEach((t,i)=>{const x=cx0+i*(cw+cg);uFrame(x,y+54,cw,54,'#262d34');uBackdrop(x+2,y+56,cw-4,50,i+3);let img=trimC(SPR[t].idle[0].c);if(!SAVE.seen[t])img=darkOf(img);uMini(img,x+1,y+55,cw-2,52,true,t==='king'||t==='ogre'?1:2);
@@ -2429,10 +2442,11 @@ function drawEndSelUI(){
   uDim();const c=uCard(660,380);let y=c.y+34;uTitle('无尽模式',c,y);y+=30;
   uText('从空营地开始，一波接一波守下去，没有终点。',c.x+c.w/2,y,UC.muted,14,'center');y+=24;
   const ed=endDiff(),dw=110,dg=10,dx0=c.x+c.w/2-(dw*4+dg*3)/2;
-  DK.forEach((k,i)=>{const d=DIFF[k],on=k===ed,x=dx0+i*(dw+dg);uRect(d.col,x,y,dw,40);uRect(on?d.col:UC.dark,x+2,y+2,dw-4,36);uText(d.name,x+dw/2,y+15,on?'#0b0e12':d.col,16,'center');
-    uText(`最高 ${endBest(k)} 波`,x+dw/2,y+31,on?'#0b0e12':UC.muted,11,'center');uHit('ed'+k,x,y,dw,40,()=>{SAVE.endDiff=k;persist();});});
-  y+=52;const d=DIFF[ed];uFrame(c.x+40,y,c.w-80,150,UC.dark);
-  uPara(d.desc.split('。').slice(1).join('。'),c.x+56,y+12,c.w-112,UC.ink,14,20,'center');
+  DK.forEach((k,i)=>{const d=DIFF[k],on=k===ed,x=dx0+i*(dw+dg);uRect(d.col,x,y,dw,40);uRect(on?d.col:UC.dark,x+2,y+2,dw-4,36);if(on){uRect(shade(d.col,.4),x+2,y+2,dw-4,2);uRect(shade(d.col,-.3),x+2,y+36,dw-4,2);}else uRect('rgba(255,255,255,.05)',x+2,y+2,dw-4,1);
+    uDiffBadge(k,x+9,y+9,2);uText(d.name,x+dw/2+15,y+15,on?'#0b0e12':d.col,16,'center');
+    uText(`最高 ${endBest(k)} 波`,x+dw/2+15,y+31,on?'#0b0e12':UC.muted,11,'center');uHit('ed'+k,x,y,dw,40,()=>{SAVE.endDiff=k;persist();});});
+  y+=52;const d=DIFF[ed];uCell(c.x+40,y,c.w-80,150,d.col,false);uDiffBadge(ed,c.x+52,y+12,3);uDiffBadge(ed,c.x+c.w-52-33,y+12,3);
+  uPara(d.desc.split('。').slice(1).join('。'),c.x+100,y+12,c.w-200,UC.ink,14,20,'center');
   uPara('每 5 波出现 Boss，越往后越多；每撑过 3 波挑选一项本局增益。避难所升级和天赋生效，战役的营房、炮塔和增益不带入。失守后按撑过的波数结算芯片，每 15 波另得 1 个天赋点。',c.x+56,y+62,c.w-112,UC.muted,13,19,'center');
   y+=166;const b1=200,b2=140,gap=12,tx=c.x+c.w/2-(b1+b2+gap)/2;
   uBtn('esGo',`开始 · ${d.name}`,tx,y,b1,40,startEndless);uBtn('esBack','返回',tx+b1+gap,y,b2,40,()=>show('menu'),'ghost');
@@ -3323,10 +3337,10 @@ function draw(){
   // 顶栏
   // 金属顶栏：上亮下暗 + 金色描边 + 分组凹槽
   P('rgba(14,18,22,.86)',0,0,W,HUD_H);P('rgba(255,255,255,.05)',0,0,W,1);P('rgba(0,0,0,.25)',0,HUD_H-8,W,6);P('#6a5418',0,HUD_H-3,W,1);P('#05080a',0,HUD_H-2,W,2);
-  for(const gx of [128,344,440,712,1030]){P('#05080a',gx,4,1,HUD_H-8);P('rgba(255,255,255,.07)',gx+1,4,1,HUD_H-8);}
-  txt(G.tut?'新手教学':G.endless?`无尽 ${G.wave} 波`:`第 ${G.L}/${maxLv()} 夜`,10,15,'#e8c040',19);{const d=DF(),bx=G.endless?(G.wave>=10?104:94):G.L>=10?104:94;P('#05080a',bx,6,30,17);P(d.col,bx+1,7,28,15);txt(d.name,bx+15,15,'#0b0e12',12,'center');}
-  P('#05080a',134,9,166,12);P('#141a20',136,11,162,8);P(hpR>.3?'#2a9aa2':'#a02424',136,11,162*hpR,8);P(hpR>.3?'#46e0e8':'#ff3a3a',136,11,162*hpR,5);P('rgba(255,255,255,.35)',136,11,162*hpR,1);
-  for(let k=1;k<10;k++)P('rgba(5,8,10,.55)',136+k*16.2,11,1,8);txt('壁垒',306,15,'#e8c040',14);
+  for(const gx of [142,344,440,712,1030]){P('#05080a',gx,4,1,HUD_H-8);P('rgba(255,255,255,.07)',gx+1,4,1,HUD_H-8);}
+  txt(G.tut?'新手教学':G.endless?`无尽 ${G.wave} 波`:`第 ${G.L}/${maxLv()} 夜`,10,15,'#e8c040',19);{const d=DF(),bx=G.endless?(G.wave>=10?104:94):G.L>=10?104:94;P('#05080a',bx,5,44,19);P('#141a20',bx+1,6,15,17);P(d.col,bx+16,6,27,17);P(shade(d.col,.4),bx+16,6,27,1);uDiffIco(RDIFF(),bx+3,9,1);txt(d.name,bx+29,15,'#0b0e12',12,'center');}
+  P('#05080a',148,9,152,12);P('#141a20',150,11,148,8);P(hpR>.3?'#2a9aa2':'#a02424',150,11,148*hpR,8);P(hpR>.3?'#46e0e8':'#ff3a3a',150,11,148*hpR,5);P('rgba(255,255,255,.35)',150,11,148*hpR,1);
+  for(let k=1;k<10;k++)P('rgba(5,8,10,.55)',150+k*14.8,11,1,8);txt('壁垒',306,15,'#e8c040',14);
   ctx.drawImage(ICON.coin,352,8,14,14);txt(`${G.gold}`,371,15,'#e8c040',19);
   txt(`我军 ${G.units.length}`,450,15,'#46e0e8',16);txt(`敌人 ${G.enemies.length}`,545,15,'#8ef04a',16);txt(`炮塔 ${turCount()}/5`,635,15,'#ffb040',16);
   {// 今夜尸潮剩余：还没出场的 + 场上还活着的，打光即守住这一夜
