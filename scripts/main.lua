@@ -15,6 +15,7 @@ local Atlas = require("pf_atlas")
 local ScreenM = require("pf_screen")
 local Text = require("pf_text")
 local Store = require("pf_store")
+local Embed = require("pf_embed") -- 工程里缺音效文件时，从 scripts/lb_sounds.lua 的内嵌数据加载
 
 local vg = nil
 local screen = nil
@@ -62,6 +63,7 @@ local function getSnd(name)
   local s = sndCache[name]
   if s == nil then
     s = cache:GetResource("Sound", "lbsounds/" .. name .. ".ogg") or false
+    if not s then local ok, e = pcall(Embed.sound, name, log); s = (ok and e) or false end
     if not s and SND_FALLBACK[name] then s = getSnd(SND_FALLBACK[name]) or false end
     sndCache[name] = s
   end

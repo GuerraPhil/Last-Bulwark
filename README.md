@@ -17,6 +17,17 @@
 
 首次进入时，游戏会在加载界面里用代码现场生成全部像素美术（与 HTML 版同一套程序化绘制），并上传为贴图，进度条走完即进入主菜单。
 
+### 音效自动同步（内嵌进 scripts/）
+
+TapTap 工程只会自动同步 `scripts/` 里的 Lua，`assets/` 下的资源要手动上传。为了让改音效不用再手动上传，
+构建时会把 `assets/lbsounds/*.ogg` 全部编码进 `scripts/lb_sounds.lua`（约 1.2 MB，`source/audio/embed_sounds.py` 生成）。
+
+- 游戏优先读取工程里的 `assets/lbsounds/*.ogg`；**找不到某个音效时**才从 `lb_sounds.lua` 解码（`scripts/pf_embed.lua`）。
+- 解码后依次尝试两种加载方式：内存缓冲（`VectorBuffer` + `Sound:LoadOggVorbis`），或写到用户存档目录再读取。
+- 日志会打印结果：`[Embed] 内嵌音效可用，方式: buffer/file`，或 `[Embed] 内嵌音效在此引擎上不可用…`（此时仍需手动上传）。
+- 注意：工程里已经手动上传过的 ogg 会**优先使用**；如果想让内嵌的新版本生效，删掉工程里那个旧 ogg 即可。
+- 字体（`assets/lbfonts/`）没有内嵌，仍需手动上传。
+
 ## 快速试玩（浏览器）
 
 直接用浏览器打开 `html/终焉壁垒 亡潮.html` 即可，不需要联网。它和 UrhoX 版共用同一份 `source/game.js` 和同一套字体，画面、玩法一致；存档保存在浏览器本地。
