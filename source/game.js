@@ -2407,7 +2407,7 @@ function drawSignUI(){
     if(isT&&av)uText('今天',x+dw/2+2,yy+dh+12,UC.gold,13,'center');}
   y+=dh+34;const bw=260;
   uBtn('signGo',av?`签到 · 领取 ${signRew()} 天赋点`:'今日已签到 · 明天再来',c.x+c.w/2-bw-6,y,bw,44,()=>doSign(),av?'alt':'ghost',18,!av);
-  uBtn('signBack','返回',c.x+c.w/2+6,y,bw,44,()=>show(null),'ghost',18);}
+  uBtn('signBack','返回',c.x+c.w/2+6,y,bw,44,()=>show('menu'),'ghost',18);}
 function drawSelectUI(){
   uDim();if(!DIFF[SAVE.diff])SAVE.diff='normal';const ML=maxLv(SAVE.diff);pickL=clamp(pickL,1,Math.min(SAVE.maxL,ML));
   const c=uCard(860,512);let y=c.y+34;uTitle('出征准备',c,y);y+=34;

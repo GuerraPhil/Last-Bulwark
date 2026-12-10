@@ -7496,7 +7496,7 @@ function drawSignUI(self)
         y,
         bw,
         44,
-        function() return show(_G, NULL) end,
+        function() return show(_G, "menu") end,
         "ghost",
         18
     )
