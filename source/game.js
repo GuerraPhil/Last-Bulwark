@@ -1349,11 +1349,15 @@ const bossNames=(L,d)=>{const n={},o=[];for(const t of bossOf(L,d)){if(!n[t]){n[
 // ×0.64（两次各减两成）：同屏数量减少减轻硬件压力（营房出兵间隔同步 ×1.25，难度基本不变）
 // 敌人数量少了，但炮塔和技能伤害没变，相对变强；敌人血量 ×EHP_K 补回来
 const CNT_K=.64,KILL_G=1.5625,EHP_K=1.15;// 击杀金币同步 ×1/0.64，每夜总收入不变
-const waveTotal=(L,dd)=>Math.round(CNT_K*20*Math.pow(1.5,Math.min(L,10)-1)*(1+.1*Math.max(0,L-10))*DR(dd.cnt,L));
+const waveTotal=(L,dd)=>Math.max(6,Math.round(CNT_K*20*Math.pow(1.5,Math.min(L,10)-1)*(1+.1*Math.max(0,L-10))*DR(dd.cnt,L)*ERL(L,'cnt')));
 const DK=['easy','normal','hard','hell'],DF=()=>DIFF[(G&&G.diff)||SAVE.diff]||DIFF.normal;
 const RDIFF=()=>DIFF[(G&&G.diff)||SAVE.diff]?((G&&G.diff)||SAVE.diff):'normal';
 // 前两夜难度效果逐步生效（第 1 夜 50%、第 2 夜 75%、第 3 夜起 100%），避免一开局就卡死
-const DR=(v,L)=>1+(v-1)*Math.min(1,(L+1)/4);
+// 难度系数逐夜加满：第 1 夜 20%、第 2 夜 40%……第 5 夜起 100%（原来第 3 夜就加满，困难/噩梦开局太陡）
+const DR=(v,L)=>v<1?v:1+(v-1)*Math.min(1,L/5);// 简单难度的减弱系数（<1）从第 1 夜就全额生效
+// 前三夜（无尽前三波）专门减压，所有难度都生效，避免新玩家一上来就被劝退
+const EARLY=[null,{cnt:.6,hp:.65,dmg:.6,gold:40},{cnt:.7,hp:.75,dmg:.7,gold:30},{cnt:.85,hp:.88,dmg:.85,gold:20}];
+const ERL=(L,k)=>L>=1&&L<=3?EARLY[L][k]:k==='gold'?0:1;
 // 敌人种类权重（相对值，会归一化）：普通种类权重接近，避免后期被某一种刷屏；精英按难度系数缩放
 const MIXW=L=>{const a=[['rat',Math.max(.55,1.3-L*.06)]],el=DF().elite,lt=Math.min(L,14);
   if(L>=2){a.push(['runner',.42+lt*.012]);a.push(['crawler',.4]);}
@@ -1381,7 +1385,7 @@ function genLevel(L){
 
 // ====== 无尽模式 ======
 // 第 n 波：敌人种类按 n 解锁（同战役夜数），数量线性增长、血量随 G.L=n 成长；每 5 波出现 Boss，越往后越多
-function genWave(n,t0){const ev=[],dd=DF(),total=Math.round(CNT_K*(14+n*5+Math.pow(n,1.3))*DR(dd.cnt,n)),dur=22+Math.min(n,25)*1.2,bursts=Math.max(3,Math.min(7,2+Math.round(n/3)));
+function genWave(n,t0){const ev=[],dd=DF(),total=Math.max(6,Math.round(CNT_K*(14+n*5+Math.pow(n,1.3))*DR(dd.cnt,n)*ERL(n,'cnt'))),dur=22+Math.min(n,25)*1.2,bursts=Math.max(3,Math.min(7,2+Math.round(n/3)));
   for(let w=0;w<bursts;w++){const t=t0+w*(dur/bursts),k=Math.max(1,Math.round(total/bursts*(.6+.8*w/Math.max(1,bursts-1))));
     const mx=mixFor(n);for(let i=0;i<k;i++){const type=pickType(mx);ev.push({t:t+Math.random()*2.5,type,lane:(Math.random()*5)|0});}}
   if(n%5===0){const nb=1+Math.floor(n/15);for(let k=0;k<nb;k++)ev.push({t:t0+6+k*20,type:(n/5+k)%2?'king':'ogre',lane:[2,1,3][k%3]});}
@@ -1497,7 +1501,7 @@ function startLevel(L,keep,endless){
     if(typeof s==='number')return newTur('gun',clamp(s,1,3));return TT[s.k]?newTur(s.k,clamp(s.l|0,1,TUR_MAX_LV)):null;});
   const bought={chick:0,goose:0,rabbit:0,cow:0};
   if(camp&&camp.bought)for(const k in bought)bought[k]=camp.bought[k]|0;
-  G={L,diff:RD,t:0,events:null,evI:0,gold:Math.round((90+30*T('purse'))*dfc.gold)+40*B('gold')+3*GT('g_gold'),fence:fenceMax,fenceMax,
+  G={L,diff:RD,t:0,events:null,evI:0,gold:Math.round((90+30*T('purse'))*dfc.gold)+40*B('gold')+3*GT('g_gold')+(endless?0:ERL(L,'gold')),fence:fenceMax,fenceMax,
      grid,tur,units:[],enemies:[],proj:[],rk:[],ep:[],shells:[],parts:[],rings:[],fx:[],dying:[],timers:[],gfx:[],domes:[],pools:[],spikes:[],
      kills:0,sel:'chick',bought,paused:false,speed:SAVE.opt.fast?2:1,slow:0,turMenu:-1,
      cdP:0,cdS:0,cdA:0,armA:false,planes:[],bombs:[],fires:[],armed:false,info:null,confirm:null,adGold:0,shake:0,flash:0,banter:4,over:false,endT:0,won:false,cheer:false,decals:[],hitFlash:0,statT:0};
@@ -1523,9 +1527,9 @@ function spawnUnit(type,r,tier=1,pw=1){
   if(type==='cow'&&tier>=2){const u=G.units[G.units.length-1];u.art=true;u.ranged=true;u.range=tier===3?175:150;u.atk=(tier===3?2.6:2.4)/(1+.1*B('atk'));}
 }
 function spawnEnemy(ev){
-  const d=ENEMY[ev.type],df=DF(),sc=1+0.15*(G.L-1)+0.1*Math.max(0,G.L-10),hs=sc*DR(df.hp,G.L)*EHP_K;
+  const d=ENEMY[ev.type],df=DF(),sc=1+0.15*(G.L-1)+0.1*Math.max(0,G.L-10),hs=sc*DR(df.hp,G.L)*EHP_K*ERL(G.L,'hp');
   if(!SAVE.seen[ev.type]){SAVE.seen[ev.type]=1;if(ev.type!=='rat')toast(`新敌人：<b>${d.name}</b>（已收录图鉴）`);}
-  const e=Object.assign(mkEnt(ev.type,ev.x||W+18,laneY(ev.lane)+(d.boss?0:rand(-38,38)),-1,d.spd),{hp:d.hp*hs,maxhp:d.hp*hs,dmg:d.dmg*(d.boss?1:sc)*DR(df.dmg,G.L),
+  const e=Object.assign(mkEnt(ev.type,ev.x||W+18,laneY(ev.lane)+(d.boss?0:rand(-38,38)),-1,d.spd),{hp:d.hp*hs,maxhp:d.hp*hs,dmg:d.dmg*(d.boss?1:sc)*DR(df.dmg,G.L)*ERL(G.L,'dmg'),
     spd:d.spd*df.spd*rand(.9,1.1),atk:d.atk,range:d.range,gold:d.gold,fly:!!d.fly,boss:!!d.boss,elite:!!d.elite,armor:d.armor||0,ranged:!!d.ranged,cd:0,rt:0,tgt:null});
   if(!d.boss&&G.L>=2&&Math.random()<df.mut*(1+0.04*(G.L-2))){e.mut=true;e.hp*=3;e.maxhp*=3;e.dmg*=1.8;e.spd*=1.35;e.atk*=.7;e.armor=1-(1-e.armor)*.85;e.gold*=4;
     if(!G.mutSeen){G.mutSeen=true;sfx('mutant');toast('<b>变异丧尸</b>出现！浑身泛绿光，血量、攻击、速度大幅强化');}}
@@ -1678,7 +1682,9 @@ function update(dt){
       continue;}
     if(u.atkT>=0){halt(u);u.atkT+=dt;if(!u.hit&&u.atkT>=A.hit){u.hit=true;unitStrike(u);}if(u.atkT>=A.dur)u.atkT=-1;continue;}
     if(u.rt<=0||!u.tgt||u.tgt.dead){u.rt=.3;u.tgt=nearest(EB,u.x,u.y,u.ranged?180:110,u.air?null:groundOnly);
-      if(!u.tgt){u.rt=.8+Math.random()*.4;u.tgt=nearest(EB,u.x,u.y,340,u.air?null:groundOnly);}}
+      if(!u.tgt){u.rt=.8+Math.random()*.4;u.tgt=nearest(EB,u.x,u.y,340,u.air?null:groundOnly);}
+      // 回防：附近没敌人时，去打正在啃墙的敌人（不限路线和距离），避免墙边漏一只没人管、慢慢把墙啃破
+      if(!u.tgt){let best=null,bx=FENCE_X+WALL_W+70;for(const e of G.enemies){if(e.dead||(e.fly&&!u.air))continue;if(e.x<bx){bx=e.x;best=e;}}u.tgt=best;}}
     const t=u.tgt;
     if(t&&!t.dead){const dx=t.x-u.x,dy=t.y-u.y,d=hyp(dx,dy)||1,reach=u.range+(t.boss?36:9);
       if(d>reach)steer(u,dx,dy+(d>reach*2?u.ofs:u.ofs*.4),u.spd,dt);
