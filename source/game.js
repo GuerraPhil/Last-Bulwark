@@ -15,9 +15,9 @@ const D2R=Math.PI/180;
 
 // ====== 存档 ======
 const KEY='last-bulwark-v1';
-const DEF=()=>({diff:'normal',seeds:0,tal:{},buffs:{},tp:0,gtal:{},endBest:{},maxL:1,camp:null,st:{},ach:{},achC:{},seen:{},opt:{shake:true,fast:false,sfx:true,bgm:true},battle:null});
+const DEF=()=>({diff:'normal',seeds:0,tal:{},buffs:{},tp:0,gtal:{},endBest:{},maxL:1,camp:null,st:{},ach:{},achC:{},seen:{},opt:{shake:true,fast:false,sfx:true,bgm:true},battle:null,sign:{n:0,last:''}});
 let SAVE=DEF();
-try{const s=PF_storeGet(KEY); if(s){const o=JSON.parse(s);SAVE=Object.assign(DEF(),o);SAVE.opt=Object.assign(DEF().opt,o.opt||{});SAVE.st=o.st||{};SAVE.ach=o.ach||{};SAVE.achC=o.achC||Object.assign({},SAVE.ach);SAVE.seen=o.seen||{};if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}}}catch(e){}
+try{const s=PF_storeGet(KEY); if(s){const o=JSON.parse(s);SAVE=Object.assign(DEF(),o);SAVE.opt=Object.assign(DEF().opt,o.opt||{});SAVE.st=o.st||{};SAVE.ach=o.ach||{};SAVE.achC=o.achC||Object.assign({},SAVE.ach);SAVE.seen=o.seen||{};SAVE.sign=Object.assign({n:0,last:''},o.sign||{});if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}}}catch(e){}
 const persist=()=>{PF_storeSet(KEY,JSON.stringify(SAVE));};
 let TUTP=false;
 const T=id=>(id==='pumpkin'&&TUTP)?1:(SAVE.tal[id]||0);
@@ -31,21 +31,21 @@ function bgmTick(){let w='';if(SAVE.opt.bgm!==false){if(G&&(state==='play'||stat
 // ====== 全局天赋（天赋点：每次通关获得，难度越高越多；不受重新开始/新游戏影响；每级幅度很小）======
 const TP_REW={easy:1,normal:2,hard:3,hell:5};
 const GTAL=[
-  {id:'g_chick',name:'拾荒者训练',desc:'拾荒者生命和攻击 +1%',max:20},
-  {id:'g_goose',name:'盾兵训练',desc:'防暴盾兵生命和攻击 +1%',max:20},
-  {id:'g_rabbit',name:'枪手训练',desc:'步枪手生命和攻击 +1%',max:20},
-  {id:'g_cow',name:'战车改装',desc:'改装战车生命和攻击 +1%',max:20},
-  {id:'g_gun',name:'机枪塔校准',desc:'机枪塔伤害 +1.5%',max:20},
-  {id:'g_flame',name:'火焰塔增压',desc:'火焰塔伤害 +1.5%',max:20},
-  {id:'g_tesla',name:'电塔扩容',desc:'电塔伤害 +1.5%',max:20},
-  {id:'g_missile',name:'导弹塔制导',desc:'导弹塔伤害 +1.5%',max:20},
-  {id:'g_prod',name:'征兵效率',desc:'所有营房出兵速度 +1%',max:20},
-  {id:'g_skill',name:'技能威力',desc:'三级兵技能、迫击炮、震爆弹、空袭伤害 +2%',max:20},
-  {id:'g_fence',name:'壁垒加固',desc:'壁垒耐久上限 +1.5%',max:20},
-  {id:'g_gold',name:'物资储备',desc:'每夜开局金币 +3',max:20},
+  {id:'g_chick',name:'拾荒者训练',desc:'拾荒者生命和攻击 +1%',max:50},
+  {id:'g_goose',name:'盾兵训练',desc:'防暴盾兵生命和攻击 +1%',max:50},
+  {id:'g_rabbit',name:'枪手训练',desc:'步枪手生命和攻击 +1%',max:50},
+  {id:'g_cow',name:'战车改装',desc:'改装战车生命和攻击 +1%',max:50},
+  {id:'g_gun',name:'机枪塔校准',desc:'机枪塔伤害 +1.5%',max:50},
+  {id:'g_flame',name:'火焰塔增压',desc:'火焰塔伤害 +1.5%',max:50},
+  {id:'g_tesla',name:'电塔扩容',desc:'电塔伤害 +1.5%',max:50},
+  {id:'g_missile',name:'导弹塔制导',desc:'导弹塔伤害 +1.5%',max:50},
+  {id:'g_prod',name:'征兵效率',desc:'所有营房出兵速度 +1%',max:50},
+  {id:'g_skill',name:'技能威力',desc:'三级兵技能、迫击炮、震爆弹、空袭伤害 +2%',max:50},
+  {id:'g_fence',name:'壁垒加固',desc:'壁垒耐久上限 +1.5%',max:50},
+  {id:'g_gold',name:'物资储备',desc:'每夜开局金币 +3',max:50},
 ];
 const GT=id=>(SAVE.gtal&&SAVE.gtal[id])||0;
-// 天赋升级费用逐级递增：每 5 级多 1 点（1~5 级 1 点、6~10 级 2 点……16~20 级 4 点）
+// 天赋升级费用逐级递增：每 5 级多 1 点（1~5 级 1 点、6~10 级 2 点……46~50 级 10 点）
 const gtCost=r=>1+Math.floor(r/5);
 // 通关天赋点：每个难度首次通关给满额，之后重复通关只给一半（向下取整）
 const tpClear=d=>{const full=TP_REW[d]||2;return SAVE.clr&&SAVE.clr[d]?Math.floor(full/2):full;};
@@ -2198,7 +2198,12 @@ function hideAll(){GUI.screen=null;GUI.press=null;}
 function show(id){GUI.screen=id;GUI.scrollY=0;GUI.press=null;GUI.codexFi=0;GUI.pcw=0;GUI.pch=0;}
 function goMenu(){state='menu';ENDLESS=false;TUTP=false;G=null;drag=null;show('menu');}
 const hasProg=()=>!!(SAVE.battle||SAVE.camp||SAVE.maxL>1||SAVE.seeds>0||Object.keys(SAVE.tal).some(k=>SAVE.tal[k]>0));
-function newGame(){const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
+// ---- 每日签到：每天一次；第 1 次领 1 点天赋点，之后每次多 1 点，7 次一轮（第 8 次又从 1 点开始）。漏签不重置进度
+const todayKey=()=>String(PF_fmtTime(PF_time())).split(' ')[0];// 本地日期（只用来判断是不是同一天）
+const signAvail=()=>SAVE.sign.last!==todayKey();
+const signRew=()=>SAVE.sign.n%7+1;
+function doSign(){if(!signAvail())return;const r=signRew();SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.n++;SAVE.sign.last=todayKey();persist();sfx('coin',.9);sfx('ach',.6);toast(`签到成功：获得天赋点 <b>${r}</b> 点`);}
+function newGame(){const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest','sign'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
 function toast(html){GUI.toastQ.push(html);}
 function tickToast(dt){
   if(GUI.toastT>0){GUI.toastT-=dt;if(GUI.toastT<=0)GUI.toastCur=null;}
@@ -2278,6 +2283,7 @@ const ICO={play:['.#.......','.##......','.###.....','.####....','.#####...','.#
   retry:['...####..','..#....##','.#....###','.#.......','.#.......','.#.......','..#....#.','...####..','.........'],
   ok:['.........','........#','.......##','......##.','#....##..','##..##...','.####....','..##.....','.........'],
   x:['.........','.##...##.','..##.##..','...###...','...###...','..##.##..','.##...##.','.........','.........'],
+  cal:['.#.....#.','#########','#########','#.......#','#.#.#.#.#','#.......#','#.#.#.#.#','#.......#','#########'],
   lock:['..###..','.#...#.','.#...#.','#######','###.###','###.###','#######']};
 function uIco(n,x,y,col,k=1){const P0=ICO[n];if(!P0)return;x=Math.round(x);y=Math.round(y);for(let r=0;r<P0.length;r++){const row=P0[r];for(let c=0;c<row.length;c++)if(row.charAt(c)==='#')uRect(col,x+c*k,y+r*k,k,k);}}
 const BTN_ICO={mResume:'play',mStart:'play',mEndless:'inf',mTut:'book',mCodex:'book',mAch:'medal',mSlots:'disk',mHelp:'q',mSet:'gear',bStart:'play',rNext:'play',rHome:'home',bSelBack:'home',bSelShop:'up',rShop:'up',pResume:'play',pSet:'gear',pSave:'disk',pSlots:'disk',pRestart:'retry',pHome:'home',askY:'ok',askN:'x',adOk:'ok',adNo:'x',esBack:'back'};
@@ -2357,6 +2363,13 @@ function drawMenuUI(){
   PF_letterSpacing(ctx,6);uText('终焉壁垒',c.x+c.w/2+8,y,UC.edge,66,'center');uText('终焉壁垒',c.x+c.w/2+4,y-4,UC.rust,66,'center');uText('终焉壁垒',c.x+c.w/2,y-8,UC.gold,66,'center');
   PF_letterSpacing(ctx,22);uText('亡潮',c.x+c.w/2+11,y+52,UC.leaf,26,'center',2);PF_letterSpacing(ctx,0);
   uRule(c.x+c.w/2,y+70,150);
+  {// 右上角：每日签到（可签到时红点跳动）
+    const av=signAvail(),bw2=58,bh2=56,sx=c.x+c.w-bw2-18,sy=c.y+20,pr2=GUI.press&&GUI.press.key==='mSign'?2:0,bob=av?Math.round(Math.sin(PF_now()/180)*1.5):0;
+    uRect(UC.edge,sx,sy+3,bw2,bh2);uRect(UC.edge,sx,sy+pr2,bw2,bh2);uRect('#2a323a',sx+2,sy+2+pr2,bw2-4,bh2-4);uRect('#4a545e',sx+2,sy+2+pr2,bw2-4,1);uRect('#161b20',sx+2,sy+bh2-4+pr2,bw2-4,2);
+    uIco('cal',sx+bw2/2-8,sy+8+pr2+bob,UC.edge,2);uIco('cal',sx+bw2/2-9,sy+7+pr2+bob,av?UC.gold:'#8a96a0',2);uRect(av?'#c0302a':'#5a646e',sx+bw2/2-7,sy+9+pr2+bob,14,2);
+    uText('签到',sx+bw2/2,sy+bh2-11+pr2,av?UC.gold:UC.muted,13,'center');
+    if(av){const r=3+Math.round((Math.sin(PF_now()/150)+1));uRect(UC.edge,sx+bw2-9-r,sy-3-r,2*r+4,2*r+4);uRect('#ff3a3a',sx+bw2-7-r,sy-1-r,2*r,2*r);uRect('#ffa0a0',sx+bw2-7-r,sy-1-r,2,2);}
+    uHit('mSign',sx,sy,bw2,bh2+3,()=>show('sign'));}
   y+=86;uText('2049 年，灰烬瘟疫烧光了文明。尸潮夜夜冲击荒原上的第七避难所。',c.x+c.w/2,y,UC.muted,14,'center');
   y+=22;const bx=c.x+(c.w-440)/2,bw=215;
   if(pr){const bt=SAVE.battle;uBtn('mResume',bt?`继续战斗 · 第 ${bt.L} 夜`:`继续征程 · 最远第 ${SAVE.maxL} 夜`,bx,y,440,44,()=>{if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;show('select');}},'',22);y+=50;}
@@ -2371,6 +2384,25 @@ function drawMenuUI(){
     uRect(UC.edge,px-10,y-12,tw+20,24);uRect('#10151a',px-9,y-11,tw+18,22);uRect('rgba(0,0,0,.4)',px-9,y-11,tw+18,2);uRect('rgba(255,255,255,.05)',px-9,y+10,tw+18,1);
     uChipIco(px,y-5);uText(s1,px+16,y,UC.muted,14);uTalIco(px+18+w1,y-6);uText(s2,px+34+w1,y,UC.muted,14);}
 }
+function drawSignUI(){
+  uDim();const c=uCard(760,350);let y=c.y+36;uTitle('每日签到',c,y);y+=32;
+  uText(`每天签到一次：第 1 天 1 点天赋点，之后每天多 1 点，第 7 天 7 点，7 天一轮。累计签到 ${SAVE.sign.n} 天`,c.x+c.w/2,y,UC.muted,14,'center');y+=20;
+  const av=signAvail();let cp=SAVE.sign.n%7;if(!av&&cp===0&&SAVE.sign.n>0)cp=7;const today=av?cp:cp-1;
+  const dw=92,dh=146,gap=8,x0=Math.round(c.x+c.w/2-(dw*7+gap*6)/2),t=PF_now()/1000;
+  for(let i=0;i<7;i++){const x=x0+i*(dw+gap),yy=y,got=i<cp,isT=i===today,big=i===6,acc=got?UC.leaf:isT?UC.gold:big?'#ff9a3a':UC.dim;
+    if(isT&&av){const a=.45+.35*Math.sin(t*4);uRect(UC.gold,x-3,yy-3,dw+6,dh+6);uRect(`rgba(5,8,10,${(1-a).toFixed(2)})`,x-3,yy-3,dw+6,dh+6);}
+    uCell(x,yy,dw,dh,acc,false);
+    if(big){uRect('rgba(255,154,58,.08)',x+5,yy+2,dw-7,dh-4);for(let k=0;k<5;k++)uRect('rgba(255,216,74,.35)',x+12+k*16,yy+dh-12,8,2);}
+    uText(`第 ${i+1} 天`,x+dw/2+2,yy+18,got?UC.leaf:isT?UC.gold:UC.ink,15,'center');
+    const k=big?4:3,iw=11*k;uTalIco(Math.round(x+dw/2+2-iw/2),yy+(big?36:42),k);
+    uText(`+${i+1}`,x+dw/2+2,yy+dh-28,got?UC.muted:UC.cyan,big?22:20,'center',2);
+    if(got){ctx.globalAlpha=.55;uRect('#05080a',x+2,yy+2,dw-4,dh-4);ctx.globalAlpha=1;
+      // 绿色“已领”印章
+      const sx=x+dw/2-18,sy=yy+56;uRect(UC.edge,sx-2,sy-2,40,36);uRect('#2a6a1a',sx,sy,36,32);uRect(UC.leaf,sx+2,sy+2,32,28);uRect('#2a6a1a',sx+4,sy+4,28,24);uIco('ok',sx+5,sy+5,UC.leaf,2);uText('已领',x+dw/2+2,yy+dh-28,UC.leaf,15,'center');}
+    if(isT&&av)uText('今天',x+dw/2+2,yy+dh+12,UC.gold,13,'center');}
+  y+=dh+34;const bw=260;
+  uBtn('signGo',av?`签到 · 领取 ${signRew()} 天赋点`:'今日已签到 · 明天再来',c.x+c.w/2-bw-6,y,bw,44,()=>doSign(),av?'alt':'ghost',18,!av);
+  uBtn('signBack','返回',c.x+c.w/2+6,y,bw,44,()=>show(null),'ghost',18);}
 function drawSelectUI(){
   uDim();if(!DIFF[SAVE.diff])SAVE.diff='normal';const ML=maxLv(SAVE.diff);pickL=clamp(pickL,1,Math.min(SAVE.maxL,ML));
   const c=uCard(860,512);let y=c.y+34;uTitle('出征准备',c,y);y+=34;
@@ -2558,7 +2590,7 @@ const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守
   ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）；也可以把营房拖到底栏松手拆除。'],
   ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 5 级）或拆除。'],
   ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤；地毯轰炸选一条航线，轰炸机投下整排炸弹并留下火海。需先在避难所升级里解锁。'],
-  ['尸潮：','顶栏右侧的红条是今夜剩余的丧尸数量（还没出场的加上场上活着的），打光就守住这一夜。'],['跨夜保留：','守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。'],['芯片：','消灭敌人、过关都能拿芯片，用于避难所升级。'],['天赋点：','首次通关各难度（重复通关减半）、无尽模式每撑过 15 波、领取成就都能拿天赋点。天赋等级越高，升级所需点数越多。']];
+  ['每日签到：','主菜单右上角的日历按钮。每天能签到一次：第 1 天领 1 点天赋点，之后每天多 1 点，第 7 天 7 点，7 天一轮。'],['尸潮：','顶栏右侧的红条是今夜剩余的丧尸数量（还没出场的加上场上活着的），打光就守住这一夜。'],['跨夜保留：','守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。'],['芯片：','消灭敌人、过关都能拿芯片，用于避难所升级。'],['天赋点：','首次通关各难度（重复通关减半）、无尽模式每撑过 15 波、领取成就都能拿天赋点。天赋等级越高，升级所需点数越多。']];
 function drawHelpUI(){
   uDim();const c=uCard(820,500);let y=c.y+34;uTitle('玩法说明',c,y);y+=24;
   const vx=c.x+40,vw=c.w-80,vh=c.y+c.h-y-64;
@@ -2642,7 +2674,7 @@ function drawUIInner(dt){
   if(GUI.screen==='codex'){GUI.codexAcc+=dt;if(GUI.codexAcc>=.14){GUI.codexAcc=0;GUI.codexFi++;}}
   const s=GUI.screen;
   if(s==='menu')drawMenuUI();else if(s==='select')drawSelectUI();else if(s==='shop')drawShopUI();else if(s==='result')drawResultUI();else if(s==='buff')drawBuffUI();else if(s==='gtal')drawGtalUI();else if(s==='endsel')drawEndSelUI();else if(s==='ad')drawAdUI(UIDT);else if(s==='adwait')drawAdWaitUI(UIDT);
-  else if(s==='codex')drawCodexUI();else if(s==='ach')drawAchUI();else if(s==='help')drawHelpUI();else if(s==='settings')drawSettingsUI();
+  else if(s==='codex')drawCodexUI();else if(s==='ach')drawAchUI();else if(s==='sign')drawSignUI();else if(s==='help')drawHelpUI();else if(s==='settings')drawSettingsUI();
   else if(s==='pause'&&G)drawPauseUI();else if(s==='slots')drawSlotsUI();
   if(GUI.ask)drawAskUI();
   drawToast();
