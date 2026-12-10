@@ -15,9 +15,9 @@ const D2R=Math.PI/180;
 
 // ====== 存档 ======
 const KEY='last-bulwark-v1';
-const DEF=()=>({diff:'normal',seeds:0,tal:{},buffs:{},tp:0,gtal:{},endBest:{},maxL:1,camp:null,st:{},ach:{},achC:{},seen:{},opt:{shake:true,fast:false,sfx:true,bgm:true},battle:null,sign:{n:0,last:''}});
+const DEF=()=>({diff:'normal',seeds:0,tal:{},buffs:{},tp:0,gtal:{},endBest:{},maxL:1,camp:null,st:{},ach:{},achC:{},seen:{},opt:{shake:true,fast:false,sfx:true,bgm:true},battle:null,sign:{n:0,c:0,last:''}});
 let SAVE=DEF();
-try{const s=PF_storeGet(KEY); if(s){const o=JSON.parse(s);SAVE=Object.assign(DEF(),o);SAVE.opt=Object.assign(DEF().opt,o.opt||{});SAVE.st=o.st||{};SAVE.ach=o.ach||{};SAVE.achC=o.achC||Object.assign({},SAVE.ach);SAVE.seen=o.seen||{};SAVE.sign=Object.assign({n:0,last:''},o.sign||{});if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}}}catch(e){}
+try{const s=PF_storeGet(KEY); if(s){const o=JSON.parse(s);SAVE=Object.assign(DEF(),o);SAVE.opt=Object.assign(DEF().opt,o.opt||{});SAVE.st=o.st||{};SAVE.ach=o.ach||{};SAVE.achC=o.achC||Object.assign({},SAVE.ach);SAVE.seen=o.seen||{};SAVE.sign=Object.assign({n:0,last:''},o.sign||{});if(SAVE.sign.c===undefined)SAVE.sign.c=SAVE.sign.n%7;if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}}}catch(e){}
 const persist=()=>{PF_storeSet(KEY,JSON.stringify(SAVE));};
 let TUTP=false;
 const T=id=>(id==='pumpkin'&&TUTP)?1:(SAVE.tal[id]||0);
@@ -2198,11 +2198,15 @@ function hideAll(){GUI.screen=null;GUI.press=null;}
 function show(id){GUI.screen=id;GUI.scrollY=0;GUI.press=null;GUI.codexFi=0;GUI.pcw=0;GUI.pch=0;}
 function goMenu(){state='menu';ENDLESS=false;TUTP=false;G=null;drag=null;show('menu');}
 const hasProg=()=>!!(SAVE.battle||SAVE.camp||SAVE.maxL>1||SAVE.seeds>0||Object.keys(SAVE.tal).some(k=>SAVE.tal[k]>0));
-// ---- 每日签到：每天一次；第 1 次领 1 点天赋点，之后每次多 1 点，7 次一轮（第 8 次又从 1 点开始）。漏签不重置进度
-const todayKey=()=>String(PF_fmtTime(PF_time())).split(' ')[0];// 本地日期（只用来判断是不是同一天）
+// ---- 每日签到：每天一次；连续签到第 1 天领 1 点天赋点，之后每天多 1 点，7 天一轮（第 8 天又从 1 点开始）。
+// 必须连续：上次签到不是昨天（也不是今天）就算断签，从第 1 天重新开始。n=累计签到天数，c=当前连续天数
+const dayKey=t=>String(PF_fmtTime(t)).split(' ')[0];// 本地日期（只用来比较是不是同一天）
+const todayKey=()=>dayKey(PF_time()),yestKey=()=>dayKey(PF_time()-864e5);
 const signAvail=()=>SAVE.sign.last!==todayKey();
-const signRew=()=>SAVE.sign.n%7+1;
-function doSign(){if(!signAvail())return;const r=signRew();SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.n++;SAVE.sign.last=todayKey();persist();sfx('coin',.9);sfx('ach',.6);toast(`签到成功：获得天赋点 <b>${r}</b> 点`);}
+const signStreak=()=>{const l=SAVE.sign.last;return l&&(l===todayKey()||l===yestKey())?(SAVE.sign.c||0):0;};
+const signBroken=()=>(SAVE.sign.c||0)>0&&signStreak()===0;
+const signRew=()=>signStreak()%7+1;
+function doSign(){if(!signAvail())return;const r=signRew();SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.c=signStreak()+1;SAVE.sign.n++;SAVE.sign.last=todayKey();persist();sfx('coin',.9);sfx('ach',.6);toast(`签到成功：获得天赋点 <b>${r}</b> 点`);}
 function newGame(){const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest','sign'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
 function toast(html){GUI.toastQ.push(html);}
 function tickToast(dt){
@@ -2385,9 +2389,10 @@ function drawMenuUI(){
     uChipIco(px,y-5);uText(s1,px+16,y,UC.muted,14);uTalIco(px+18+w1,y-6);uText(s2,px+34+w1,y,UC.muted,14);}
 }
 function drawSignUI(){
-  uDim();const c=uCard(760,350);let y=c.y+36;uTitle('每日签到',c,y);y+=32;
-  uText(`每天签到一次：第 1 天 1 点天赋点，之后每天多 1 点，第 7 天 7 点，7 天一轮。累计签到 ${SAVE.sign.n} 天`,c.x+c.w/2,y,UC.muted,14,'center');y+=20;
-  const av=signAvail();let cp=SAVE.sign.n%7;if(!av&&cp===0&&SAVE.sign.n>0)cp=7;const today=av?cp:cp-1;
+  uDim();const c=uCard(760,372);let y=c.y+36;uTitle('每日签到',c,y);y+=32;
+  uText('连续签到：第 1 天 1 点天赋点，之后每天多 1 点，第 7 天 7 点，7 天一轮。断签就从第 1 天重新开始。',c.x+c.w/2,y,UC.muted,14,'center');y+=20;
+  const av=signAvail(),stk=signStreak();let cp=stk%7;if(!av&&cp===0&&stk>0)cp=7;
+  uText(signBroken()?'上次断签了，这一轮从第 1 天重新开始':`已连续签到 ${stk} 天　·　累计签到 ${SAVE.sign.n} 天`,c.x+c.w/2,c.y+c.h-24,signBroken()?'#ff8a7a':UC.muted,13,'center');const today=av?cp:cp-1;
   const dw=92,dh=146,gap=8,x0=Math.round(c.x+c.w/2-(dw*7+gap*6)/2),t=PF_now()/1000;
   for(let i=0;i<7;i++){const x=x0+i*(dw+gap),yy=y,got=i<cp,isT=i===today,big=i===6,acc=got?UC.leaf:isT?UC.gold:big?'#ff9a3a':UC.dim;
     if(isT&&av){const a=.45+.35*Math.sin(t*4);uRect(UC.gold,x-3,yy-3,dw+6,dh+6);uRect(`rgba(5,8,10,${(1-a).toFixed(2)})`,x-3,yy-3,dw+6,dh+6);}
@@ -2590,7 +2595,7 @@ const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守
   ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）；也可以把营房拖到底栏松手拆除。'],
   ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 5 级）或拆除。'],
   ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤；地毯轰炸选一条航线，轰炸机投下整排炸弹并留下火海。需先在避难所升级里解锁。'],
-  ['每日签到：','主菜单右上角的日历按钮。每天能签到一次：第 1 天领 1 点天赋点，之后每天多 1 点，第 7 天 7 点，7 天一轮。'],['尸潮：','顶栏右侧的红条是今夜剩余的丧尸数量（还没出场的加上场上活着的），打光就守住这一夜。'],['跨夜保留：','守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。'],['芯片：','消灭敌人、过关都能拿芯片，用于避难所升级。'],['天赋点：','首次通关各难度（重复通关减半）、无尽模式每撑过 15 波、领取成就都能拿天赋点。天赋等级越高，升级所需点数越多。']];
+  ['每日签到：','主菜单右上角的日历按钮。每天能签到一次，必须连续签到：第 1 天领 1 点天赋点，之后每天多 1 点，第 7 天 7 点，7 天一轮；断签就从第 1 天重新开始。'],['尸潮：','顶栏右侧的红条是今夜剩余的丧尸数量（还没出场的加上场上活着的），打光就守住这一夜。'],['跨夜保留：','守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。'],['芯片：','消灭敌人、过关都能拿芯片，用于避难所升级。'],['天赋点：','首次通关各难度（重复通关减半）、无尽模式每撑过 15 波、领取成就都能拿天赋点。天赋等级越高，升级所需点数越多。']];
 function drawHelpUI(){
   uDim();const c=uCard(820,500);let y=c.y+34;uTitle('玩法说明',c,y);y+=24;
   const vx=c.x+40,vw=c.w-80,vh=c.y+c.h-y-64;
