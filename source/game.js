@@ -2252,9 +2252,9 @@ const GEM11=['....OOO....','...OWLMO...','..OWLLMMO..','.OLLLLMMMO.','OLLLLLMMMD
   GEMC={O:'#05080a',W:'#ffffff',L:'#9af6ff',M:'#46e0e8',D:'#1a8a96'};
 function uTalIco(x,y,k=1){x=Math.round(x);y=Math.round(y);for(let r=0;r<11;r++){const row=GEM11[r];for(let c=0;c<11;c++){const ch=row.charAt(c);if(ch!=='.')uRect(GEMC[ch],x+c*k,y+r*k,k,k);}}
   const tw=(PF_now()/700)%3;if(tw<.35){uRect('#ffffff',x+9*k,y,k,k*3);uRect('#ffffff',x+8*k,y+k,k*3,k);}}
-// 难度图标（11×11）：简单=嫩芽，普通=盾牌，困难=骷髅，噩梦=长角的恶魔骷髅（头顶火苗会跳动）
+// 难度图标（11×11）：简单=急救箱，普通=盾牌，困难=骷髅，噩梦=长角的恶魔骷髅（头顶火苗会跳动）
 const DICO={
-  easy:{p:['..OO....OO.','.OLGO..OGGO','OLGGGOOGGgO','OGGGgOGGgO.','.OGggOOgO..','..OOOGOO...','....OGO....','....OGO....','..OOBBBOO..','.OBBbBBbBO.','OOOOOOOOOOO'],c:{O:'#05080a',L:'#d8ffb0',G:'#8ef04a',g:'#3a8a2a',B:'#7a5a32',b:'#4a3418'}},
+  easy:{p:['...OOOOO...','...O...O...','OOOOOOOOOOO','OLLLLLLLLLO','OGGGWWWGGgO','OGGGWWWGGgO','OGWWWWWWWgO','OGGGWWWGGgO','OGGGWWWGGgO','OggggggggdO','OOOOOOOOOOO'],c:{O:'#05080a',L:'#a8e070',G:'#5ab02a',g:'#3a7a1a',d:'#24500e',W:'#ffffff'}},
   normal:{p:['OOOOOOOOOOO','OLLLLCCCCcO','OLCCCCCCCcO','OLCWCCCWCcO','OLCCWCWCCcO','OLCCCWCCCcO','.OCCCCCCcO.','.OCCCCCCcO.','..OCCCCcO..','...OCCcO...','....OOO....'],c:{O:'#05080a',L:'#c0fcff',C:'#46e0e8',c:'#1a8a96',W:'#0b3a40'}},
   hard:{p:['...OOOOO...','..OLLLLKO..','.OLLLLLKKO.','OLLLLLLKKKO','OLOOOLOOOKO','OLOOOLOOOKO','OLLLOOLLKKO','.OLLLLLKKO.','..OLOLOKO..','..OLOLOKO..','...OOOOO...'],c:{O:'#05080a',L:'#ffe0b0',K:'#d88a28'}},
   hell:{p:['OO.......OO','OHO.....OHO','.OHOOOOOHO.','.OLLLLLLKO.','OLOOOLOOOKO','OLOROLOROKO','OLLLOOLLLKO','.OLLLLLLKO.','..OLOLOLO..','..OOOOOOO..','...........'],c:{O:'#05080a',H:'#e8d8c0',L:'#ff9a8a',K:'#c03a2a',R:'#ffd84a'}}};

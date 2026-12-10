@@ -38028,24 +38028,24 @@ GEMC = {
     D = "#1a8a96"
 }
 DICO = {easy = {p = {
-    "..OO....OO.",
-    ".OLGO..OGGO",
-    "OLGGGOOGGgO",
-    "OGGGgOGGgO.",
-    ".OGggOOgO..",
-    "..OOOGOO...",
-    "....OGO....",
-    "....OGO....",
-    "..OOBBBOO..",
-    ".OBBbBBbBO.",
+    "...OOOOO...",
+    "...O...O...",
+    "OOOOOOOOOOO",
+    "OLLLLLLLLLO",
+    "OGGGWWWGGgO",
+    "OGGGWWWGGgO",
+    "OGWWWWWWWgO",
+    "OGGGWWWGGgO",
+    "OGGGWWWGGgO",
+    "OggggggggdO",
     "OOOOOOOOOOO"
 }, c = {
     O = "#05080a",
-    L = "#d8ffb0",
-    G = "#8ef04a",
-    g = "#3a8a2a",
-    B = "#7a5a32",
-    b = "#4a3418"
+    L = "#a8e070",
+    G = "#5ab02a",
+    g = "#3a7a1a",
+    d = "#24500e",
+    W = "#ffffff"
 }}, normal = {p = {
     "OOOOOOOOOOO",
     "OLLLLCCCCcO",
