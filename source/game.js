@@ -2381,7 +2381,7 @@ function drawMenuUI(){
     uIco('cal',sx+bw2/2-8,sy+8+pr2+bob,UC.edge,2);uIco('cal',sx+bw2/2-9,sy+7+pr2+bob,av?UC.gold:'#8a96a0',2);uRect(av?'#c0302a':'#5a646e',sx+bw2/2-7,sy+9+pr2+bob,14,2);
     uText('签到',sx+bw2/2,sy+bh2-11+pr2,av?UC.gold:UC.muted,13,'center');
     if(av){const r=3+Math.round((Math.sin(PF_now()/150)+1));uRect(UC.edge,sx+bw2-9-r,sy-3-r,2*r+4,2*r+4);uRect('#ff3a3a',sx+bw2-7-r,sy-1-r,2*r,2*r);uRect('#ffa0a0',sx+bw2-7-r,sy-1-r,2,2);}
-    uHit('mSign',sx,sy,bw2,bh2+3,()=>show('sign'));}
+    uHit('mSign',sx,sy,bw2,bh2+3,()=>{show('sign');if(signMissed())adPreload();});}// 有漏签可补时提前预加载广告，点补签时少等
   y+=86;uText('2049 年，灰烬瘟疫烧光了文明。尸潮夜夜冲击荒原上的第七避难所。',c.x+c.w/2,y,UC.muted,14,'center');
   y+=22;const bx=c.x+(c.w-440)/2,bw=215;
   if(pr){const bt=SAVE.battle;uBtn('mResume',bt?`继续战斗 · 第 ${bt.L} 夜`:`继续征程 · 最远第 ${SAVE.maxL} 夜`,bx,y,440,44,()=>{if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;show('select');}},'',22);y+=50;}
