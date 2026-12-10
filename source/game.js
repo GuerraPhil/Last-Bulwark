@@ -2636,7 +2636,7 @@ function drawSettingsUI(){
   row('音效','oSfx',SAVE.opt.sfx!==false?'开':'关',()=>{SAVE.opt.sfx=SAVE.opt.sfx===false;persist();});
   row('屏幕震动','oShake',SAVE.opt.shake?'开':'关',()=>{SAVE.opt.shake=!SAVE.opt.shake;persist();});
   row('开局默认两倍速','oFast',SAVE.opt.fast?'开':'关',()=>{SAVE.opt.fast=!SAVE.opt.fast;persist();});
-  if(setFrom!=='pause')row('清空全部进度','oReset','清空',()=>ask('清空进度','清空所有芯片、升级、营房、成就和图鉴记录？此操作无法撤销。','清空',()=>{const opt=SAVE.opt;SAVE=DEF();SAVE.opt=opt;persist();pickL=1;toast('进度已清空');}),'ghost');
+  if(setFrom!=='pause')row('清空全部进度','oReset','清空',()=>ask('清空进度','清空所有芯片、升级、天赋、营房、成就、图鉴、签到记录和 3 个存档槽？会同步清空云端存档，此操作无法撤销。','清空',()=>{const opt=SAVE.opt;SAVE=DEF();SAVE.opt=opt;persist();for(let n=1;n<=3;n++)PF_storeRemove(slotKey(n));pickL=1;toast('进度已清空，现在和新玩家第一次进入一样');}),'ghost');
   uBtn('bSetBack','返回',c.x+c.w/2-60,y+6,120,40,()=>{show(setFrom==='pause'?'pause':'menu');setFrom='menu';});
 }
 function drawPauseUI(){
