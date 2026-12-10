@@ -3,7 +3,16 @@
 -- TapTap cloud (clientCloud / clientScore) with a short debounce, because on the web build
 -- local files live in a memory file system and are lost on refresh.
 local Store = { data = {}, dirty = {}, cloud = nil, syncT = 0, busy = false, ready = false }
-local FILE = "last_bulwark_store.json"
+local FILE_NAME = "last_bulwark_store.json"
+-- 本地存档放在系统给每个用户单独的存档目录里（不在游戏包内）。
+-- 以前用相对路径，存档会写在游戏当前目录；在编辑器里测试时这个文件可能落在工程目录里并被一起打包，
+-- 新玩家第一次启动就会读到开发者的测试存档。接口不可用时才退回相对路径。
+local function storePath()
+  local ok, dir = pcall(function() return fileSystem:GetAppPreferencesDir("LastBulwark", "LastBulwark") end)
+  if ok and type(dir) == "string" and dir ~= "" then return dir .. FILE_NAME end
+  return FILE_NAME
+end
+local FILE = FILE_NAME
 local KEYS = { "last-bulwark-v1", "last-bulwark-v1-slot1", "last-bulwark-v1-slot2", "last-bulwark-v1-slot3" }
 local log = print
 
@@ -37,6 +46,8 @@ end
 
 function Store.init(logger, onDone)
   log = logger or print
+  FILE = storePath()
+  log("[Store] local file: " .. FILE)
   local t = readLocal()
   if t then for k, v in pairs(t) do if type(v) == "string" then Store.data[k] = v end end end
   log("[Store] local keys loaded: " .. tostring(t ~= nil))
