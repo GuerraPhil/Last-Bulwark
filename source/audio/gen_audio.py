@@ -175,29 +175,12 @@ def plane(d=2.6):
     return filt(mix(body * buzz, rumble), 'lp', 1500) * vol
 add('plane', plane(), .85)
 add('whoosh', filt(N(.5), 'band', [300, 2400]) * adsr(.5 * SR, .2, .1, .5, .2) * .8, .55)
-# Boss 来袭警报（第二版）：三声工业警报“嘀—嘟”，每声下面压一记战鼓，最后一声厚重的低音铜管“嗡——”
-def klaxon(f1=620, f2=465, d=.44):
-    h = d / 2; out = []
-    for f in (f1, f2):
-        t = T(h); fv = f * (1 + .006 * np.sin(2 * np.pi * 7 * t))
-        x = osc(fv, h, 'square', .42) * .55 + osc(fv * 2, h, 'saw') * .18
-        out.append(filt(x, 'lp', 2400) * adsr(len(t), .008, .05, .85, .03))
-    return np.concatenate(out)
-def war_drum(d=.7, f0=130, f1=48, v=1.):
-    t = T(d); body = np.sin(2 * np.pi * np.cumsum(gl(f0, f1, d)) / SR) * env(len(t), .002, .32)
-    skin = filt(N(d), 'lp', 900) * env(len(t), .001, .05) * .5
-    return sat((body + skin) * v, 1.6)
-def braam(d=1.7):
-    t = T(d); x = 0
-    for f, g in ((49, 1.), (49.4, .8), (73.5, .55), (98, .35), (147, .18)):
-        x = x + osc(f * (1 + .004 * np.sin(2 * np.pi * .7 * t)), d, 'saw') * g
-    x = sat(x * .5, 2.2)
-    return filt(x, 'lp', 1100) * adsr(len(t), .05, .35, .7, .6)
-add('siren', reverb(mix(
-    at(war_drum(), 0), at(klaxon(), .02),
-    at(war_drum(), .52), at(klaxon(), .54),
-    at(war_drum(), 1.04), at(klaxon(), 1.06),
-    at(war_drum(1.1, 110, 38, 1.3), 1.58), at(boom(.9, 700, 70, 38) * .7, 1.58), at(braam(), 1.6)), .75, .3), .62)
+# Boss 来袭警报（第三版）：两段能量积蓄式的上扬“呜↗ 呜↗”（锯齿波叠低八度与噪声，音调与音量一起往上推）
+def riser(d=1.15, f0=120, f1=900, v0=.1, v1=.9):
+    t = T(d); f = np.interp(t, [0, d], [f0, f1])
+    x = osc(f, d, 'saw') * .4 + osc(f * 1.005, d, 'saw') * .25 + osc(f * .5, d, 'saw') * .2 + N(d) * .15
+    return filt(x, 'lp', 3200) * np.interp(t, [0, d], [v0, v1]) * adsr(len(t), .01, 0, 1, .04)
+add('siren', reverb(mix(at(riser(1.15), 0), at(riser(1.15, 140, 1000), 1.2)), .6, .25), .62)
 # 集束火箭专属：齐射发射音——低沉“咚”的抛射、点火爆裂、拖着尾焰呼啸远去的嘶声
 def rk_salvo():
     d = .75; n = int(d * SR)
