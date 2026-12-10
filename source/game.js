@@ -2165,7 +2165,10 @@ function drawBuffUI(){
   uText(G&&G.endless?'选择一项增益，本局无尽模式内一直生效':'选择一项增益，本轮之后的每一夜都生效',c.x+c.w/2,y,UC.muted,15,'center');y+=26;
   const cw=230,ch=230,gap=20,x0=c.x+c.w/2-(cw*3+gap*2)/2,tt=PF_now()/1000;
   buffOpts.forEach((b,i)=>{const x=x0+i*(cw+gap),n=B(b.id);
-    uFrame(x,y,cw,ch,UC.dark,b.col,2);uRect(b.col,x+2,y+2,cw-4,4);
+    uFrame(x,y,cw,ch,UC.dark,b.col,2);uRect(b.col,x+2,y+2,cw-4,4);uRect(shade(b.col,.45),x+2,y+2,cw-4,1);uRect(shade(b.col,-.45),x+2,y+6,cw-4,1);
+    uRect('rgba(255,255,255,.035)',x+2,y+7,cw-4,80);uCorners(x+6,y+10,cw-12,ch-16,shade(b.col,-.15),12);
+    for(let k=0;k<6;k++)uRect(`rgba(255,255,255,${(.02+k*.004).toFixed(3)})`,x+cw-30+k*4,y+10,2,14-k*2);
+    uRect(UC.edge,x+16,y+112,cw-32,1);uRect(shade(b.col,-.55),x+16,y+113,cw-32,1);uRect(b.col,x+cw/2-3,y+111,7,3);
     const cx=x+cw/2,cy=y+58,pl=.5+.5*Math.sin(tt*3+i);
     for(let r=26;r>16;r-=3){ctx.globalAlpha=.06+.04*pl;ctx.fillStyle=b.col;ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r,cy);ctx.lineTo(cx,cy+r);ctx.lineTo(cx-r,cy);ctx.closePath();ctx.fill();}
     ctx.globalAlpha=1;ctx.fillStyle='#05080a';ctx.beginPath();ctx.moveTo(cx,cy-17);ctx.lineTo(cx+17,cy);ctx.lineTo(cx,cy+17);ctx.lineTo(cx-17,cy);ctx.closePath();ctx.fill();
@@ -2174,7 +2177,7 @@ function drawBuffUI(){
     uText(b.name.charAt(0),cx,cy+1,'#05080a',16,'center');
     uText(b.name,cx,y+102,b.col,20,'center');
     uPara(b.desc,x+16,y+122,cw-32,UC.ink,14,20,'center');
-    for(let k=0;k<b.max;k++){const px=cx-(b.max*12-4)/2+k*12;uRect(UC.edge,px,y+176,8,8);uRect(k<n?b.col:k===n?'#ffffff':UC.inner,px+1,y+177,6,6);}
+    for(let k=0;k<b.max;k++){const px=cx-(b.max*12-4)/2+k*12;uRect(UC.edge,px-1,y+175,10,10);uRect(k<n?shade(b.col,-.35):k===n?'#b8c0c8':'#1a2026',px,y+176,8,8);uRect(k<n?b.col:k===n?'#ffffff':UC.inner,px+1,y+177,6,5);if(k<=n)uRect('rgba(255,255,255,.5)',px+1,y+177,3,1);}
     uText(n?`已有 ${n} 层 → ${n+1} 层`:'新增益',cx,y+198,UC.muted,12,'center');
     uHit('buff'+i,x,y,cw,ch,()=>takeBuff(b));});
   {const fq=1-(PF_now()-BUFF_FX)/350;if(fq>0){ctx.globalAlpha=.5*fq;uRect('#ffffff',x0,y,cw*3+gap*2,ch);ctx.globalAlpha=1;}}
@@ -2218,6 +2221,25 @@ function uCorners(x,y,w,h,col,len=12){uRect(col,x,y,len,2);uRect(col,x,y,2,len);
   uRect(col,x,y+h-2,len,2);uRect(col,x,y+h-len,2,len);uRect(col,x+w-len,y+h-2,len,2);uRect(col,x+w-2,y+h-len,2,len);}
 function uFrame(x,y,w,h,fill,edge=UC.edge,bw=2){uRect(edge,x,y,w,h);uRect(fill,x+bw,y+bw,w-bw*2,h-bw*2);
   if(w>14&&h>14){uRect('rgba(255,255,255,.06)',x+bw,y+bw,w-bw*2,1);uRect('rgba(0,0,0,.28)',x+bw,y+h-bw-1,w-bw*2,1);}}
+// 内容格：深色底 + 左侧色条 + 顶部亮带 + 右上切角 + 右下螺丝；glow=true 时边框呼吸发光（可购买/可领取）
+function uCell(x,y,w,h,accent,glow){x=Math.round(x);y=Math.round(y);w=Math.round(w);
+  if(glow){const a=.35+.3*Math.sin(PF_now()/260);ctx.globalAlpha*=1;uRect(accent,x-2,y-2,w+4,h+4);uRect(UC.edge,x-1,y-1,w+2,h+2);uRect(`rgba(0,0,0,${(1-a).toFixed(2)})`,x-2,y-2,w+4,h+4);}
+  uRect(UC.edge,x,y,w,h);uRect(UC.dark,x+2,y+2,w-4,h-4);
+  uRect('rgba(255,255,255,.045)',x+2,y+2,w-4,Math.min(20,Math.round(h*.32)));uRect('rgba(255,255,255,.08)',x+5,y+2,w-7,1);uRect('rgba(0,0,0,.32)',x+2,y+h-3,w-4,1);
+  uRect(accent,x+2,y+2,3,h-4);uRect(shade(accent,.4),x+2,y+2,3,2);uRect(shade(accent,-.4),x+4,y+2,1,h-4);
+  uRect(UC.edge,x+w-9,y+2,7,2);uRect(UC.edge,x+w-7,y+4,5,2);uRect(UC.edge,x+w-5,y+6,3,2);uRect(shade(accent,-.2),x+w-11,y+2,2,1);uRect(shade(accent,-.2),x+w-3,y+10,1,2);
+  uRect('#262e36',x+w-8,y+h-8,4,4);uRect('#5a646e',x+w-8,y+h-8,2,2);uRect('#0b0e12',x+w-6,y+h-6,1,1);}
+// 凹槽进度条：segs>1 时按等级画分段刻度
+function uBar(x,y,w,h,frac,col,segs){x=Math.round(x);y=Math.round(y);w=Math.round(w);uRect(UC.edge,x,y,w,h);uRect('#12171c',x+1,y+1,w-2,h-2);uRect('rgba(0,0,0,.45)',x+1,y+1,w-2,1);
+  const fw=Math.round((w-2)*clamp(frac,0,1));if(fw>0){uRect(shade(col,-.38),x+1,y+1,fw,h-2);uRect(col,x+1,y+1,fw,Math.max(1,h-3));uRect(shade(col,.5),x+1,y+1,fw,1);}
+  if(segs>1&&segs<=40)for(let k=1;k<segs;k++)uRect('rgba(5,8,10,.75)',x+1+Math.round((w-2)*k/segs),y+1,1,h-2);}
+// 分隔饰线：两段金线 + 中间菱形
+function uRule(cx,y,len){cx=Math.round(cx);y=Math.round(y);for(const sg of [-1,1]){const x0=sg>0?cx+8:cx-8-len;uRect(UC.edge,x0,y-1,len,3);uRect('#8a6a20',x0,y-1,len,1);uRect(UC.gold,x0+(sg>0?0:len-len*.5),y,len*.5,1);}
+  uRect(UC.edge,cx-5,y-5,11,11);uRect(UC.gold,cx-3,y-1,7,3);uRect(UC.gold,cx-1,y-3,3,7);uRect('#fff0b0',cx-1,y-1,1,1);}
+// 芯片图标（货币）与天赋星图标
+function uChipIco(x,y){x=Math.round(x);y=Math.round(y);for(let k=0;k<3;k++){uRect('#c8a040',x+2+k*3,y-1,1,2);uRect('#c8a040',x+2+k*3,y+9,1,2);uRect('#c8a040',x-1,y+2+k*3,2,1);uRect('#c8a040',x+9,y+2+k*3,2,1);}
+  uRect(UC.edge,x,y,10,10);uRect('#2e4a3a',x+1,y+1,8,8);uRect('#4a7a5a',x+1,y+1,8,1);uRect('#8ef04a',x+3,y+3,4,4);uRect('#d8ffb0',x+3,y+3,1,1);}
+function uStarIco(x,y,col=UC.cyan){x=Math.round(x);y=Math.round(y);uRect(UC.edge,x-1,y-1,9,9);for(let r=0;r<7;r++)for(let c=0;c<7;c++)if(STAR7[r][c]==='#')uRect(r<2?'#e8ffff':col,x+c,y+r,1,1);}
 function uWrap(s,size,maxW){return PF_wrapText(s,size,maxW);}
 function uPara(s,x,y,maxW,col,size,lh,align='left'){const ls=uWrap(s,size,maxW);ls.forEach((l,i)=>uText(l,align==='center'?x+maxW/2:x,y+i*lh+lh/2,col,size,align));return ls.length*lh;}
 function uHit(key,x,y,w,h,fn,o){GUI.hits.push(Object.assign({key,x,y,w,h,fn},o||{}));}
@@ -2264,7 +2286,8 @@ function uTitle(s,c,y){if(!s)return;uFont(28);const tw=ctx.measureText(s).width,
     const dx=x0-(sg>0?0:0);uRect(UC.edge,dx-4,y-4,9,9);uRect(UC.gold,dx-3,y-1,7,3);uRect(UC.gold,dx-1,y-3,3,7);uRect('#fff0b0',dx-1,y-1,1,1);
     uRect(UC.gold,x1-(sg>0?2:0),y-3,2,7);}
   uText(s,cx,y,UC.gold,28,'center',3);}
-function uDim(){uRect('rgba(5,6,10,.76)',0,0,W,H);uHit('dim',0,0,W,H,null);}
+function uDim(){uRect('rgba(5,6,10,.74)',0,0,W,H);for(let k=0;k<4;k++){const a=.07,d=18*(k+1);uRect(`rgba(0,0,0,${a})`,0,0,W,d*.6);uRect(`rgba(0,0,0,${a})`,0,H-d*.6,W,d*.6);uRect(`rgba(0,0,0,${a})`,0,0,d,H);uRect(`rgba(0,0,0,${a})`,W-d,0,d,H);}
+  for(let yy=0;yy<H;yy+=4)uRect('rgba(0,0,0,.05)',0,yy,W,1);uHit('dim',0,0,W,H,null);}
 // 可滚动区域：fn(y0) 画内容并返回内容高度
 function uScroll(x,y,w,h,fn){
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
@@ -2287,6 +2310,7 @@ function drawMenuUI(){
   const pr=hasProg(),cw=560,ch=pr?470:420,c=uCard(cw,ch,'rgba(26,32,38,.9)');let y=c.y+60;
   PF_letterSpacing(ctx,6);uText('终焉壁垒',c.x+c.w/2+8,y,UC.edge,66,'center');uText('终焉壁垒',c.x+c.w/2+4,y-4,UC.rust,66,'center');uText('终焉壁垒',c.x+c.w/2,y-8,UC.gold,66,'center');
   PF_letterSpacing(ctx,22);uText('亡潮',c.x+c.w/2+11,y+52,UC.leaf,26,'center',2);PF_letterSpacing(ctx,0);
+  uRule(c.x+c.w/2,y+70,150);
   y+=86;uText('2049 年，灰烬瘟疫烧光了文明。尸潮夜夜冲击荒原上的第七避难所。',c.x+c.w/2,y,UC.muted,14,'center');
   y+=22;const bx=c.x+(c.w-440)/2,bw=215;
   if(pr){const bt=SAVE.battle;uBtn('mResume',bt?`继续战斗 · 第 ${bt.L} 夜`:`继续征程 · 最远第 ${SAVE.maxL} 夜`,bx,y,440,44,()=>{if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;show('select');}},'',22);y+=50;}
@@ -2296,7 +2320,10 @@ function drawMenuUI(){
     ['mHelp','玩法说明','ghost',()=>show('help')],['mSet','设置','ghost',()=>{setFrom='menu';show('settings');}]];
   grid.forEach(([k,l,cl,fn],i)=>uBtn(k,l,bx+(i%2)*(bw+10),y+Math.floor(i/2)*42,bw,36,fn,cl,17));
   y+=134;const done=ACH.filter(achOk).length;
-  uText(`芯片 ${SAVE.seeds} 枚　·　天赋点 ${SAVE.tp||0}　·　成就 ${done}/${ACH.length}　·　最远第 ${SAVE.maxL} 夜`,c.x+c.w/2,y,UC.muted,14,'center');
+  {// 底部信息牌：凹槽底 + 图标
+    const s1=`${SAVE.seeds} 枚　·　`,s2=`天赋点 ${SAVE.tp||0}　·　成就 ${done}/${ACH.length}　·　最远第 ${SAVE.maxL} 夜`;uFont(14);const w1=ctx.measureText(s1).width,w2=ctx.measureText(s2).width,tw=w1+w2+38,px=Math.round(c.x+c.w/2-tw/2);
+    uRect(UC.edge,px-10,y-12,tw+20,24);uRect('#10151a',px-9,y-11,tw+18,22);uRect('rgba(0,0,0,.4)',px-9,y-11,tw+18,2);uRect('rgba(255,255,255,.05)',px-9,y+10,tw+18,1);
+    uChipIco(px,y-5);uText(s1,px+16,y,UC.muted,14);uStarIco(px+18+w1,y-4);uText(s2,px+30+w1,y,UC.muted,14);}
 }
 function drawSelectUI(){
   uDim();if(!DIFF[SAVE.diff])SAVE.diff='normal';const ML=maxLv(SAVE.diff);pickL=clamp(pickL,1,Math.min(SAVE.maxL,ML));
@@ -2327,7 +2354,7 @@ function drawSelectUI(){
   uBtn('bSelBack','返回主菜单',tx+b1+b2+gap*2,y,b3,40,()=>show('menu'),'ghost');
   const n2=campCount(),nt=campTur();uText(`芯片：${SAVE.seeds} 枚`+(n2||nt?`　·　已保留营房 ${n2} 座、炮塔 ${nt} 座`:''),c.x+c.w/2,y+58,UC.muted,14,'center');
 }
-const CATS=[['build','建筑'],['troop','兵员'],['def','防御'],['logi','后勤'],['skill','技能']];
+const CATS=[['build','建筑'],['troop','兵员'],['def','防御'],['logi','后勤'],['skill','技能']],CATC={build:'#e8c040',troop:'#46e0e8',def:'#ffb040',logi:'#8ef04a',skill:'#ff5a4a'};
 let shopCat='build';
 const canBuy=t=>{const r=T(t.id);return r<t.max&&(!t.req||T(t.req)>0)&&SAVE.seeds>=t.cost*(r+1);};
 function drawGtalUI(){
@@ -2335,18 +2362,18 @@ function drawGtalUI(){
   uText(`天赋点：${SAVE.tp||0}　·　首次通关（简单 ${TP_REW.easy} · 普通 ${TP_REW.normal} · 困难 ${TP_REW.hard} · 噩梦 ${TP_REW.hell}，重复通关减半），无尽每 ${END_TP} 波 1 点，成就也能领取`,c.x+c.w/2,y,UC.muted,14,'center');y+=24;
   const cols=4,gap=8,vx=c.x+22,vw=c.w-44,gw=(vw-gap*(cols-1))/cols,gh=84;
   GTAL.forEach((t,i)=>{const x=vx+(i%cols)*(gw+gap),yy=y+Math.floor(i/cols)*(gh+gap),r=GT(t.id),max=r>=t.max,cost=gtCost(r),can=!max&&(SAVE.tp||0)>=cost;
-    ctx.globalAlpha=can||max?1:.6;uFrame(x,yy,gw,gh,UC.dark,max?UC.leaf:UC.edge);
-    uText(t.name,x+10,yy+16,UC.cyan,16);uText(t.desc,x+10,yy+38,UC.muted,12);
-    uRect(UC.edge,x+10,yy+52,gw-20,6);uRect(UC.leaf,x+11,yy+53,(gw-22)*r/t.max,4);
-    uText(max?'已满级':`${r}/${t.max}　升级需 ${cost} 点`,x+10,yy+70,max?UC.leaf:UC.ink,13);ctx.globalAlpha=1;
+    ctx.globalAlpha=can||max?1:.6;uCell(x,yy,gw,gh,max?UC.leaf:can?UC.cyan:UC.dim,can);
+    uText(t.name,x+12,yy+16,UC.cyan,16);uText(t.desc,x+12,yy+38,UC.muted,12);
+    uBar(x+12,yy+50,gw-26,8,r/t.max,max?UC.leaf:UC.cyan,t.max);
+    if(max)uText('已满级',x+12,yy+70,UC.leaf,13);else{uText(`${r}/${t.max}　升级需`,x+12,yy+70,UC.ink,13);uFont(13);const tw=ctx.measureText(`${r}/${t.max}　升级需`).width;uStarIco(x+16+tw,yy+66);uText(`${cost}`,x+28+tw,yy+70,can?UC.cyan:UC.muted,13);}ctx.globalAlpha=1;
     uHit('gt'+t.id,x,yy,gw,gh,()=>{if(!can)return;SAVE.tp=(SAVE.tp||0)-cost;if(!SAVE.gtal)SAVE.gtal={};SAVE.gtal[t.id]=r+1;persist();sfx('upgrade');});});
   uBtn('bGtBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show(backTo));
 }
 function drawShopUI(){
   uDim();const c=uCard(980,520);let y=c.y+34;uTitle('避难所升级',c,y);y+=30;
-  uText(`芯片：${SAVE.seeds} 枚。消灭敌人、过关都能拿芯片。`,c.x+c.w/2,y,UC.muted,14,'center');y+=18;
+  {const s1=`芯片：${SAVE.seeds} 枚。消灭敌人、过关都能拿芯片。`;uFont(14);const tw=ctx.measureText(s1).width;uChipIco(c.x+c.w/2-tw/2-18,y-5);uText(s1,c.x+c.w/2,y,UC.muted,14,'center');}y+=18;
   uFont(16);const tws=CATS.map(([id,nm])=>ctx.measureText(nm).width+30),tot=tws.reduce((a,b)=>a+b,0)+6*(CATS.length-1);let tx=c.x+c.w/2-tot/2;
-  CATS.forEach(([id,nm],i)=>{const on=id===shopCat;uChip('t'+id,nm,tx,y,tws[i],30,()=>{shopCat=id;GUI.scrollY=0;},on,UC.gold,UC.muted);
+  CATS.forEach(([id,nm],i)=>{const on=id===shopCat;uChip('t'+id,nm,tx,y,tws[i],30,()=>{shopCat=id;GUI.scrollY=0;},on,CATC[id],UC.muted);if(!on)uRect(CATC[id],tx+3,y+26,tws[i]-6,1);
     if(TAL.some(t=>t.cat===id&&canBuy(t))){uRect(UC.edge,tx+tws[i]-11,y+3,8,8);uRect(UC.leaf,tx+tws[i]-10,y+4,6,6);}tx+=tws[i]+6;});
   y+=40;
   const vx=c.x+22,vw=c.w-44,vh=c.y+c.h-y-64;
@@ -2356,9 +2383,10 @@ function drawShopUI(){
     let yy=y0;
     list.forEach((t,i)=>{const col=i%cols,row=Math.floor(i/cols);if(col===0&&row>0)yy+=rowH[row-1]+8;
       const x=vx+col*(gw+8),hh=rowH[row],r=T(t.id),max=r>=t.max,cost=t.cost*(r+1),reqOk=!t.req||T(t.req)>0,can=!max&&reqOk&&SAVE.seeds>=cost;
-      ctx.globalAlpha=can||max?1:.55;uFrame(x,yy,gw,hh,UC.dark,max?UC.leaf:UC.edge);
-      uText(t.name,x+10,yy+16,UC.cyan,16);const lh=uPara(t.desc,x+10,yy+28,gw-16,UC.muted,13,17);
-      uText(max?'已满级':!reqOk?`需先解锁${(TAL.find(q=>q.id===t.req)||{name:''}).name.replace('解锁','')}`:`${cost} 芯片　${r}/${t.max}`,x+10,yy+40+lh,max?UC.leaf:UC.ink,13);ctx.globalAlpha=1;
+      ctx.globalAlpha=can||max?1:.55;uCell(x,yy,gw,hh,max?UC.leaf:CATC[t.cat]||UC.gold,can);
+      uText(t.name,x+12,yy+16,UC.cyan,16);const lh=uPara(t.desc,x+12,yy+28,gw-18,UC.muted,13,17);
+      if(max||!reqOk)uText(max?'已满级':`需先解锁${(TAL.find(q=>q.id===t.req)||{name:''}).name.replace('解锁','')}`,x+12,yy+40+lh,max?UC.leaf:UC.ink,13);
+      else{uChipIco(x+12,yy+35+lh);uText(`${cost}`,x+27,yy+40+lh,can?UC.gold:UC.muted,13);if(t.max>1)uBar(x+gw-14-Math.min(90,t.max*9),yy+36+lh,Math.min(90,t.max*9),8,r/t.max,CATC[t.cat]||UC.gold,t.max);else uText(`${r}/${t.max}`,x+gw-14,yy+40+lh,UC.ink,13,'right');}ctx.globalAlpha=1;
       uHit('tal'+t.id,x,yy,gw,hh,()=>{if(!can)return;SAVE.seeds-=cost;SAVE.tal[t.id]=r+1;persist();checkAch();sfx('upgrade');},{scroll:true});});
     return list.length?(yy-y0)+rowH[rowH.length-1]:0;});
   uBtn('bShopBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show(backTo));
@@ -2454,30 +2482,37 @@ function drawAchUI(){
   const vx=c.x+22,vw=c.w-44,vh=c.y+c.h-y-64;
   uScroll(vx,y,vw,vh,y0=>{const gw=(vw-8-6)/2,rh=60;
     ACH.forEach((a,i)=>{const x=vx+(i%2)*(gw+6),yy=y0+Math.floor(i/2)*(rh+6),v=Math.min(a.goal,achVal(a)),ok=achOk(a);
-      uFrame(x,yy,gw,rh,UC.dark,ok?UC.leaf:UC.edge);uFrame(x+10,yy+14,30,30,ok?UC.leaf:'#262d34');uText(ok?'✓':'?',x+25,yy+29,ok?'#0b0e12':UC.dim,18,'center');
+      const cl=ok&&!SAVE.achC[a.id];uCell(x,yy,gw,rh,ok?UC.leaf:UC.dim,cl);
+      {// 奖章：两条绶带 + 像素圆章，达成后变金色
+        const mx=x+25,my=yy+33,mc=ok?UC.gold:'#3a424a',md=ok?'#8a6a18':'#20262c',ml=ok?'#fff0a0':'#56606a';
+        uRect(UC.edge,mx-9,yy+5,8,16);uRect(UC.edge,mx+1,yy+5,8,16);uRect(ok?'#c0302a':'#2a3036',mx-8,yy+6,6,14);uRect(ok?'#2a6ac0':'#2a3036',mx+2,yy+6,6,14);
+        uRect(ok?'#ff6a5a':'#343c44',mx-7,yy+6,1,14);uRect(ok?'#6aa0ff':'#343c44',mx+3,yy+6,1,14);
+        const disc=(r,col)=>{for(let d=-r;d<=r;d++){const hw=Math.round(Math.sqrt(r*r-d*d+.5));uRect(col,mx-hw,my+d,hw*2,1);}};
+        disc(10,UC.edge);disc(9,md);disc(8,mc);uRect(ml,mx-5,my-6,4,1);uRect(ml,mx-6,my-5,1,3);disc(5,md);disc(4,shade(mc,ok?.15:0));
+        uText(ok?'✓':'?',mx,my+1,ok?'#5a3a08':UC.dim,11,'center');}
       uText(a.name,x+50,yy+15,UC.ink,16);uText(a.desc,x+50,yy+33,UC.muted,12);
-      const bw=gw-150;uRect(UC.edge,x+50,yy+44,bw,8);uRect('#262d34',x+51,yy+45,bw-2,6);uRect(ok?UC.leaf:UC.cyan,x+51,yy+45,(bw-2)*v/a.goal,6);
+      const bw=gw-150;uBar(x+50,yy+44,bw,8,v/a.goal,ok?UC.leaf:UC.cyan,a.goal<=12?a.goal:0);
       if(ok&&!SAVE.achC[a.id])uBtn('achC_'+a.id,`领取 +${a.rew}`,x+gw-98,yy+14,88,32,()=>achClaim([a]),'alt',15);
-      else{uText(ok?'已领取':`${v}/${a.goal}`,x+gw-10,yy+20,UC.gold,13,'right');uText(`+${a.rew} 天赋点`,x+gw-10,yy+38,UC.cyan,13,'right');}});
+      else{uText(ok?'已领取':`${v}/${a.goal}`,x+gw-14,yy+20,UC.gold,13,'right');uText(`+${a.rew}`,x+gw-14,yy+38,UC.cyan,13,'right');uFont(13);uStarIco(x+gw-26-ctx.measureText(`+${a.rew}`).width,yy+34);}});
     return Math.ceil(ACH.length/2)*(rh+6);});
   if(un.length){uBtn('bAchAll',`全部领取（+${un.reduce((s,a)=>s+a.rew,0)} 天赋点）`,c.x+c.w/2-200,c.y+c.h-54,260,40,()=>achClaim(achUnclaimed()),'alt',17);uBtn('bAchBack','返回',c.x+c.w/2+80,c.y+c.h-54,120,40,()=>show('menu'));}
   else uBtn('bAchBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
 const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 15 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['广告奖励：','建造时金币不够，可以在确认窗或炮塔菜单里看广告领取金币（每夜最多 3 次）；每夜结算的三选一增益，看广告可以三项全部拿走。'],['建造营房：','在底栏选好营房种类，点一块空地基会弹出确认窗，显示造价和出兵速度，点「确认建造」才会建造。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 5 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。4 级营房（合并时付 2300 金币）出的兵属性 +50%，5 级（付 3780 金币）再加出兵速度 +50%。'],['炮塔升级：','点炮塔可升级，最高 5 级。4 级射程 +50%，5 级攻击 +50%，造型保持 3 级的样子，靠右上角的金星区分。'],
   ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）；也可以把营房拖到底栏松手拆除。'],
-  ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 3 级）或拆除。'],
+  ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 5 级）或拆除。'],
   ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤；地毯轰炸选一条航线，轰炸机投下整排炸弹并留下火海。需先在避难所升级里解锁。'],
   ['尸潮：','顶栏右侧的红条是今夜剩余的丧尸数量（还没出场的加上场上活着的），打光就守住这一夜。'],['跨夜保留：','守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。'],['芯片：','消灭敌人、过关都能拿芯片，用于避难所升级。'],['天赋点：','首次通关各难度（重复通关减半）、无尽模式每撑过 15 波、领取成就都能拿天赋点。天赋等级越高，升级所需点数越多。']];
 function drawHelpUI(){
   uDim();const c=uCard(820,500);let y=c.y+34;uTitle('玩法说明',c,y);y+=24;
   const vx=c.x+40,vw=c.w-80,vh=c.y+c.h-y-64;
-  uScroll(vx,y,vw,vh,y0=>{let yy=y0+4;for(const [b,t] of HELP){uRect(UC.ink,vx+4,yy+10,4,4);yy+=PF_drawRich(ctx,[[b,UC.gold],[t,UC.ink]],vx+16,yy,vw-24,15,24)+6;}return yy-y0;});
+  uScroll(vx,y,vw,vh,y0=>{let yy=y0+4;for(const [b,t] of HELP){uRect(UC.edge,vx+2,yy+8,8,8);uRect(UC.gold,vx+3,yy+10,6,4);uRect(UC.gold,vx+5,yy+9,2,6);uRect('#fff0b0',vx+5,yy+10,1,1);yy+=PF_drawRich(ctx,[[b,UC.gold],[t,UC.ink]],vx+16,yy,vw-24,15,24)+6;}return yy-y0;});
   uBtn('bHelpBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
 let setFrom='menu';
 function drawSettingsUI(){
   uDim();const c=uCard(460,setFrom==='pause'?352:404);let y=c.y+34;uTitle('设置',c,y);y+=28;
-  const row=(label,key,btnLabel,fn,cls)=>{const x=c.x+40,w=c.w-80;uFrame(x,y,w,44,UC.dark);uText(label,x+12,y+22,UC.ink,16);uBtn(key,btnLabel,x+w-84,y+6,74,30,fn,cls,15);y+=52;};
+  const row=(label,key,btnLabel,fn,cls)=>{const x=c.x+40,w=c.w-80;uCell(x,y,w,44,cls==='ghost'?'#c0302a':UC.gold,false);uText(label,x+14,y+22,UC.ink,16);uBtn(key,btnLabel,x+w-84,y+6,74,30,fn,cls,15);y+=52;};
   row('背景音乐','oBgm',SAVE.opt.bgm!==false?'开':'关',()=>{SAVE.opt.bgm=SAVE.opt.bgm===false;persist();});
   row('音效','oSfx',SAVE.opt.sfx!==false?'开':'关',()=>{SAVE.opt.sfx=SAVE.opt.sfx===false;persist();});
   row('屏幕震动','oShake',SAVE.opt.shake?'开':'关',()=>{SAVE.opt.shake=!SAVE.opt.shake;persist();});
@@ -2687,7 +2722,7 @@ function drawInfo(){if(!infoValid())return;const m=infoRect(),I=G.info;
     L.forEach((l,j)=>{const y=m.y+48+j*36,tier=l[0],st=unitStat(b.type,tier,HUT_PW(b.lvl)),iv=d.every*l[1]/ps,q=Math.min(1,b.tm?b.tm[j]/iv:0);
       P('#11161b',m.x+8,y,m.w-16,32);P(TIERC[tier-1],m.x+8,y,3,32);
       txt(`${tier} 阶${d.cn}`,m.x+18,y+9,TIERC[tier-1],14);txt(`每 ${iv.toFixed(1)} 秒出 ${l[2]} 个`,m.x+120,y+9,'#e6eef0',13);
-      txt(`生命 ${st.hp.toFixed(1)} · 攻击 ${st.dmg.toFixed(1)}`,m.x+18,y+24,'#8a96a0',12);P('#2a3036',m.x+200,y+21,m.w-216,4);P(TIERC[tier-1],m.x+200,y+21,(m.w-216)*q,4);});}
+      txt(`生命 ${st.hp.toFixed(1)} · 攻击 ${st.dmg.toFixed(1)}`,m.x+18,y+24,'#8a96a0',12);uBar(m.x+200,y+19,m.w-216,7,q,TIERC[tier-1],0);});}
   else{const tu=G.tur[I.i],st=tuStats(tu);P('#05080a',m.x-8,laneY(I.i)-4,8,8);
     txt(`${TT[tu.k].name} · ${tu.lvl} 级`,m.x+10,m.y+15,'#e8c040',16);if(tu.lvl<TUR_MAX_LV)txt(tu.lvl===3?'下一级：射程 +50%':tu.lvl===4?'下一级：攻击 +50%':'',m.x+150,m.y+15,'#8a96a0',12);
     st.forEach((s,j)=>txt(s,m.x+10+(j%2)*146,m.y+38+Math.floor(j/2)*20,j<2?'#e6eef0':'#8a96a0',13));}
