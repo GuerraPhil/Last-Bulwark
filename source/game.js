@@ -1342,8 +1342,9 @@ const DIFF={
   hell:{mut:0.09,name:'噩梦',col:'#ff5a4a',hp:1.6,dmg:1.4,cnt:1.5,spd:1.12,elite:2.4,gold:.9,kg:.75,fence:.75,rew:1.8,desc:'共 20 夜。尸潮铺天盖地、更快更狠，精英成群，城墙更薄、金币更少。芯片奖励 ×1.8。'}};
 const LVN={easy:10,normal:12,hard:15,hell:20},maxLv=d=>LVN[d||(G&&G.diff)||SAVE.diff]||12;
 // 各难度的 Boss 夜与出场名单：简单只来一只；困难、噩梦会来多只
-const BOSSES={easy:{10:['king']},normal:{10:['king'],12:['ogre']},hard:{10:['king','king'],12:['ogre'],15:['ogre','king']},hell:{10:['king','ogre'],12:['ogre','ogre'],15:['ogre','king'],18:['king','king','ogre'],20:['ogre','king','ogre']}};
-const bossOf=(L,d)=>((BOSSES[d||(G&&G.diff)||SAVE.diff]||BOSSES.normal)[L]||[]).slice();
+// 每个难度的 Boss 夜：[夜数, Boss 列表]（用数组而不是 {10:...}：Lua 运行层会把数字下标 +1，导致 Boss 提前一夜出现）
+const BOSSES={easy:[[10,['king']]],normal:[[10,['king']],[12,['ogre']]],hard:[[10,['king','king']],[12,['ogre']],[15,['ogre','king']]],hell:[[10,['king','ogre']],[12,['ogre','ogre']],[15,['ogre','king']],[18,['king','king','ogre']],[20,['ogre','king','ogre']]]};
+const bossOf=(L,d)=>{const arr=BOSSES[d||(G&&G.diff)||SAVE.diff]||BOSSES.normal;for(const e of arr)if(e[0]===L)return e[1].slice();return [];};
 const isBossL=(L,d)=>bossOf(L,d).length>0;
 const bossNames=(L,d)=>{const n={},o=[];for(const t of bossOf(L,d)){if(!n[t]){n[t]=0;o.push(t);}n[t]++;}return o.map(t=>ENEMY[t].name+(n[t]>1?` ×${n[t]}`:'')).join('、');};
 // ×0.64（两次各减两成）：同屏数量减少减轻硬件压力（营房出兵间隔同步 ×1.25，难度基本不变）
@@ -1512,7 +1513,8 @@ function startLevel(L,keep,endless){
 const costOf=t=>Math.round(UNIT[t].cost*Math.pow(1.35,G.bought[t])*Math.pow(.92,B('cheap'))*(1-.04*T('ration')));
 // 4 级：产出与 3 级相同，兵种属性 +50%；5 级：在 4 级基础上出兵速度 +50%（间隔 ÷1.5）
 const PROD=[[[1,1,1]],[[1,1/1.6,1],[2,1.4,1]],[[1,.5,1],[2,1/1.2,1],[3,1.2,1]],[[1,.5,1],[2,1/1.2,1],[3,1.2,1]],[[1,.5/1.5,1],[2,1/1.8,1],[3,.8,1]]],TIERC=['#c4ccd4','#46e0e8','#e8c040'];
-const HUT_MAX=5,HUT_PW=l=>l>=4?1.5:1,MERGE_FEE={4:480,5:840};// 合并成 4 级 / 5 级要额外付的金币（合并到 2、3 级免费）
+const HUT_MAX=5,HUT_PW=l=>l>=4?1.5:1,mergeFee=l=>l===4?480:l===5?840:0;// 合并成 4 级 / 5 级要额外付的金币，合并到 2、3 级免费
+// 注意：不要用数字当键的对象（如 {4:480}）——Lua 运行层会把数字下标 +1，查表会错位
 const outCount=b=>(1+(b.type==='chick'?T('brood'):0))*(1<<(b.lvl-1));
 
 
@@ -2800,7 +2802,7 @@ function gameUp(p){
     burst(GX[f.c]+27,rowY(f.r)+9,'#ff5a4a',14,70);sfx('demolish');sfx('coin',.6);return;}
   const to=cellAt(p); if(!moved){G.info={k:'hut',r:f.r,c:f.c};return;} if(!to||(to.r===f.r&&to.c===f.c))return;
   const b=G.grid[to.r][to.c];
-  if(b&&b.type===a.type&&b.lvl===a.lvl&&a.lvl<HUT_MAX){const fee=MERGE_FEE[a.lvl+1]||0;
+  if(b&&b.type===a.type&&b.lvl===a.lvl&&a.lvl<HUT_MAX){const fee=mergeFee(a.lvl+1);
     if(fee&&G.gold<fee){sfx('deny');toast(`合并成 ${a.lvl+1} 级营房需要 <b>${fee}</b> 金币`);return;}G.gold-=fee;b.lvl++;b.pulse=.4;G.grid[f.r][f.c]=null;burst(GX[to.c]+27,rowY(to.r),'#46e0e8',18,80);sfx('merge');}
   else{G.grid[to.r][to.c]=a;G.grid[f.r][f.c]=b;}
 }
@@ -2835,7 +2837,7 @@ function drawInfo(){if(!infoValid())return;const m=infoRect(),I=G.info;
   P('#e8c040',m.x,m.y,m.w,2);P('#6a5418',m.x,m.y+2,m.w,1);
   for(const [rx,ry] of [[m.x+6,m.y+m.h-9],[m.x+m.w-8,m.y+m.h-9]]){P('#05080a',rx-1,ry-1,4,4);P('#6a747e',rx,ry,2,2);P('#c8d0d8',rx,ry,1,1);}
   if(I.k==='hut'){const b=G.grid[I.r][I.c],d=UNIT[b.type],L=PROD[b.lvl-1],ps=prodSpd();P('#05080a',m.x-8,CY(I.r)+23,8,8);
-    txt(`${d.name} · ${b.lvl} 级`,m.x+10,m.y+15,'#e8c040',16);txt(b.lvl>=HUT_MAX?'已满级（属性 +50%，出兵 +50%）':b.lvl>=3?`再合并一座同级营房升 ${b.lvl+1} 级：需 ${MERGE_FEE[b.lvl+1]} 金币，${b.lvl+1===4?'兵种属性 +50%':'出兵速度 +50%'}${b.lvl===4?'（已有属性 +50%）':''}`:'拖到同类同级营房上可合并升级（免费）',m.x+10,m.y+33,b.lvl>=3&&b.lvl<HUT_MAX&&G.gold<MERGE_FEE[b.lvl+1]?'#c0705a':'#8a96a0',12);
+    txt(`${d.name} · ${b.lvl} 级`,m.x+10,m.y+15,'#e8c040',16);txt(b.lvl>=HUT_MAX?'已满级（属性 +50%，出兵 +50%）':b.lvl>=3?`再合并一座同级营房升 ${b.lvl+1} 级：需 ${mergeFee(b.lvl+1)} 金币，${b.lvl+1===4?'兵种属性 +50%':'出兵速度 +50%'}${b.lvl===4?'（已有属性 +50%）':''}`:'拖到同类同级营房上可合并升级（免费）',m.x+10,m.y+33,b.lvl>=3&&b.lvl<HUT_MAX&&G.gold<mergeFee(b.lvl+1)?'#c0705a':'#8a96a0',12);
     L.forEach((l,j)=>{const y=m.y+48+j*36,tier=l[0],st=unitStat(b.type,tier,HUT_PW(b.lvl)),iv=d.every*l[1]/ps,q=Math.min(1,b.tm?b.tm[j]/iv:0);
       P('#11161b',m.x+8,y,m.w-16,32);P(TIERC[tier-1],m.x+8,y,3,32);
       txt(`${tier} 阶${d.cn}`,m.x+18,y+9,TIERC[tier-1],14);txt(`每 ${iv.toFixed(1)} 秒出 ${l[2]} 个`,m.x+120,y+9,'#e6eef0',13);
@@ -3380,7 +3382,7 @@ function draw(){
   if(drag&&drag.moved){const b=G.grid[drag.from.r][drag.from.c];
     if(b){const del=drag.y>=BAR_T-2;ctx.globalAlpha=.8;drawHut(drag.x-27,drag.y-27,b.type,Math.min(b.lvl,3),0);ctx.globalAlpha=1;
       if(del){P('rgba(255,58,58,.25)',0,BAR_T,W,H-BAR_T);txt(`松手拆除，返还 ${refundOf(b)} 金币`,drag.x,drag.y-28,'#ff5a4a',14,'center');}
-      else{const to=cellAt(drag);if(to){const o=G.grid[to.r][to.c],ok=o&&o.type===b.type&&o.lvl===b.lvl&&b.lvl<HUT_MAX&&G.gold>=(MERGE_FEE[b.lvl+1]||0);
+      else{const to=cellAt(drag);if(to){const o=G.grid[to.r][to.c],ok=o&&o.type===b.type&&o.lvl===b.lvl&&b.lvl<HUT_MAX&&G.gold>=mergeFee(b.lvl+1);
         P(ok?'rgba(142,240,74,.45)':'rgba(255,255,255,.18)',GX[to.c],CY(to.r),CS,CS);if(ok)txt('合并',GX[to.c]+27,CY(to.r)-10,'#8ef04a',13,'center');}}}}
   gpuFlush(0,false);ctx.setTransform(S,0,0,S,OX,OY);
   const king=G.enemies.find(e=>e.boss);
