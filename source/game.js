@@ -1356,8 +1356,9 @@ const RDIFF=()=>DIFF[(G&&G.diff)||SAVE.diff]?((G&&G.diff)||SAVE.diff):'normal';
 // 难度系数逐夜加满：第 1 夜 20%、第 2 夜 40%……第 5 夜起 100%（原来第 3 夜就加满，困难/噩梦开局太陡）
 const DR=(v,L)=>v<1?v:1+(v-1)*Math.min(1,L/5);// 简单难度的减弱系数（<1）从第 1 夜就全额生效
 // 前三夜（无尽前三波）专门减压，所有难度都生效，避免新玩家一上来就被劝退
-const EARLY=[null,{cnt:.6,hp:.65,dmg:.6,gold:40},{cnt:.7,hp:.75,dmg:.7,gold:30},{cnt:.85,hp:.88,dmg:.85,gold:20}];
-const ERL=(L,k)=>L>=1&&L<=3?EARLY[L][k]:k==='gold'?0:1;
+const EARLY1={cnt:.6,hp:.65,dmg:.6,gold:40},EARLY2={cnt:.7,hp:.75,dmg:.7,gold:30},EARLY3={cnt:.85,hp:.88,dmg:.85,gold:20};
+// 按夜数直接判断（不用数字下标：Lua 运行层会把数字下标 +1）
+const ERL=(L,k)=>{const e=L===1?EARLY1:L===2?EARLY2:L===3?EARLY3:null;return e?e[k]:k==='gold'?0:1;};
 // 敌人种类权重（相对值，会归一化）：普通种类权重接近，避免后期被某一种刷屏；精英按难度系数缩放
 const MIXW=L=>{const a=[['rat',Math.max(.55,1.3-L*.06)]],el=DF().elite,lt=Math.min(L,14);
   if(L>=2){a.push(['runner',.42+lt*.012]);a.push(['crawler',.4]);}
