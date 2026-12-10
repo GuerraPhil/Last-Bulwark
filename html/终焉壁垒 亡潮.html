@@ -2579,7 +2579,7 @@ function drawSelectUI(){
   uBtn('bSelBack','返回主菜单',tx+b1+b2+gap*2,y,b3,40,()=>show('menu'),'ghost');
   const n2=campCount(),nt=campTur();uText(`芯片：${SAVE.seeds} 枚`+(n2||nt?`　·　已保留营房 ${n2} 座、炮塔 ${nt} 座`:''),c.x+c.w/2,y+58,UC.muted,14,'center');
 }
-const CATS=[['build','建筑'],['troop','兵员'],['def','防御'],['logi','后勤'],['skill','技能']],CATC={build:'#e8c040',troop:'#46e0e8',def:'#ffb040',logi:'#8ef04a',skill:'#ff5a4a'};
+const CATS=[['build','建筑'],['troop','兵员'],['def','防御'],['logi','后勤'],['skill','技能']],CATC={build:'#46e0e8',troop:'#46e0e8',def:'#46e0e8',logi:'#46e0e8',skill:'#46e0e8'};// 各分类统一用兵员栏的青蓝色
 let shopCat='build';
 const canBuy=t=>{const r=T(t.id);return r<t.max&&(!t.req||T(t.req)>0)&&SAVE.seeds>=t.cost*(r+1);};
 function drawGtalUI(){
@@ -2608,10 +2608,10 @@ function drawShopUI(){
     let yy=y0;
     list.forEach((t,i)=>{const col=i%cols,row=Math.floor(i/cols);if(col===0&&row>0)yy+=rowH[row-1]+8;
       const x=vx+col*(gw+8),hh=rowH[row],r=T(t.id),max=r>=t.max,cost=t.cost*(r+1),reqOk=!t.req||T(t.req)>0,can=!max&&reqOk&&SAVE.seeds>=cost;
-      ctx.globalAlpha=can||max?1:.55;uCell(x,yy,gw,hh,max?UC.leaf:CATC[t.cat]||UC.gold,can);
+      ctx.globalAlpha=can||max?1:.55;uCell(x,yy,gw,hh,CATC[t.cat]||UC.cyan,can);
       uText(t.name,x+12,yy+16,UC.cyan,16);const lh=uPara(t.desc,x+12,yy+28,gw-18,UC.muted,13,17);
       if(max||!reqOk)uText(max?'已满级':`需先解锁${(TAL.find(q=>q.id===t.req)||{name:''}).name.replace('解锁','')}`,x+12,yy+40+lh,max?UC.leaf:UC.ink,13);
-      else{uChipIco(x+12,yy+35+lh);uText(`${cost}`,x+27,yy+40+lh,can?UC.gold:UC.muted,13);if(t.max>1)uBar(x+gw-14-Math.min(90,t.max*9),yy+36+lh,Math.min(90,t.max*9),8,r/t.max,CATC[t.cat]||UC.gold,t.max);else uText(`${r}/${t.max}`,x+gw-14,yy+40+lh,UC.ink,13,'right');}ctx.globalAlpha=1;
+      else{uChipIco(x+12,yy+35+lh);uText(`${cost}`,x+27,yy+40+lh,can?UC.cyan:UC.muted,13);if(t.max>1)uBar(x+gw-14-Math.min(90,t.max*9),yy+36+lh,Math.min(90,t.max*9),8,r/t.max,CATC[t.cat]||UC.gold,t.max);else uText(`${r}/${t.max}`,x+gw-14,yy+40+lh,UC.ink,13,'right');}ctx.globalAlpha=1;
       uHit('tal'+t.id,x,yy,gw,hh,()=>{if(!can)return;SAVE.seeds-=cost;SAVE.tal[t.id]=r+1;persist();checkAch();sfx('upgrade');},{scroll:true});});
     return list.length?(yy-y0)+rowH[rowH.length-1]:0;});
   uBtn('bShopBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show(backTo));
