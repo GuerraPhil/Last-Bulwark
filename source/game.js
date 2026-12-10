@@ -2206,6 +2206,14 @@ const signAvail=()=>SAVE.sign.last!==todayKey();
 const signStreak=()=>{const l=SAVE.sign.last;return l&&(l===todayKey()||l===yestKey())?(SAVE.sign.c||0):0;};
 const signBroken=()=>(SAVE.sign.c||0)>0&&signStreak()===0;
 const signRew=()=>signStreak()%7+1;
+// 距上次签到过了几天（1=昨天签过；超过 8 天或从没签过记 99）
+const signGap=()=>{const l=SAVE.sign.last;if(!l)return 99;for(let k=0;k<=8;k++)if(dayKey(PF_time()-k*864e5)===l)return k;return 99;};
+// 补签：今天还没签、之前有连续记录、漏签不超过 6 天时，每看一次广告补上最早漏掉的那一天（照常发那天的天赋点，连续天数 +1）
+const SIGN_FIX_MAX=6;
+const signMissed=()=>{const g=signGap();return signAvail()&&(SAVE.sign.c||0)>0&&g>=2&&g-1<=SIGN_FIX_MAX?g-1:0;};
+function doSignFix(){if(!signMissed())return;showAd('signfix',()=>{const m=signMissed();if(!m)return;const g=m+1,r=(SAVE.sign.c||0)%7+1;
+  SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.c=(SAVE.sign.c||0)+1;SAVE.sign.n++;SAVE.sign.last=dayKey(PF_time()-(g-1)*864e5);persist();
+  toast(m>1?`补签成功：+${r} 天赋点，还漏 ${m-1} 天`:`补签成功：+${r} 天赋点，连续签到已接上`);});}
 function doSign(){if(!signAvail())return;const r=signRew();SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.c=signStreak()+1;SAVE.sign.n++;SAVE.sign.last=todayKey();persist();sfx('coin',.9);sfx('ach',.6);toast(`签到成功：获得天赋点 <b>${r}</b> 点`);}
 function newGame(){const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest','sign'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
 function toast(html){GUI.toastQ.push(html);}
@@ -2290,7 +2298,7 @@ const ICO={play:['.#.......','.##......','.###.....','.####....','.#####...','.#
   cal:['.#.....#.','#########','#########','#.......#','#.#.#.#.#','#.......#','#.#.#.#.#','#.......#','#########'],
   lock:['..###..','.#...#.','.#...#.','#######','###.###','###.###','#######']};
 function uIco(n,x,y,col,k=1){const P0=ICO[n];if(!P0)return;x=Math.round(x);y=Math.round(y);for(let r=0;r<P0.length;r++){const row=P0[r];for(let c=0;c<row.length;c++)if(row.charAt(c)==='#')uRect(col,x+c*k,y+r*k,k,k);}}
-const BTN_ICO={mResume:'play',mStart:'play',mEndless:'inf',mTut:'book',mCodex:'book',mAch:'medal',mSlots:'disk',mHelp:'q',mSet:'gear',bStart:'play',rNext:'play',rHome:'home',bSelBack:'home',bSelShop:'up',rShop:'up',pResume:'play',pSet:'gear',pSave:'disk',pSlots:'disk',pRestart:'retry',pHome:'home',askY:'ok',askN:'x',adOk:'ok',adNo:'x',esBack:'back'};
+const BTN_ICO={signFix:'retry',signGo:'ok',mResume:'play',mStart:'play',mEndless:'inf',mTut:'book',mCodex:'book',mAch:'medal',mSlots:'disk',mHelp:'q',mSet:'gear',bStart:'play',rNext:'play',rHome:'home',bSelBack:'home',bSelShop:'up',rShop:'up',pResume:'play',pSet:'gear',pSave:'disk',pSlots:'disk',pRestart:'retry',pHome:'home',askY:'ok',askN:'x',adOk:'ok',adNo:'x',esBack:'back'};
 function uStarIco(x,y,col=UC.cyan){x=Math.round(x);y=Math.round(y);uRect(UC.edge,x-1,y-1,9,9);for(let r=0;r<7;r++)for(let c=0;c<7;c++)if(STAR7[r][c]==='#')uRect(r<2?'#e8ffff':col,x+c,y+r,1,1);}
 function uWrap(s,size,maxW){return PF_wrapText(s,size,maxW);}
 function uPara(s,x,y,maxW,col,size,lh,align='left'){const ls=uWrap(s,size,maxW);ls.forEach((l,i)=>uText(l,align==='center'?x+maxW/2:x,y+i*lh+lh/2,col,size,align));return ls.length*lh;}
@@ -2391,10 +2399,10 @@ function drawMenuUI(){
 function drawSignUI(){
   uDim();const c=uCard(760,372);let y=c.y+36;uTitle('每日签到',c,y);y+=32;
   uText('连续签到：第 1 天 1 点天赋点，之后每天多 1 点，第 7 天 7 点，7 天一轮。断签就从第 1 天重新开始。',c.x+c.w/2,y,UC.muted,14,'center');y+=20;
-  const av=signAvail(),stk=signStreak();let cp=stk%7;if(!av&&cp===0&&stk>0)cp=7;
-  uText(signBroken()?'上次断签了，这一轮从第 1 天重新开始':`已连续签到 ${stk} 天　·　累计签到 ${SAVE.sign.n} 天`,c.x+c.w/2,c.y+c.h-24,signBroken()?'#ff8a7a':UC.muted,13,'center');const today=av?cp:cp-1;
+  const av=signAvail(),mis=signMissed(),stk=mis?(SAVE.sign.c||0):signStreak();let cp=stk%7;if(!av&&cp===0&&stk>0)cp=7;const misN=mis?Math.max(0,Math.min(mis,6-cp)):0;
+  uText(mis?`漏签了 ${mis} 天：看广告可以逐天补签接上连续；直接签到会从第 1 天重新开始`:signBroken()?'上次断签了，这一轮从第 1 天重新开始':`已连续签到 ${stk} 天　·　累计签到 ${SAVE.sign.n} 天`,c.x+c.w/2,c.y+c.h-24,mis?'#ffb040':signBroken()?'#ff8a7a':UC.muted,13,'center');const today=av?cp+misN:cp-1;
   const dw=92,dh=146,gap=8,x0=Math.round(c.x+c.w/2-(dw*7+gap*6)/2),t=PF_now()/1000;
-  for(let i=0;i<7;i++){const x=x0+i*(dw+gap),yy=y,got=i<cp,isT=i===today,big=i===6,acc=got?UC.leaf:isT?UC.gold:big?'#ff9a3a':UC.dim;
+  for(let i=0;i<7;i++){const x=x0+i*(dw+gap),yy=y,got=i<cp,miss=!got&&i<cp+misN,isT=i===today,big=i===6,acc=got?UC.leaf:miss?'#ff5a4a':isT?UC.gold:big?'#ff9a3a':UC.dim;
     if(isT&&av){const a=.45+.35*Math.sin(t*4);uRect(UC.gold,x-3,yy-3,dw+6,dh+6);uRect(`rgba(5,8,10,${(1-a).toFixed(2)})`,x-3,yy-3,dw+6,dh+6);}
     uCell(x,yy,dw,dh,acc,false);
     if(big){uRect('rgba(255,154,58,.08)',x+5,yy+2,dw-7,dh-4);for(let k=0;k<5;k++)uRect('rgba(255,216,74,.35)',x+12+k*16,yy+dh-12,8,2);}
@@ -2404,10 +2412,19 @@ function drawSignUI(){
     if(got){ctx.globalAlpha=.55;uRect('#05080a',x+2,yy+2,dw-4,dh-4);ctx.globalAlpha=1;
       // 绿色“已领”印章
       const sx=x+dw/2-18,sy=yy+56;uRect(UC.edge,sx-2,sy-2,40,36);uRect('#2a6a1a',sx,sy,36,32);uRect(UC.leaf,sx+2,sy+2,32,28);uRect('#2a6a1a',sx+4,sy+4,28,24);uIco('ok',sx+5,sy+5,UC.leaf,2);uText('已领',x+dw/2+2,yy+dh-28,UC.leaf,15,'center');}
+    if(miss){// 漏签：红色叉章，可看广告补
+      ctx.globalAlpha=.6;uRect('#05080a',x+2,yy+2,dw-4,dh-4);ctx.globalAlpha=1;uRect('rgba(255,90,74,.08)',x+5,yy+2,dw-7,dh-4);
+      const sx=x+dw/2-18,sy=yy+56;uRect(UC.edge,sx-2,sy-2,40,36);uRect('#7a1e18',sx,sy,36,32);uRect('#ff5a4a',sx+2,sy+2,32,28);uRect('#7a1e18',sx+4,sy+4,28,24);uIco('x',sx+5,sy+5,'#ff8a7a',2);
+      uText('漏签',x+dw/2+2,yy+dh-28,'#ff8a7a',15,'center');if(i===cp)uText('可补签',x+dw/2+2,yy+dh+12,'#ffb040',13,'center');}
     if(isT&&av)uText('今天',x+dw/2+2,yy+dh+12,UC.gold,13,'center');}
-  y+=dh+34;const bw=260;
+  y+=dh+34;
+  if(mis){const bw=226,x1=c.x+c.w/2-bw*1.5-10;
+    uBtn('signFix',`看广告补签 · +${(SAVE.sign.c||0)%7+1} 点`,x1,y,bw,44,()=>doSignFix(),'cy',17);
+    uBtn('signGo',`直接签到 · +1 点`,x1+bw+10,y,bw,44,()=>ask('放弃补签','直接签到会中断连续签到，从第 1 天重新开始（只领 1 点）。确定不补签吗？','直接签到',()=>doSign()),'alt',17);
+    uBtn('signBack','返回',x1+(bw+10)*2,y,bw,44,()=>show('menu'),'ghost',17);}
+  else{const bw=260;
   uBtn('signGo',av?`签到 · 领取 ${signRew()} 天赋点`:'今日已签到 · 明天再来',c.x+c.w/2-bw-6,y,bw,44,()=>doSign(),av?'alt':'ghost',18,!av);
-  uBtn('signBack','返回',c.x+c.w/2+6,y,bw,44,()=>show('menu'),'ghost',18);}
+  uBtn('signBack','返回',c.x+c.w/2+6,y,bw,44,()=>show('menu'),'ghost',18);}}
 function drawSelectUI(){
   uDim();if(!DIFF[SAVE.diff])SAVE.diff='normal';const ML=maxLv(SAVE.diff);pickL=clamp(pickL,1,Math.min(SAVE.maxL,ML));
   const c=uCard(860,512);let y=c.y+34;uTitle('出征准备',c,y);y+=34;
@@ -2595,7 +2612,7 @@ const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守
   ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）；也可以把营房拖到底栏松手拆除。'],
   ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 5 级）或拆除。'],
   ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤；地毯轰炸选一条航线，轰炸机投下整排炸弹并留下火海。需先在避难所升级里解锁。'],
-  ['每日签到：','主菜单右上角的日历按钮。每天能签到一次，必须连续签到：第 1 天领 1 点天赋点，之后每天多 1 点，第 7 天 7 点，7 天一轮；断签就从第 1 天重新开始。'],['尸潮：','顶栏右侧的红条是今夜剩余的丧尸数量（还没出场的加上场上活着的），打光就守住这一夜。'],['跨夜保留：','守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。'],['芯片：','消灭敌人、过关都能拿芯片，用于避难所升级。'],['天赋点：','首次通关各难度（重复通关减半）、无尽模式每撑过 15 波、领取成就都能拿天赋点。天赋等级越高，升级所需点数越多。']];
+  ['每日签到：','主菜单右上角的日历按钮。每天能签到一次，必须连续签到：第 1 天领 1 点天赋点，之后每天多 1 点，第 7 天 7 点，7 天一轮；断签就从第 1 天重新开始；漏签 6 天以内可以看广告逐天补签。'],['尸潮：','顶栏右侧的红条是今夜剩余的丧尸数量（还没出场的加上场上活着的），打光就守住这一夜。'],['跨夜保留：','守住一夜，营房和炮塔都保留到下一夜；失守则恢复到这一夜开始时的样子。'],['芯片：','消灭敌人、过关都能拿芯片，用于避难所升级。'],['天赋点：','首次通关各难度（重复通关减半）、无尽模式每撑过 15 波、领取成就都能拿天赋点。天赋等级越高，升级所需点数越多。']];
 function drawHelpUI(){
   uDim();const c=uCard(820,500);let y=c.y+34;uTitle('玩法说明',c,y);y+=24;
   const vx=c.x+40,vw=c.w-80,vh=c.y+c.h-y-64;
