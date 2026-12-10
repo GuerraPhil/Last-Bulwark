@@ -2414,7 +2414,7 @@ function uBtn(key,label,x,y,w,h,fn,cls='',size=18,disabled=false){
   if(w>70){const ry=Math.round(iy+ih/2-1);uRect(shade(base,-.45),x+8,ry,3,3);uRect(shade(base,.3),x+8,ry,2,2);uRect(shade(base,-.45),x+w-11,ry,3,3);uRect(shade(base,.3),x+w-11,ry,2,2);}
   const tcol=cls==='ghost'?UC.ink:'#0b0e12',ico=key==='esGo'?'diff':key==='mGtal'?'gem':BTN_ICO[key]||(key.endsWith('Back')?'back':'');
   if(ico&&w>=80){uFont(size);const tw=ctx.measureText(label).width,k=h>=34?2:1,iw=(ico==='gem'||ico==='diff'?11:9)*k,gx=Math.round(x+w/2-(tw+iw+8)/2),gy=Math.round(y+h/2+dy-iw/2+1);
-    if(ico==='gem')uTalIco(gx,gy,k);else if(ico==='diff')uDiffBadge(endDiff(),gx,gy,k);else{uIco(ico,gx+1,gy+1,cls==='ghost'?'rgba(0,0,0,.5)':shade(BTNC[cls]||UC.gold,.45),k);uIco(ico,gx,gy,tcol,k);}
+    if(ico==='gem')uTalIco(gx,gy,k);else if(ico==='diff')uDiffIco(endDiff(),gx,gy,k);else{uIco(ico,gx+1,gy+1,cls==='ghost'?'rgba(0,0,0,.5)':shade(BTNC[cls]||UC.gold,.45),k);uIco(ico,gx,gy,tcol,k);}
     uText(label,gx+iw+8,y+h/2+dy+1,tcol,size,'left');}
   else uText(label,x+w/2,y+h/2+dy+1,tcol,size,'center');
   ctx.globalAlpha=1;

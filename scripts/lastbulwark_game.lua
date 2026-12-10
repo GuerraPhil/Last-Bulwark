@@ -6081,7 +6081,7 @@ function uBtn(self, key, label, x, y, w, h, fn, cls, size, disabled)
         if ico == "gem" then
             uTalIco(_G, gx, gy, k)
         elseif ico == "diff" then
-            uDiffBadge(
+            uDiffIco(
                 _G,
                 endDiff(_G),
                 gx,
