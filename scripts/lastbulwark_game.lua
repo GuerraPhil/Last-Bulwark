@@ -5433,6 +5433,133 @@ function uRule(self, cx, y, len)
         1
     )
 end
+function uBackdrop(self, x, y, w, h, seed)
+    x = math.floor(x + 0.5)
+    y = math.floor(y + 0.5)
+    w = math.floor(w + 0.5)
+    h = math.floor(h + 0.5)
+    uRect(
+        _G,
+        "#141a21",
+        x,
+        y,
+        w,
+        h
+    )
+    uRect(
+        _G,
+        "#1a2129",
+        x,
+        __ADD(
+            y,
+            math.floor(h * 0.3 + 0.5)
+        ),
+        w,
+        math.floor(h * 0.25 + 0.5)
+    )
+    uRect(
+        _G,
+        "#20282f",
+        x,
+        __ADD(
+            y,
+            math.floor(h * 0.55 + 0.5)
+        ),
+        w,
+        math.floor(h * 0.25 + 0.5)
+    )
+    local r = seed * 9301 + 49297
+    local function rnd()
+        r = __MOD(r * 9301 + 49297, 233280)
+        return r / 233280
+    end
+    do
+        local bx = x
+        while __LT(
+            bx,
+            __ADD(x, w)
+        ) do
+            local bw = 4 + math.floor(rnd(_G) * 10 + 0.5)
+            local bh = math.floor(h * (0.12 + rnd(_G) * 0.3) + 0.5)
+            local gy = __ADD(
+                y,
+                math.floor(h * 0.8 + 0.5)
+            )
+            uRect(
+                _G,
+                "#10151a",
+                bx,
+                gy - bh,
+                math.min(
+                    bw,
+                    __ADD(x, w) - bx
+                ),
+                bh
+            )
+            if rnd(_G) < 0.35 and bw > 5 then
+                uRect(
+                    _G,
+                    "rgba(232,192,64,.35)",
+                    __ADD(bx, 2),
+                    gy - bh + 3,
+                    1,
+                    1
+                )
+            end
+            bx = bx + (bw + math.floor(rnd(_G) * 3 + 0.5))
+        end
+    end
+    local gy = __ADD(
+        y,
+        math.floor(h * 0.8 + 0.5)
+    )
+    uRect(
+        _G,
+        "#2a3139",
+        x,
+        gy,
+        w,
+        h - (gy - y)
+    )
+    uRect(
+        _G,
+        "#3a434c",
+        x,
+        gy,
+        w,
+        1
+    )
+    do
+        local k = 0
+        while __LT(k, w) do
+            uRect(
+                _G,
+                "#232a31",
+                __ADD(x, k),
+                __ADD(gy, 3),
+                5,
+                1
+            )
+            k = k + 9
+        end
+    end
+    uRect(
+        _G,
+        "rgba(255,255,255,.05)",
+        __ADD(x, w / 2) - w * 0.28,
+        gy - 2,
+        w * 0.56,
+        4
+    )
+    uRect(
+        _G,
+        "rgba(255,255,255,.04)",
+        __ADD(x, w / 2) - w * 0.18,
+        gy - 5,
+        w * 0.36,
+        3
+    )
+end
 function uChipIco(self, x, y)
     x = math.floor(x + 0.5)
     y = math.floor(y + 0.5)
@@ -5527,34 +5654,90 @@ function uChipIco(self, x, y)
         1
     )
 end
-function uStarIco(self, x, y, col)
-    if col == nil then
-        col = UC.cyan
+function uTalIco(self, x, y, k)
+    if k == nil then
+        k = 1
     end
     x = math.floor(x + 0.5)
     y = math.floor(y + 0.5)
-    uRect(
-        _G,
-        UC.edge,
-        x - 1,
-        y - 1,
-        9,
-        9
-    )
     do
         local r = 0
-        while r < 7 do
+        while r < 11 do
+            local row = GEM11[r + 1]
             do
                 local c = 0
-                while c < 7 do
-                    if __TS__StringAccess(STAR7[r + 1], c) == "#" then
+                while c < 11 do
+                    local ch = __TS__StringCharAt(row, c)
+                    if ch ~= "." then
                         uRect(
                             _G,
-                            r < 2 and "#e8ffff" or col,
-                            __ADD(x, c),
-                            __ADD(y, r),
-                            1,
-                            1
+                            GEMC[ch],
+                            __ADD(x, c * k),
+                            __ADD(y, r * k),
+                            k,
+                            k
+                        )
+                    end
+                    c = c + 1
+                end
+            end
+            r = r + 1
+        end
+    end
+    local tw = __MOD(
+        PF_now() / 700,
+        3
+    )
+    if tw < 0.35 then
+        uRect(
+            _G,
+            "#ffffff",
+            __ADD(x, 9 * k),
+            y,
+            k,
+            k * 3
+        )
+        uRect(
+            _G,
+            "#ffffff",
+            __ADD(x, 8 * k),
+            __ADD(y, k),
+            k * 3,
+            k
+        )
+    end
+end
+function uIco(self, n, x, y, col, k)
+    if k == nil then
+        k = 1
+    end
+    local P0 = ICO[__IX(n)]
+    if not __T(P0) then
+        return
+    end
+    x = math.floor(x + 0.5)
+    y = math.floor(y + 0.5)
+    do
+        local r = 0
+        while __LT(
+            r,
+            __LEN(P0)
+        ) do
+            local row = P0[r + 1]
+            do
+                local c = 0
+                while __LT(
+                    c,
+                    __LEN(row)
+                ) do
+                    if __CM(row, "charAt", c) == "#" then
+                        uRect(
+                            _G,
+                            col,
+                            __ADD(x, c * k),
+                            __ADD(y, r * k),
+                            k,
+                            k
                         )
                     end
                     c = c + 1
@@ -5757,27 +5940,97 @@ function uBtn(self, key, label, x, y, w, h, fn, cls, size, disabled)
             2
         )
     end
-    local ____uText_497 = uText
-    local ____array_496 = __TS__SparseArrayNew(
-        _G,
-        label,
-        __ADD(x, w / 2),
-        __ADD(
-            __ADD(
-                __ADD(y, h / 2),
-                dy
-            ),
-            1
-        )
-    )
     local ____temp_495
     if cls == "ghost" then
         ____temp_495 = UC.ink
     else
         ____temp_495 = "#0b0e12"
     end
-    __TS__SparseArrayPush(____array_496, ____temp_495, size, "center")
-    ____uText_497(__TS__SparseArraySpread(____array_496))
+    local tcol = ____temp_495
+    local ____temp_497
+    if key == "mGtal" then
+        ____temp_497 = "gem"
+    else
+        local ____jo_496 = BTN_ICO[__IX(key)]
+        if not __T(____jo_496) then
+            ____jo_496 = __T(__CM(key, "endsWith", "Back")) and "back" or ""
+        end
+        ____temp_497 = ____jo_496
+    end
+    local ico = ____temp_497
+    if __T(ico) and __GE(w, 80) then
+        uFont(_G, size)
+        local tw = ctx:measureText(label).width
+        local k = __GE(h, 34) and 2 or 1
+        local iw = (ico == "gem" and 11 or 9) * k
+        local gx = math.floor(__ADD(x, w / 2) - __ADD(
+            __ADD(tw, iw),
+            8
+        ) / 2 + 0.5)
+        local gy = math.floor(__ADD(
+            __ADD(y, h / 2),
+            dy
+        ) - iw / 2 + 1 + 0.5)
+        if ico == "gem" then
+            uTalIco(_G, gx, gy, k)
+        else
+            local ____uIco_503 = uIco
+            local ____array_502 = __TS__SparseArrayNew(_G, ico, gx + 1, gy + 1)
+            local ____temp_501
+            if cls == "ghost" then
+                ____temp_501 = "rgba(0,0,0,.5)"
+            else
+                local ____shade_500 = shade
+                local ____G_499 = _G
+                local ____jo_498 = BTNC[cls]
+                if not __T(____jo_498) then
+                    ____jo_498 = UC.gold
+                end
+                ____temp_501 = ____shade_500(____G_499, ____jo_498, 0.45)
+            end
+            __TS__SparseArrayPush(____array_502, ____temp_501, k)
+            ____uIco_503(__TS__SparseArraySpread(____array_502))
+            uIco(
+                _G,
+                ico,
+                gx,
+                gy,
+                tcol,
+                k
+            )
+        end
+        uText(
+            _G,
+            label,
+            gx + iw + 8,
+            __ADD(
+                __ADD(
+                    __ADD(y, h / 2),
+                    dy
+                ),
+                1
+            ),
+            tcol,
+            size,
+            "left"
+        )
+    else
+        uText(
+            _G,
+            label,
+            __ADD(x, w / 2),
+            __ADD(
+                __ADD(
+                    __ADD(y, h / 2),
+                    dy
+                ),
+                1
+            ),
+            tcol,
+            size,
+            "center"
+        )
+    end
     ctx.globalAlpha = 1
     if not __T(disabled) and __T(fn) then
         uHit(
@@ -5799,22 +6052,22 @@ function uChip(self, key, label, x, y, w, h, fn, on, onCol, txtCol, size, disabl
         disabled = false
     end
     ctx.globalAlpha = __T(disabled) and 0.35 or 1
-    local ____uFrame_500 = uFrame
-    local ____array_499 = __TS__SparseArrayNew(
+    local ____uFrame_506 = uFrame
+    local ____array_505 = __TS__SparseArrayNew(
         _G,
         x,
         y,
         w,
         h
     )
-    local ____on_498
+    local ____on_504
     if __T(on) then
-        ____on_498 = onCol
+        ____on_504 = onCol
     else
-        ____on_498 = UC.dark
+        ____on_504 = UC.dark
     end
-    __TS__SparseArrayPush(____array_499, ____on_498)
-    ____uFrame_500(__TS__SparseArraySpread(____array_499))
+    __TS__SparseArrayPush(____array_505, ____on_504)
+    ____uFrame_506(__TS__SparseArraySpread(____array_505))
     if __T(on) then
         uRect(
             _G,
@@ -5934,17 +6187,17 @@ function uCard(self, w, h, bg)
     if bg == nil then
         bg = UC.panel
     end
-    local ____jo_501 = GUI.ncw
-    if not __T(____jo_501) then
-        ____jo_501 = 0
+    local ____jo_507 = GUI.ncw
+    if not __T(____jo_507) then
+        ____jo_507 = 0
     end
-    GUI.ncw = math.max(____jo_501, w)
-    local ____jo_502 = GUI.nch
-    if not __T(____jo_502) then
-        ____jo_502 = 0
+    GUI.ncw = math.max(____jo_507, w)
+    local ____jo_508 = GUI.nch
+    if not __T(____jo_508) then
+        ____jo_508 = 0
     end
     GUI.nch = math.max(
-        ____jo_502,
+        ____jo_508,
         __ADD(h, 5)
     )
     local x = math.floor((W - w) / 2 + 0.5)
@@ -6375,8 +6628,8 @@ function uMini(self, img, x, y, w, h, flip, maxK)
         )
         ctx:scale(-1, 1)
     end
-    local ____fitDraw_505 = fitDraw
-    local ____array_504 = __TS__SparseArrayNew(
+    local ____fitDraw_511 = fitDraw
+    local ____array_510 = __TS__SparseArrayNew(
         _G,
         ctx,
         img,
@@ -6385,12 +6638,12 @@ function uMini(self, img, x, y, w, h, flip, maxK)
         w - 8,
         h - 6
     )
-    local ____jo_503 = maxK
-    if not __T(____jo_503) then
-        ____jo_503 = 2
+    local ____jo_509 = maxK
+    if not __T(____jo_509) then
+        ____jo_509 = 2
     end
-    __TS__SparseArrayPush(____array_504, ____jo_503)
-    ____fitDraw_505(__TS__SparseArraySpread(____array_504))
+    __TS__SparseArrayPush(____array_510, ____jo_509)
+    ____fitDraw_511(__TS__SparseArraySpread(____array_510))
     ctx:restore()
 end
 function drawMenuUI(self)
@@ -6460,18 +6713,18 @@ function drawMenuUI(self)
     local bw = 215
     if __T(pr) then
         local bt = SAVE.battle
-        local ____uBtn_508 = uBtn
-        local ____G_507 = _G
-        local ____bt_506
+        local ____uBtn_514 = uBtn
+        local ____G_513 = _G
+        local ____bt_512
         if __T(bt) then
-            ____bt_506 = ("继续战斗 · 第 " .. tostring(bt.L)) .. " 夜"
+            ____bt_512 = ("继续战斗 · 第 " .. tostring(bt.L)) .. " 夜"
         else
-            ____bt_506 = ("继续征程 · 最远第 " .. tostring(SAVE.maxL)) .. " 夜"
+            ____bt_512 = ("继续征程 · 最远第 " .. tostring(SAVE.maxL)) .. " 夜"
         end
-        ____uBtn_508(
-            ____G_507,
+        ____uBtn_514(
+            ____G_513,
             "mResume",
-            ____bt_506,
+            ____bt_512,
             bx,
             y,
             440,
@@ -6543,39 +6796,39 @@ function drawMenuUI(self)
         20
     )
     y = y + 50
-    local ____SAVE_tp_509
+    local ____SAVE_tp_515
     if __T(SAVE.tp) then
-        ____SAVE_tp_509 = __ADD("（", SAVE.tp) .. " 点）"
+        ____SAVE_tp_515 = __ADD("（", SAVE.tp) .. " 点）"
     else
-        ____SAVE_tp_509 = ""
+        ____SAVE_tp_515 = ""
     end
-    local ____temp_511 = {
+    local ____temp_517 = {
         "mGtal",
-        "天赋" .. ____SAVE_tp_509,
+        "天赋" .. ____SAVE_tp_515,
         "alt",
         function()
             backTo = "menu"
             show(_G, "gtal")
         end
     }
-    local ____temp_512 = {
+    local ____temp_518 = {
         "mCodex",
         "图鉴",
         "cy",
         function() return show(_G, "codex") end
     }
-    local ____achUnclaimed_result_length_510
+    local ____achUnclaimed_result_length_516
     if __T(#achUnclaimed(_G)) then
-        ____achUnclaimed_result_length_510 = ("成就（" .. tostring(#achUnclaimed(_G))) .. " 个待领取）"
+        ____achUnclaimed_result_length_516 = ("成就（" .. tostring(#achUnclaimed(_G))) .. " 个待领取）"
     else
-        ____achUnclaimed_result_length_510 = "成就"
+        ____achUnclaimed_result_length_516 = "成就"
     end
     local grid = {
-        ____temp_511,
-        ____temp_512,
+        ____temp_517,
+        ____temp_518,
         {
             "mAch",
-            ____achUnclaimed_result_length_510,
+            ____achUnclaimed_result_length_516,
             __T(#achUnclaimed(_G)) and "alt" or "cy",
             function() return show(_G, "ach") end
         },
@@ -6633,17 +6886,17 @@ function drawMenuUI(self)
     local done = #__TS__ArrayFilter(ACH, achOk)
     do
         local s1 = tostring(SAVE.seeds) .. " 枚　·　"
-        local ____jo_513 = SAVE.tp
-        if not __T(____jo_513) then
-            ____jo_513 = 0
+        local ____jo_519 = SAVE.tp
+        if not __T(____jo_519) then
+            ____jo_519 = 0
         end
-        local s2 = ((((((("天赋点 " .. tostring(____jo_513)) .. "　·　成就 ") .. tostring(done)) .. "/") .. tostring(#ACH)) .. "　·　最远第 ") .. tostring(SAVE.maxL)) .. " 夜"
+        local s2 = ((((((("天赋点 " .. tostring(____jo_519)) .. "　·　成就 ") .. tostring(done)) .. "/") .. tostring(#ACH)) .. "　·　最远第 ") .. tostring(SAVE.maxL)) .. " 夜"
         uFont(_G, 14)
         local w1 = ctx:measureText(s1).width
         local w2 = ctx:measureText(s2).width
         local tw = __ADD(
             __ADD(w1, w2),
-            38
+            42
         )
         local px = math.floor(c.x + c.w / 2 - tw / 2 + 0.5)
         uRect(
@@ -6687,15 +6940,15 @@ function drawMenuUI(self)
             UC.muted,
             14
         )
-        uStarIco(
+        uTalIco(
             _G,
             __ADD(px + 18, w1),
-            y - 4
+            y - 6
         )
         uText(
             _G,
             s2,
-            __ADD(px + 30, w1),
+            __ADD(px + 34, w1),
             y,
             UC.muted,
             14
@@ -6756,17 +7009,17 @@ function drawSelectUI(self)
                 dw,
                 32
             )
-            local ____uRect_516 = uRect
-            local ____G_515 = _G
-            local ____on_514
+            local ____uRect_522 = uRect
+            local ____G_521 = _G
+            local ____on_520
             if __T(on) then
-                ____on_514 = d.col
+                ____on_520 = d.col
             else
-                ____on_514 = UC.dark
+                ____on_520 = UC.dark
             end
-            ____uRect_516(
-                ____G_515,
-                ____on_514,
+            ____uRect_522(
+                ____G_521,
+                ____on_520,
                 x + 2,
                 y + 2,
                 dw - 4,
@@ -6810,7 +7063,7 @@ function drawSelectUI(self)
             uChip(
                 _G,
                 __ADD("lv", i),
-                tostring(i),
+                i > SAVE.maxL and "" or tostring(i),
                 x,
                 y,
                 lw,
@@ -6824,6 +7077,32 @@ function drawSelectUI(self)
                 16,
                 i > SAVE.maxL
             )
+            if i > SAVE.maxL then
+                uIco(
+                    _G,
+                    "lock",
+                    x + lw / 2 - 6,
+                    y + 11,
+                    UC.edge,
+                    2
+                )
+                uIco(
+                    _G,
+                    "lock",
+                    x + lw / 2 - 7,
+                    y + 10,
+                    "#6a747e",
+                    2
+                )
+                uRect(
+                    _G,
+                    "#9aa4ae",
+                    x + lw / 2 - 3,
+                    y + 11,
+                    2,
+                    1
+                )
+            end
             i0 = i0 + 1
         end
     end
@@ -6937,6 +7216,14 @@ function drawSelectUI(self)
                 54,
                 "#262d34"
             )
+            uBackdrop(
+                _G,
+                x + 2,
+                y + 56,
+                cw - 4,
+                50,
+                i + 3
+            )
             local img = trimC(_G, SPR[t].idle[1].c)
             if not __T(SAVE.seen[t]) then
                 img = darkOf(_G, img)
@@ -6951,17 +7238,17 @@ function drawSelectUI(self)
                 true,
                 (t == "king" or t == "ogre") and 1 or 2
             )
-            local ____uText_519 = uText
-            local ____G_518 = _G
-            local ____SAVE_seen_t_517
+            local ____uText_525 = uText
+            local ____G_524 = _G
+            local ____SAVE_seen_t_523
             if __T(SAVE.seen[t]) then
-                ____SAVE_seen_t_517 = ENEMY[t].name
+                ____SAVE_seen_t_523 = ENEMY[t].name
             else
-                ____SAVE_seen_t_517 = "？？？"
+                ____SAVE_seen_t_523 = "？？？"
             end
-            ____uText_519(
-                ____G_518,
-                ____SAVE_seen_t_517,
+            ____uText_525(
+                ____G_524,
+                ____SAVE_seen_t_523,
                 x + cw / 2,
                 y + 118,
                 UC.muted,
@@ -6970,17 +7257,17 @@ function drawSelectUI(self)
             )
         end
     )
-    local ____uPara_522 = uPara
-    local ____G_521 = _G
-    local ____isBossL_result_520
+    local ____uPara_528 = uPara
+    local ____G_527 = _G
+    local ____isBossL_result_526
     if __T(isBossL(_G, L, SAVE.diff)) then
-        ____isBossL_result_520 = bossLine(_G, L, SAVE.diff)
+        ____isBossL_result_526 = bossLine(_G, L, SAVE.diff)
     else
-        ____isBossL_result_520 = BANTER[clamp(_G, L, 1, #BANTER)]
+        ____isBossL_result_526 = BANTER[clamp(_G, L, 1, #BANTER)]
     end
-    ____uPara_522(
-        ____G_521,
-        ____isBossL_result_520,
+    ____uPara_528(
+        ____G_527,
+        ____isBossL_result_526,
         bxx + 16,
         y + 132,
         bw - 32,
@@ -7043,18 +7330,18 @@ function drawSelectUI(self)
     )
     local n2 = campCount(_G)
     local nt = campTur(_G)
-    local ____uText_526 = uText
-    local ____G_525 = _G
-    local ____temp_524 = ("芯片：" .. tostring(SAVE.seeds)) .. " 枚"
-    local ____temp_523
+    local ____uText_532 = uText
+    local ____G_531 = _G
+    local ____temp_530 = ("芯片：" .. tostring(SAVE.seeds)) .. " 枚"
+    local ____temp_529
     if __T(n2) or __T(nt) then
-        ____temp_523 = ((("　·　已保留营房 " .. tostring(n2)) .. " 座、炮塔 ") .. tostring(nt)) .. " 座"
+        ____temp_529 = ((("　·　已保留营房 " .. tostring(n2)) .. " 座、炮塔 ") .. tostring(nt)) .. " 座"
     else
-        ____temp_523 = ""
+        ____temp_529 = ""
     end
-    ____uText_526(
-        ____G_525,
-        ____temp_524 .. ____temp_523,
+    ____uText_532(
+        ____G_531,
+        ____temp_530 .. ____temp_529,
         c.x + c.w / 2,
         y + 58,
         UC.muted,
@@ -7068,15 +7355,28 @@ function drawGtalUI(self)
     local y = c.y + 34
     uTitle(_G, "天赋", c, y)
     y = y + 30
-    local ____uText_532 = uText
-    local ____G_531 = _G
-    local ____jo_530 = SAVE.tp
-    if not __T(____jo_530) then
-        ____jo_530 = 0
+    do
+        uFont(_G, 14)
+        local ____jo_536 = SAVE.tp
+        if not __T(____jo_536) then
+            ____jo_536 = 0
+        end
+        local t0 = ((((((((((("天赋点：" .. tostring(____jo_536)) .. "　·　首次通关（简单 ") .. tostring(TP_REW.easy)) .. " · 普通 ") .. tostring(TP_REW.normal)) .. " · 困难 ") .. tostring(TP_REW.hard)) .. " · 噩梦 ") .. tostring(TP_REW.hell)) .. "，重复通关减半），无尽每 ") .. tostring(END_TP)) .. " 波 1 点，成就也能领取"
+        uTalIco(
+            _G,
+            c.x + c.w / 2 - ctx:measureText(t0).width / 2 - 16,
+            y - 6
+        )
     end
-    ____uText_532(
-        ____G_531,
-        ((((((((((("天赋点：" .. tostring(____jo_530)) .. "　·　首次通关（简单 ") .. tostring(TP_REW.easy)) .. " · 普通 ") .. tostring(TP_REW.normal)) .. " · 困难 ") .. tostring(TP_REW.hard)) .. " · 噩梦 ") .. tostring(TP_REW.hell)) .. "，重复通关减半），无尽每 ") .. tostring(END_TP)) .. " 波 1 点，成就也能领取",
+    local ____uText_539 = uText
+    local ____G_538 = _G
+    local ____jo_537 = SAVE.tp
+    if not __T(____jo_537) then
+        ____jo_537 = 0
+    end
+    ____uText_539(
+        ____G_538,
+        ((((((((((("天赋点：" .. tostring(____jo_537)) .. "　·　首次通关（简单 ") .. tostring(TP_REW.easy)) .. " · 普通 ") .. tostring(TP_REW.normal)) .. " · 困难 ") .. tostring(TP_REW.hard)) .. " · 噩梦 ") .. tostring(TP_REW.hell)) .. "，重复通关减半），无尽每 ") .. tostring(END_TP)) .. " 波 1 点，成就也能领取",
         c.x + c.w / 2,
         y,
         UC.muted,
@@ -7098,37 +7398,37 @@ function drawGtalUI(self)
             local r = GT(_G, t.id)
             local max = __GE(r, t.max)
             local cost = gtCost(_G, r)
-            local ____ja_533 = not __T(max)
-            if __T(____ja_533) then
-                local ____jo_534 = SAVE.tp
-                if not __T(____jo_534) then
-                    ____jo_534 = 0
+            local ____ja_540 = not __T(max)
+            if __T(____ja_540) then
+                local ____jo_541 = SAVE.tp
+                if not __T(____jo_541) then
+                    ____jo_541 = 0
                 end
-                ____ja_533 = ____jo_534 >= cost
+                ____ja_540 = ____jo_541 >= cost
             end
-            local can = ____ja_533
+            local can = ____ja_540
             ctx.globalAlpha = (__T(can) or __T(max)) and 1 or 0.6
-            local ____uCell_538 = uCell
-            local ____G_537 = _G
-            local ____max_536
+            local ____uCell_545 = uCell
+            local ____G_544 = _G
+            local ____max_543
             if __T(max) then
-                ____max_536 = UC.leaf
+                ____max_543 = UC.leaf
             else
-                local ____can_535
+                local ____can_542
                 if __T(can) then
-                    ____can_535 = UC.cyan
+                    ____can_542 = UC.cyan
                 else
-                    ____can_535 = UC.dim
+                    ____can_542 = UC.dim
                 end
-                ____max_536 = ____can_535
+                ____max_543 = ____can_542
             end
-            ____uCell_538(
-                ____G_537,
+            ____uCell_545(
+                ____G_544,
                 x,
                 yy,
                 gw,
                 gh,
-                ____max_536,
+                ____max_543,
                 can
             )
             uText(
@@ -7147,8 +7447,8 @@ function drawGtalUI(self)
                 UC.muted,
                 12
             )
-            local ____uBar_541 = uBar
-            local ____array_540 = __TS__SparseArrayNew(
+            local ____uBar_548 = uBar
+            local ____array_547 = __TS__SparseArrayNew(
                 _G,
                 x + 12,
                 yy + 50,
@@ -7156,14 +7456,14 @@ function drawGtalUI(self)
                 8,
                 r / t.max
             )
-            local ____max_539
+            local ____max_546
             if __T(max) then
-                ____max_539 = UC.leaf
+                ____max_546 = UC.leaf
             else
-                ____max_539 = UC.cyan
+                ____max_546 = UC.cyan
             end
-            __TS__SparseArrayPush(____array_540, ____max_539, t.max)
-            ____uBar_541(__TS__SparseArraySpread(____array_540))
+            __TS__SparseArrayPush(____array_547, ____max_546, t.max)
+            ____uBar_548(__TS__SparseArraySpread(____array_547))
             if __T(max) then
                 uText(
                     _G,
@@ -7184,26 +7484,26 @@ function drawGtalUI(self)
                 )
                 uFont(_G, 13)
                 local tw = ctx:measureText(((tostring(r) .. "/") .. tostring(t.max)) .. "　升级需").width
-                uStarIco(
+                uTalIco(
                     _G,
                     __ADD(x + 16, tw),
-                    yy + 66
+                    yy + 64
                 )
-                local ____uText_544 = uText
-                local ____array_543 = __TS__SparseArrayNew(
+                local ____uText_551 = uText
+                local ____array_550 = __TS__SparseArrayNew(
                     _G,
                     tostring(cost),
-                    __ADD(x + 28, tw),
+                    __ADD(x + 31, tw),
                     yy + 70
                 )
-                local ____can_542
+                local ____can_549
                 if __T(can) then
-                    ____can_542 = UC.cyan
+                    ____can_549 = UC.cyan
                 else
-                    ____can_542 = UC.muted
+                    ____can_549 = UC.muted
                 end
-                __TS__SparseArrayPush(____array_543, ____can_542, 13)
-                ____uText_544(__TS__SparseArraySpread(____array_543))
+                __TS__SparseArrayPush(____array_550, ____can_549, 13)
+                ____uText_551(__TS__SparseArraySpread(____array_550))
             end
             ctx.globalAlpha = 1
             uHit(
@@ -7217,12 +7517,12 @@ function drawGtalUI(self)
                     if not __T(can) then
                         return
                     end
-                    local ____SAVE_546 = SAVE
-                    local ____jo_545 = SAVE.tp
-                    if not __T(____jo_545) then
-                        ____jo_545 = 0
+                    local ____SAVE_553 = SAVE
+                    local ____jo_552 = SAVE.tp
+                    if not __T(____jo_552) then
+                        ____jo_552 = 0
                     end
-                    ____SAVE_546.tp = ____jo_545 - cost
+                    ____SAVE_553.tp = ____jo_552 - cost
                     if not __T(SAVE.gtal) then
                         SAVE.gtal = {}
                     end
@@ -7325,11 +7625,11 @@ function drawShopUI(self)
             if __T(__TS__ArraySome(
                 TAL,
                 function(____, t)
-                    local ____ja_547 = t.cat == id
-                    if __T(____ja_547) then
-                        ____ja_547 = canBuy(_G, t)
+                    local ____ja_554 = t.cat == id
+                    if __T(____ja_554) then
+                        ____ja_554 = canBuy(_G, t)
                     end
-                    return ____ja_547
+                    return ____ja_554
                 end
             )) then
                 uRect(
@@ -7399,44 +7699,44 @@ function drawShopUI(self)
                     local r = T(_G, t.id)
                     local max = __GE(r, t.max)
                     local cost = t.cost * __ADD(r, 1)
-                    local ____jo_548 = not __T(t.req)
-                    if not __T(____jo_548) then
-                        ____jo_548 = __GT(
+                    local ____jo_555 = not __T(t.req)
+                    if not __T(____jo_555) then
+                        ____jo_555 = __GT(
                             T(_G, t.req),
                             0
                         )
                     end
-                    local reqOk = ____jo_548
-                    local ____ja_549 = not __T(max)
-                    if __T(____ja_549) then
-                        ____ja_549 = reqOk
+                    local reqOk = ____jo_555
+                    local ____ja_556 = not __T(max)
+                    if __T(____ja_556) then
+                        ____ja_556 = reqOk
                     end
-                    local ____ja_550 = ____ja_549
-                    if __T(____ja_550) then
-                        ____ja_550 = SAVE.seeds >= cost
+                    local ____ja_557 = ____ja_556
+                    if __T(____ja_557) then
+                        ____ja_557 = SAVE.seeds >= cost
                     end
-                    local can = ____ja_550
+                    local can = ____ja_557
                     ctx.globalAlpha = (__T(can) or __T(max)) and 1 or 0.55
-                    local ____uCell_555 = uCell
-                    local ____G_553 = _G
-                    local ____yy_554 = yy
-                    local ____max_552
+                    local ____uCell_562 = uCell
+                    local ____G_560 = _G
+                    local ____yy_561 = yy
+                    local ____max_559
                     if __T(max) then
-                        ____max_552 = UC.leaf
+                        ____max_559 = UC.leaf
                     else
-                        local ____jo_551 = CATC[t.cat]
-                        if not __T(____jo_551) then
-                            ____jo_551 = UC.gold
+                        local ____jo_558 = CATC[t.cat]
+                        if not __T(____jo_558) then
+                            ____jo_558 = UC.gold
                         end
-                        ____max_552 = ____jo_551
+                        ____max_559 = ____jo_558
                     end
-                    ____uCell_555(
-                        ____G_553,
+                    ____uCell_562(
+                        ____G_560,
                         x,
-                        ____yy_554,
+                        ____yy_561,
                         gw,
                         hh,
-                        ____max_552,
+                        ____max_559,
                         can
                     )
                     uText(
@@ -7458,38 +7758,38 @@ function drawShopUI(self)
                         17
                     )
                     if __T(max) or not __T(reqOk) then
-                        local ____uText_560 = uText
-                        local ____array_559 = __TS__SparseArrayNew(_G)
-                        local ____max_557
+                        local ____uText_567 = uText
+                        local ____array_566 = __TS__SparseArrayNew(_G)
+                        local ____max_564
                         if __T(max) then
-                            ____max_557 = "已满级"
+                            ____max_564 = "已满级"
                         else
-                            local ____jo_556 = __TS__ArrayFind(
+                            local ____jo_563 = __TS__ArrayFind(
                                 TAL,
                                 function(____, q) return q.id == t.req end
                             )
-                            if not __T(____jo_556) then
-                                ____jo_556 = {name = ""}
+                            if not __T(____jo_563) then
+                                ____jo_563 = {name = ""}
                             end
-                            ____max_557 = "需先解锁" .. __TS__StringReplace(____jo_556.name, "解锁", "")
+                            ____max_564 = "需先解锁" .. __TS__StringReplace(____jo_563.name, "解锁", "")
                         end
                         __TS__SparseArrayPush(
-                            ____array_559,
-                            ____max_557,
+                            ____array_566,
+                            ____max_564,
                             x + 12,
                             __ADD(
                                 __ADD(yy, 40),
                                 lh
                             )
                         )
-                        local ____max_558
+                        local ____max_565
                         if __T(max) then
-                            ____max_558 = UC.leaf
+                            ____max_565 = UC.leaf
                         else
-                            ____max_558 = UC.ink
+                            ____max_565 = UC.ink
                         end
-                        __TS__SparseArrayPush(____array_559, ____max_558, 13)
-                        ____uText_560(__TS__SparseArraySpread(____array_559))
+                        __TS__SparseArrayPush(____array_566, ____max_565, 13)
+                        ____uText_567(__TS__SparseArraySpread(____array_566))
                     else
                         uChipIco(
                             _G,
@@ -7499,8 +7799,8 @@ function drawShopUI(self)
                                 lh
                             )
                         )
-                        local ____uText_563 = uText
-                        local ____array_562 = __TS__SparseArrayNew(
+                        local ____uText_570 = uText
+                        local ____array_569 = __TS__SparseArrayNew(
                             _G,
                             tostring(cost),
                             x + 27,
@@ -7509,17 +7809,17 @@ function drawShopUI(self)
                                 lh
                             )
                         )
-                        local ____can_561
+                        local ____can_568
                         if __T(can) then
-                            ____can_561 = UC.gold
+                            ____can_568 = UC.gold
                         else
-                            ____can_561 = UC.muted
+                            ____can_568 = UC.muted
                         end
-                        __TS__SparseArrayPush(____array_562, ____can_561, 13)
-                        ____uText_563(__TS__SparseArraySpread(____array_562))
+                        __TS__SparseArrayPush(____array_569, ____can_568, 13)
+                        ____uText_570(__TS__SparseArraySpread(____array_569))
                         if t.max > 1 then
-                            local ____uBar_566 = uBar
-                            local ____array_565 = __TS__SparseArrayNew(
+                            local ____uBar_573 = uBar
+                            local ____array_572 = __TS__SparseArrayNew(
                                 _G,
                                 x + gw - 14 - math.min(90, t.max * 9),
                                 __ADD(
@@ -7530,12 +7830,12 @@ function drawShopUI(self)
                                 8,
                                 r / t.max
                             )
-                            local ____jo_564 = CATC[t.cat]
-                            if not __T(____jo_564) then
-                                ____jo_564 = UC.gold
+                            local ____jo_571 = CATC[t.cat]
+                            if not __T(____jo_571) then
+                                ____jo_571 = UC.gold
                             end
-                            __TS__SparseArrayPush(____array_565, ____jo_564, t.max)
-                            ____uBar_566(__TS__SparseArraySpread(____array_565))
+                            __TS__SparseArrayPush(____array_572, ____jo_571, t.max)
+                            ____uBar_573(__TS__SparseArraySpread(____array_572))
                         else
                             uText(
                                 _G,
@@ -7573,13 +7873,13 @@ function drawShopUI(self)
                     )
                 end
             )
-            local ____list_length_567
+            local ____list_length_574
             if __T(#list) then
-                ____list_length_567 = yy - y0 + rowH[#rowH]
+                ____list_length_574 = yy - y0 + rowH[#rowH]
             else
-                ____list_length_567 = 0
+                ____list_length_574 = 0
             end
-            return ____list_length_567
+            return ____list_length_574
         end
     )
     uBtn(
@@ -7627,17 +7927,17 @@ function drawEndSelUI(self)
                 dw,
                 40
             )
-            local ____uRect_570 = uRect
-            local ____G_569 = _G
-            local ____on_568
+            local ____uRect_577 = uRect
+            local ____G_576 = _G
+            local ____on_575
             if __T(on) then
-                ____on_568 = d.col
+                ____on_575 = d.col
             else
-                ____on_568 = UC.dark
+                ____on_575 = UC.dark
             end
-            ____uRect_570(
-                ____G_569,
-                ____on_568,
+            ____uRect_577(
+                ____G_576,
+                ____on_575,
                 x + 2,
                 y + 2,
                 dw - 4,
@@ -7744,15 +8044,169 @@ function drawEndSelUI(self)
 end
 function drawResultUI(self)
     uDim(_G)
-    local ____jo_571 = resultInfo
-    if not __T(____jo_571) then
-        ____jo_571 = {title = "", text = "", next = 1, nextLabel = "再战一次"}
+    local ____jo_578 = resultInfo
+    if not __T(____jo_578) then
+        ____jo_578 = {title = "", text = "", next = 1, nextLabel = "再战一次"}
     end
-    local R = ____jo_571
+    local R = ____jo_578
     local nl = __LEN(uWrap(_G, R.text, 16, 540))
     local c = uCard(_G, 620, 170 + nl * 24)
     local y = c.y + 40
-    uTitle(_G, R.title, c, y)
+    if __T(R.title) then
+        local win = not not (__T(G) and __T(G.won))
+        local bc = __T(win) and "#8a6a18" or "#7a1e18"
+        local bh2 = __T(win) and "#c8a040" or "#b03a2a"
+        local bd = __T(win) and "#4a3808" or "#3a0c08"
+        uFont(_G, 28)
+        local tw = ctx:measureText(R.title).width
+        local bw2 = math.floor(__ADD(tw, 90) + 0.5)
+        local bx2 = math.floor(c.x + c.w / 2 - bw2 / 2 + 0.5)
+        local by2 = y - 18
+        for ____, sg in ipairs({-1, 1}) do
+            local ____temp_579
+            if sg < 0 then
+                ____temp_579 = bx2 - 26
+            else
+                ____temp_579 = bx2 + bw2 - 6
+            end
+            local tx2 = ____temp_579
+            uRect(
+                _G,
+                UC.edge,
+                tx2,
+                by2 + 6,
+                32,
+                30
+            )
+            uRect(
+                _G,
+                bd,
+                tx2 + 2,
+                by2 + 8,
+                28,
+                26
+            )
+            uRect(
+                _G,
+                bc,
+                tx2 + 2,
+                by2 + 8,
+                28,
+                2
+            )
+            do
+                local k = 0
+                while k < 30 do
+                    local d = math.floor(11 - math.abs(k - 14.5) * 11 / 15 + 0.5)
+                    if d > 0 then
+                        local ____uRect_583 = uRect
+                        local ____G_581 = _G
+                        local ____UC_panel_582 = UC.panel
+                        local ____temp_580
+                        if sg < 0 then
+                            ____temp_580 = tx2
+                        else
+                            ____temp_580 = tx2 + 32 - d
+                        end
+                        ____uRect_583(
+                            ____G_581,
+                            ____UC_panel_582,
+                            ____temp_580,
+                            by2 + 6 + k,
+                            d,
+                            1
+                        )
+                    end
+                    if d >= 0 then
+                        local ____uRect_587 = uRect
+                        local ____G_585 = _G
+                        local ____UC_edge_586 = UC.edge
+                        local ____temp_584
+                        if sg < 0 then
+                            ____temp_584 = tx2 + d
+                        else
+                            ____temp_584 = tx2 + 31 - d
+                        end
+                        ____uRect_587(
+                            ____G_585,
+                            ____UC_edge_586,
+                            ____temp_584,
+                            by2 + 6 + k,
+                            1,
+                            1
+                        )
+                    end
+                    k = k + 1
+                end
+            end
+        end
+        uRect(
+            _G,
+            UC.edge,
+            bx2,
+            by2,
+            bw2,
+            36
+        )
+        uRect(
+            _G,
+            bc,
+            bx2 + 2,
+            by2 + 2,
+            bw2 - 4,
+            32
+        )
+        uRect(
+            _G,
+            bh2,
+            bx2 + 2,
+            by2 + 2,
+            bw2 - 4,
+            2
+        )
+        uRect(
+            _G,
+            bd,
+            bx2 + 2,
+            by2 + 31,
+            bw2 - 4,
+            3
+        )
+        for ____, ex in ipairs({bx2 + 10, bx2 + bw2 - 14}) do
+            uRect(
+                _G,
+                UC.edge,
+                ex,
+                by2 + 14,
+                5,
+                5
+            )
+            uRect(
+                _G,
+                bh2,
+                ex + 1,
+                by2 + 15,
+                3,
+                3
+            )
+        end
+        local ____uText_590 = uText
+        local ____array_589 = __TS__SparseArrayNew(_G, R.title, c.x + c.w / 2, y)
+        local ____win_588
+        if __T(win) then
+            ____win_588 = UC.gold
+        else
+            ____win_588 = "#ffb0a0"
+        end
+        __TS__SparseArrayPush(
+            ____array_589,
+            ____win_588,
+            28,
+            "center",
+            3
+        )
+        ____uText_590(__TS__SparseArraySpread(____array_589))
+    end
     y = y + 34
     local lh = uPara(
         _G,
@@ -7929,11 +8383,11 @@ function codexEntries(self)
             TYPES,
             function(____, t)
                 local u = UNIT[t]
-                local ____jo_574 = DEV_CODEX_ALL
-                if not __T(____jo_574) then
-                    ____jo_574 = uSeenAny(_G, t)
+                local ____jo_593 = DEV_CODEX_ALL
+                if not __T(____jo_593) then
+                    ____jo_593 = uSeenAny(_G, t)
                 end
-                local ok = ____jo_574
+                local ok = ____jo_593
                 local S1 = SPR[t .. "1"]
                 local seq = {}
                 local lvs = {}
@@ -7942,7 +8396,7 @@ function codexEntries(self)
                     while l <= 3 do
                         do
                             if not __T(DEV_CODEX_ALL) and __T(ok) and not __T(uSeen(_G, t, l)) then
-                                goto __continue2085
+                                goto __continue2121
                             end
                             lvs[#lvs + 1] = l
                             local SP = SPR[__ADD(t, l)]
@@ -7959,7 +8413,7 @@ function codexEntries(self)
                                 seq[#seq + 1] = f.c
                             end
                         end
-                        ::__continue2085::
+                        ::__continue2121::
                         l = l + 1
                     end
                 end
@@ -7972,28 +8426,28 @@ function codexEntries(self)
                         "/"
                     )
                 end
-                local ____ok_575
+                local ____ok_594
                 if __T(ok) then
-                    ____ok_575 = u.cn
+                    ____ok_594 = u.cn
                 else
-                    ____ok_575 = "？？？"
+                    ____ok_594 = "？？？"
                 end
-                local ____ok_576
+                local ____ok_595
                 if __T(ok) then
-                    ____ok_576 = u.desc
+                    ____ok_595 = u.desc
                 else
-                    ____ok_576 = "尚未在战场上出现。"
+                    ____ok_595 = "尚未在战场上出现。"
                 end
-                local ____ok_577
+                local ____ok_596
                 if __T(ok) then
-                    ____ok_577 = ((((("1/2/3 级 生命 " .. st3(_G, u.hp)) .. " · 攻击 ") .. st3(_G, u.dmg)) .. " · 移速 ") .. spdTag(_G, u.spd)) .. (__T(u.ranged) and " · 远程" or "")
+                    ____ok_596 = ((((("1/2/3 级 生命 " .. st3(_G, u.hp)) .. " · 攻击 ") .. st3(_G, u.dmg)) .. " · 移速 ") .. spdTag(_G, u.spd)) .. (__T(u.ranged) and " · 远程" or "")
                 else
-                    ____ok_577 = ""
+                    ____ok_596 = ""
                 end
                 return {
-                    name = ____ok_575,
-                    desc = ____ok_576,
-                    stats = ____ok_577,
+                    name = ____ok_594,
+                    desc = ____ok_595,
+                    stats = ____ok_596,
                     lock = not __T(ok),
                     seq = seq,
                     lvs = lvs,
@@ -8011,11 +8465,11 @@ function codexEntries(self)
             function(____, t)
                 local e = ENEMY[t]
                 local SP = SPR[t]
-                local ____jo_578 = DEV_CODEX_ALL
-                if not __T(____jo_578) then
-                    ____jo_578 = not not __T(SAVE.seen[t])
+                local ____jo_597 = DEV_CODEX_ALL
+                if not __T(____jo_597) then
+                    ____jo_597 = not not __T(SAVE.seen[t])
                 end
-                local ok = ____jo_578
+                local ok = ____jo_597
                 local seq = {}
                 for ____, a in ipairs({
                     SP.idle,
@@ -8028,28 +8482,28 @@ function codexEntries(self)
                         seq[#seq + 1] = f.c
                     end
                 end
-                local ____ok_579
+                local ____ok_598
                 if __T(ok) then
-                    ____ok_579 = e.name
+                    ____ok_598 = e.name
                 else
-                    ____ok_579 = "？？？"
+                    ____ok_598 = "？？？"
                 end
-                local ____ok_580
+                local ____ok_599
                 if __T(ok) then
-                    ____ok_580 = e.desc
+                    ____ok_599 = e.desc
                 else
-                    ____ok_580 = "尚未遭遇。"
+                    ____ok_599 = "尚未遭遇。"
                 end
-                local ____ok_581
+                local ____ok_600
                 if __T(ok) then
-                    ____ok_581 = ((((("生命 " .. tostring(e.hp)) .. " · 攻击 ") .. tostring(e.dmg)) .. " · 移速 ") .. spdTag(_G, e.spd)) .. (__T(e.fly) and " · 飞行" or "")
+                    ____ok_600 = ((((("生命 " .. tostring(e.hp)) .. " · 攻击 ") .. tostring(e.dmg)) .. " · 移速 ") .. spdTag(_G, e.spd)) .. (__T(e.fly) and " · 飞行" or "")
                 else
-                    ____ok_581 = ""
+                    ____ok_600 = ""
                 end
                 return {
-                    name = ____ok_579,
-                    desc = ____ok_580,
-                    stats = ____ok_581,
+                    name = ____ok_598,
+                    desc = ____ok_599,
+                    stats = ____ok_600,
                     lock = not __T(ok),
                     flip = true,
                     seq = seq,
@@ -8134,14 +8588,26 @@ function codexEntries(self)
 end
 function drawCodexCard(self, e, x, y, w)
     local fi = GUI.codexFi
-    uFrame(
+    local ____uCell_604 = uCell
+    local ____array_603 = __TS__SparseArrayNew(
         _G,
         x,
         y,
         w,
-        __ADD(0, e._h),
-        UC.dark
+        __ADD(0, e._h)
     )
+    local ____e_lock_602
+    if __T(e.lock) then
+        ____e_lock_602 = UC.dim
+    else
+        local ____jo_601 = ({unit = UC.cyan, enemy = "#ff5a4a", tur = "#ffb040", hut = UC.gold})[codexTab]
+        if not __T(____jo_601) then
+            ____jo_601 = UC.gold
+        end
+        ____e_lock_602 = ____jo_601
+    end
+    __TS__SparseArrayPush(____array_603, ____e_lock_602, false)
+    ____uCell_604(__TS__SparseArraySpread(____array_603))
     local cx = __ADD(x, (w - 136) / 2)
     local cy = __ADD(y, 6)
     uFrame(
@@ -8156,13 +8622,23 @@ function drawCodexCard(self, e, x, y, w)
     ctx:beginPath()
     ctx:rect(cx, cy, 136, 100)
     ctx:clip()
-    uRect(
-        _G,
-        "#2a323a",
+    local ____uBackdrop_608 = uBackdrop
+    local ____G_607 = _G
+    local ____jo_605 = e.k
+    if not __T(____jo_605) then
+        ____jo_605 = 1
+    end
+    local ____jo_606 = e.ax
+    if not __T(____jo_606) then
+        ____jo_606 = 3
+    end
+    ____uBackdrop_608(
+        ____G_607,
         cx,
-        __ADD(cy, 84),
+        cy,
         136,
-        16
+        100,
+        __ADD(____jo_605 * 7, ____jo_606)
     )
     uRect(
         _G,
@@ -8187,36 +8663,36 @@ function drawCodexCard(self, e, x, y, w)
             "center"
         )
     else
-        local ____jo_582 = e.k
-        if not __T(____jo_582) then
-            ____jo_582 = 1
+        local ____jo_609 = e.k
+        if not __T(____jo_609) then
+            ____jo_609 = 1
         end
-        local ek = ____jo_582
-        local ____jo_583 = e.ax
-        if not __T(____jo_583) then
-            ____jo_583 = 0
+        local ek = ____jo_609
+        local ____jo_610 = e.ax
+        if not __T(____jo_610) then
+            ____jo_610 = 0
         end
-        local eax = ____jo_583
-        local ____jo_584 = e.ay
-        if not __T(____jo_584) then
-            ____jo_584 = 0
+        local eax = ____jo_610
+        local ____jo_611 = e.ay
+        if not __T(____jo_611) then
+            ____jo_611 = 0
         end
-        local eay = ____jo_584
-        local ____jo_585 = img.r
-        if not __T(____jo_585) then
-            ____jo_585 = 1
+        local eay = ____jo_611
+        local ____jo_612 = img.r
+        if not __T(____jo_612) then
+            ____jo_612 = 1
         end
-        local rr = ____jo_585
+        local rr = ____jo_612
         local iw = img.width * ek / rr
         local ih = img.height * ek / rr
         local X = __ADD(cx, 68) - eax * ek
-        local ____jo_586 = e.fy
-        if not __T(____jo_586) then
-            ____jo_586 = 0
+        local ____jo_613 = e.fy
+        if not __T(____jo_613) then
+            ____jo_613 = 0
         end
         local Y = __ADD(
             __ADD(cy, 86),
-            ____jo_586
+            ____jo_613
         ) - eay * ek
         if __T(e.fit) then
             fitDraw(
@@ -8255,26 +8731,26 @@ function drawCodexCard(self, e, x, y, w)
         end
     end
     if not __T(e.lock) and (__T(e.tur) or __T(e.hut) or __T(e.tl)) then
-        local ____MOD_result_588 = __MOD(
+        local ____MOD_result_615 = __MOD(
             fi,
             __LEN(e.seq)
         )
-        local ____jo_587 = e.tl
-        if not __T(____jo_587) then
-            ____jo_587 = 6
+        local ____jo_614 = e.tl
+        if not __T(____jo_614) then
+            ____jo_614 = 6
         end
-        local li = math.floor(____MOD_result_588 / ____jo_587)
-        local ____e_lvs_590
+        local li = math.floor(____MOD_result_615 / ____jo_614)
+        local ____e_lvs_617
         if __T(e.lvs) then
-            local ____jo_589 = e.lvs[li + 1]
-            if not __T(____jo_589) then
-                ____jo_589 = e.lvs[1]
+            local ____jo_616 = e.lvs[li + 1]
+            if not __T(____jo_616) then
+                ____jo_616 = e.lvs[1]
             end
-            ____e_lvs_590 = ____jo_589
+            ____e_lvs_617 = ____jo_616
         else
-            ____e_lvs_590 = li + 1
+            ____e_lvs_617 = li + 1
         end
-        local lv = ____e_lvs_590
+        local lv = ____e_lvs_617
         uRect(
             _G,
             "#05080a",
@@ -8294,21 +8770,21 @@ function drawCodexCard(self, e, x, y, w)
     end
     ctx:restore()
     local yy = __ADD(cy, 114)
-    local ____uText_593 = uText
-    local ____array_592 = __TS__SparseArrayNew(
+    local ____uText_620 = uText
+    local ____array_619 = __TS__SparseArrayNew(
         _G,
         e.name,
         __ADD(x, 10),
         yy
     )
-    local ____e_lock_591
+    local ____e_lock_618
     if __T(e.lock) then
-        ____e_lock_591 = UC.dim
+        ____e_lock_618 = UC.dim
     else
-        ____e_lock_591 = UC.cyan
+        ____e_lock_618 = UC.cyan
     end
-    __TS__SparseArrayPush(____array_592, ____e_lock_591, 20)
-    ____uText_593(__TS__SparseArraySpread(____array_592))
+    __TS__SparseArrayPush(____array_619, ____e_lock_618, 20)
+    ____uText_620(__TS__SparseArraySpread(____array_619))
     yy = yy + 15
     yy = yy + uPara(
         _G,
@@ -8321,22 +8797,22 @@ function drawCodexCard(self, e, x, y, w)
         21
     )
     if __T(e.stats) then
-        local ____uPara_596 = uPara
-        local ____array_595 = __TS__SparseArrayNew(
+        local ____uPara_623 = uPara
+        local ____array_622 = __TS__SparseArrayNew(
             _G,
             e.stats,
             __ADD(x, 10),
             __ADD(yy, 3),
             w - 28
         )
-        local ____e_lock_594
+        local ____e_lock_621
         if __T(e.lock) then
-            ____e_lock_594 = UC.dim
+            ____e_lock_621 = UC.dim
         else
-            ____e_lock_594 = UC.gold
+            ____e_lock_621 = UC.gold
         end
-        __TS__SparseArrayPush(____array_595, ____e_lock_594, 15, 21)
-        ____uPara_596(__TS__SparseArraySpread(____array_595))
+        __TS__SparseArrayPush(____array_622, ____e_lock_621, 15, 21)
+        ____uPara_623(__TS__SparseArraySpread(____array_622))
     end
 end
 function drawCodexUI(self)
@@ -8349,21 +8825,21 @@ function drawCodexUI(self)
     local seen = #__TS__ArrayFilter(
         ELIST,
         function(____, t)
-            local ____jo_597 = DEV_CODEX_ALL
-            if not __T(____jo_597) then
-                ____jo_597 = SAVE.seen[t]
+            local ____jo_624 = DEV_CODEX_ALL
+            if not __T(____jo_624) then
+                ____jo_624 = SAVE.seen[t]
             end
-            return ____jo_597
+            return ____jo_624
         end
     )
     local un = #__TS__ArrayFilter(
         TYPES,
         function(____, t)
-            local ____jo_598 = DEV_CODEX_ALL
-            if not __T(____jo_598) then
-                ____jo_598 = uSeenAny(_G, t)
+            local ____jo_625 = DEV_CODEX_ALL
+            if not __T(____jo_625) then
+                ____jo_625 = uSeenAny(_G, t)
             end
-            return ____jo_598
+            return ____jo_625
         end
     )
     uText(
@@ -8442,13 +8918,13 @@ function drawCodexUI(self)
             local gw = (vw - 8 - 8 * (cols - 1)) / cols
             for ____, e in ipairs(list) do
                 local d = __LEN(uWrap(_G, e.desc, 15, gw - 28))
-                local ____e_stats_599
+                local ____e_stats_626
                 if __T(e.stats) then
-                    ____e_stats_599 = __LEN(uWrap(_G, e.stats, 15, gw - 28))
+                    ____e_stats_626 = __LEN(uWrap(_G, e.stats, 15, gw - 28))
                 else
-                    ____e_stats_599 = 0
+                    ____e_stats_626 = 0
                 end
-                local s2 = ____e_stats_599
+                local s2 = ____e_stats_626
                 e._h = 132 + __ADD(d, s2) * 21 + 8
             end
             local yy = y0
@@ -8541,38 +9017,38 @@ function drawAchUI(self)
                         achVal(_G, a)
                     )
                     local ok = achOk(_G, a)
-                    local ____ja_600 = ok
-                    if __T(____ja_600) then
-                        ____ja_600 = not __T(SAVE.achC[a.id])
+                    local ____ja_627 = ok
+                    if __T(____ja_627) then
+                        ____ja_627 = not __T(SAVE.achC[a.id])
                     end
-                    local cl = ____ja_600
-                    local ____uCell_603 = uCell
-                    local ____G_602 = _G
-                    local ____ok_601
+                    local cl = ____ja_627
+                    local ____uCell_630 = uCell
+                    local ____G_629 = _G
+                    local ____ok_628
                     if __T(ok) then
-                        ____ok_601 = UC.leaf
+                        ____ok_628 = UC.leaf
                     else
-                        ____ok_601 = UC.dim
+                        ____ok_628 = UC.dim
                     end
-                    ____uCell_603(
-                        ____G_602,
+                    ____uCell_630(
+                        ____G_629,
                         x,
                         yy,
                         gw,
                         rh,
-                        ____ok_601,
+                        ____ok_628,
                         cl
                     )
                     do
                         local mx = x + 25
                         local my = __ADD(yy, 33)
-                        local ____ok_604
+                        local ____ok_631
                         if __T(ok) then
-                            ____ok_604 = UC.gold
+                            ____ok_631 = UC.gold
                         else
-                            ____ok_604 = "#3a424a"
+                            ____ok_631 = "#3a424a"
                         end
-                        local mc = ____ok_604
+                        local mc = ____ok_631
                         local md = __T(ok) and "#8a6a18" or "#20262c"
                         local ml = __T(ok) and "#fff0a0" or "#56606a"
                         uRect(
@@ -8696,8 +9172,8 @@ function drawAchUI(self)
                         12
                     )
                     local bw = gw - 150
-                    local ____uBar_608 = uBar
-                    local ____array_607 = __TS__SparseArrayNew(
+                    local ____uBar_635 = uBar
+                    local ____array_634 = __TS__SparseArrayNew(
                         _G,
                         x + 50,
                         __ADD(yy, 44),
@@ -8705,21 +9181,21 @@ function drawAchUI(self)
                         8,
                         v / a.goal
                     )
-                    local ____ok_605
+                    local ____ok_632
                     if __T(ok) then
-                        ____ok_605 = UC.leaf
+                        ____ok_632 = UC.leaf
                     else
-                        ____ok_605 = UC.cyan
+                        ____ok_632 = UC.cyan
                     end
-                    __TS__SparseArrayPush(____array_607, ____ok_605)
-                    local ____temp_606
+                    __TS__SparseArrayPush(____array_634, ____ok_632)
+                    local ____temp_633
                     if a.goal <= 12 then
-                        ____temp_606 = a.goal
+                        ____temp_633 = a.goal
                     else
-                        ____temp_606 = 0
+                        ____temp_633 = 0
                     end
-                    __TS__SparseArrayPush(____array_607, ____temp_606)
-                    ____uBar_608(__TS__SparseArraySpread(____array_607))
+                    __TS__SparseArrayPush(____array_634, ____temp_633)
+                    ____uBar_635(__TS__SparseArraySpread(____array_634))
                     if __T(ok) and not __T(SAVE.achC[a.id]) then
                         uBtn(
                             _G,
@@ -8753,10 +9229,10 @@ function drawAchUI(self)
                             "right"
                         )
                         uFont(_G, 13)
-                        uStarIco(
+                        uTalIco(
                             _G,
-                            x + gw - 26 - ctx:measureText("+" .. tostring(a.rew)).width,
-                            __ADD(yy, 34)
+                            x + gw - 30 - ctx:measureText("+" .. tostring(a.rew)).width,
+                            __ADD(yy, 32)
                         )
                     end
                 end
@@ -9001,11 +9477,11 @@ function drawSettingsUI(self)
     )
 end
 function drawPauseUI(self)
-    local ____jo_609 = G.endless
-    if not __T(____jo_609) then
-        ____jo_609 = G.tut
+    local ____jo_636 = G.endless
+    if not __T(____jo_636) then
+        ____jo_636 = G.tut
     end
-    local spec = ____jo_609
+    local spec = ____jo_636
     uDim(_G)
     local c = uCard(
         _G,
@@ -9015,23 +9491,23 @@ function drawPauseUI(self)
     local y = c.y + 34
     uTitle(_G, "暂停", c, y)
     y = y + 28
-    local ____uText_613 = uText
-    local ____G_612 = _G
-    local ____G_tut_611
+    local ____uText_640 = uText
+    local ____G_639 = _G
+    local ____G_tut_638
     if __T(G.tut) then
-        ____G_tut_611 = "新手教学"
+        ____G_tut_638 = "新手教学"
     else
-        local ____G_endless_610
+        local ____G_endless_637
         if __T(G.endless) then
-            ____G_endless_610 = ((("无尽模式 · 第 " .. tostring(G.wave)) .. " 波 · 已消灭 ") .. tostring(G.kills)) .. " 个"
+            ____G_endless_637 = ((("无尽模式 · 第 " .. tostring(G.wave)) .. " 波 · 已消灭 ") .. tostring(G.kills)) .. " 个"
         else
-            ____G_endless_610 = ((("第 " .. tostring(G.L)) .. " 夜 · 已消灭 ") .. tostring(G.kills)) .. " 个敌人"
+            ____G_endless_637 = ((("第 " .. tostring(G.L)) .. " 夜 · 已消灭 ") .. tostring(G.kills)) .. " 个敌人"
         end
-        ____G_tut_611 = ____G_endless_610
+        ____G_tut_638 = ____G_endless_637
     end
-    ____uText_613(
-        ____G_612,
-        ____G_tut_611,
+    ____uText_640(
+        ____G_639,
+        ____G_tut_638,
         c.x + c.w / 2,
         y,
         UC.muted,
@@ -9192,14 +9668,14 @@ function drawSlotsUI(self)
         while n0 <= SLOTN do
             local n = n0
             local sl = readSlot(_G, n)
-            local ____ja_614 = sl
-            if __T(____ja_614) then
-                ____ja_614 = sl.save
+            local ____ja_641 = sl
+            if __T(____ja_641) then
+                ____ja_641 = sl.save
             end
-            local sv = ____ja_614
+            local sv = ____ja_641
             local rh = 86
-            local ____uFrame_617 = uFrame
-            local ____array_616 = __TS__SparseArrayNew(
+            local ____uFrame_644 = uFrame
+            local ____array_643 = __TS__SparseArrayNew(
                 _G,
                 x,
                 y,
@@ -9207,30 +9683,30 @@ function drawSlotsUI(self)
                 rh,
                 UC.dark
             )
-            local ____sl_615
+            local ____sl_642
             if __T(sl) then
-                ____sl_615 = UC.leaf
+                ____sl_642 = UC.leaf
             else
-                ____sl_615 = UC.edge
+                ____sl_642 = UC.edge
             end
-            __TS__SparseArrayPush(____array_616, ____sl_615)
-            ____uFrame_617(__TS__SparseArraySpread(____array_616))
-            local ____uFrame_620 = uFrame
-            local ____array_619 = __TS__SparseArrayNew(
+            __TS__SparseArrayPush(____array_643, ____sl_642)
+            ____uFrame_644(__TS__SparseArraySpread(____array_643))
+            local ____uFrame_647 = uFrame
+            local ____array_646 = __TS__SparseArrayNew(
                 _G,
                 x + 10,
                 y + 28,
                 30,
                 30
             )
-            local ____sl_618
+            local ____sl_645
             if __T(sl) then
-                ____sl_618 = UC.leaf
+                ____sl_645 = UC.leaf
             else
-                ____sl_618 = "#262d34"
+                ____sl_645 = "#262d34"
             end
-            __TS__SparseArrayPush(____array_619, ____sl_618)
-            ____uFrame_620(__TS__SparseArraySpread(____array_619))
+            __TS__SparseArrayPush(____array_646, ____sl_645)
+            ____uFrame_647(__TS__SparseArraySpread(____array_646))
             uText(
                 _G,
                 tostring(n),
@@ -9249,25 +9725,25 @@ function drawSlotsUI(self)
                 16
             )
             if __T(sv) then
-                local ____uText_628 = uText
-                local ____G_627 = _G
-                local ____sv_maxL_623 = sv.maxL
-                local ____sv_seeds_624 = sv.seeds
-                local ____jo_621 = sv.ach
-                if not __T(____jo_621) then
-                    ____jo_621 = {}
+                local ____uText_655 = uText
+                local ____G_654 = _G
+                local ____sv_maxL_650 = sv.maxL
+                local ____sv_seeds_651 = sv.seeds
+                local ____jo_648 = sv.ach
+                if not __T(____jo_648) then
+                    ____jo_648 = {}
                 end
-                local ____temp_625 = #__TS__ObjectKeys(____jo_621)
-                local ____temp_626 = #ACH
-                local ____sv_battle_622
+                local ____temp_652 = #__TS__ObjectKeys(____jo_648)
+                local ____temp_653 = #ACH
+                local ____sv_battle_649
                 if __T(sv.battle) then
-                    ____sv_battle_622 = (" · 含进行中的第 " .. tostring(sv.battle.L)) .. " 夜"
+                    ____sv_battle_649 = (" · 含进行中的第 " .. tostring(sv.battle.L)) .. " 夜"
                 else
-                    ____sv_battle_622 = ""
+                    ____sv_battle_649 = ""
                 end
-                ____uText_628(
-                    ____G_627,
-                    ((((((("最远第 " .. tostring(____sv_maxL_623)) .. " 夜 · 芯片 ") .. tostring(____sv_seeds_624)) .. " · 成就 ") .. tostring(____temp_625)) .. "/") .. tostring(____temp_626)) .. ____sv_battle_622,
+                ____uText_655(
+                    ____G_654,
+                    ((((((("最远第 " .. tostring(____sv_maxL_650)) .. " 夜 · 芯片 ") .. tostring(____sv_seeds_651)) .. " · 成就 ") .. tostring(____temp_652)) .. "/") .. tostring(____temp_653)) .. ____sv_battle_649,
                     x + 52,
                     y + 44,
                     UC.muted,
@@ -9353,32 +9829,32 @@ function drawSlotsUI(self)
                                 DEF(_G),
                                 o
                             )
-                            local ____SAVE_632 = SAVE
-                            local ____jo_629 = o.achC
-                            if not __T(____jo_629) then
-                                local ____temp_631 = {}
-                                local ____jo_630 = o.ach
-                                if not __T(____jo_630) then
-                                    ____jo_630 = {}
+                            local ____SAVE_659 = SAVE
+                            local ____jo_656 = o.achC
+                            if not __T(____jo_656) then
+                                local ____temp_658 = {}
+                                local ____jo_657 = o.ach
+                                if not __T(____jo_657) then
+                                    ____jo_657 = {}
                                 end
-                                ____jo_629 = __TS__ObjectAssign(____temp_631, ____jo_630)
+                                ____jo_656 = __TS__ObjectAssign(____temp_658, ____jo_657)
                             end
-                            ____SAVE_632.achC = ____jo_629
-                            local ____SAVE_635 = SAVE
-                            local ____DEF_result_opt_634 = DEF(_G).opt
-                            local ____jo_633 = o.opt
-                            if not __T(____jo_633) then
-                                ____jo_633 = {}
+                            ____SAVE_659.achC = ____jo_656
+                            local ____SAVE_662 = SAVE
+                            local ____DEF_result_opt_661 = DEF(_G).opt
+                            local ____jo_660 = o.opt
+                            if not __T(____jo_660) then
+                                ____jo_660 = {}
                             end
-                            ____SAVE_635.opt = __TS__ObjectAssign(____DEF_result_opt_634, ____jo_633)
+                            ____SAVE_662.opt = __TS__ObjectAssign(____DEF_result_opt_661, ____jo_660)
                             if __T(SAVE.tal) and __T(SAVE.tal.mix) then
                                 local r = SAVE.tal.mix
-                                local ____SAVE_637 = SAVE
-                                local ____jo_636 = SAVE.seeds
-                                if not __T(____jo_636) then
-                                    ____jo_636 = 0
+                                local ____SAVE_664 = SAVE
+                                local ____jo_663 = SAVE.seeds
+                                if not __T(____jo_663) then
+                                    ____jo_663 = 0
                                 end
-                                ____SAVE_637.seeds = ____jo_636 + 7 * r * __ADD(r, 1) / 2
+                                ____SAVE_664.seeds = ____jo_663 + 7 * r * __ADD(r, 1) / 2
                                 SAVE.tal.mix = 0
                             end
                             persist(_G)
@@ -9473,7 +9949,39 @@ function drawAskUI(self)
         150 + __LEN(lines) * 24
     )
     local y = c.y + 36
-    uTitle(_G, a.title, c, y)
+    do
+        uFont(_G, 28)
+        local tw = ctx:measureText(a.title).width
+        for ____, sg in ipairs({-1, 1}) do
+            local ix = math.floor(c.x + c.w / 2 + sg * (tw / 2 + 26) - 9 + 0.5)
+            uIco(
+                _G,
+                "warn",
+                ix + 1,
+                y - 8,
+                UC.edge,
+                2
+            )
+            uIco(
+                _G,
+                "warn",
+                ix,
+                y - 9,
+                "#ffb040",
+                2
+            )
+        end
+        uText(
+            _G,
+            a.title,
+            c.x + c.w / 2,
+            y,
+            UC.gold,
+            28,
+            "center",
+            3
+        )
+    end
     y = y + 30
     __CM(
         lines,
@@ -9673,11 +10181,11 @@ function snapshot(self)
             do
                 local v = o[k]
                 if not (v == NULL) and type(v) == "table" then
-                    goto __continue2249
+                    goto __continue2288
                 end
                 c[k] = v
             end
-            ::__continue2249::
+            ::__continue2288::
         end
         c.atkT = -1
         c.hf = 0
@@ -9707,13 +10215,13 @@ function snapshot(self)
                 r,
                 "map",
                 function(____, h)
-                    local ____h_648
+                    local ____h_675
                     if __T(h) then
-                        ____h_648 = {type = h.type, lvl = h.lvl, timer = h.timer, tm = h.tm}
+                        ____h_675 = {type = h.type, lvl = h.lvl, timer = h.timer, tm = h.tm}
                     else
-                        ____h_648 = NULL
+                        ____h_675 = NULL
                     end
-                    return ____h_648
+                    return ____h_675
                 end
             ) end
         ),
@@ -9721,13 +10229,13 @@ function snapshot(self)
             G.tur,
             "map",
             function(____, t)
-                local ____t_649
+                local ____t_676
                 if __T(t) then
-                    ____t_649 = {k = t.k, lvl = t.lvl}
+                    ____t_676 = {k = t.k, lvl = t.lvl}
                 else
-                    ____t_649 = NULL
+                    ____t_676 = NULL
                 end
-                return ____t_649
+                return ____t_676
             end
         ),
         units = __CM(G.units, "map", strip),
@@ -9748,37 +10256,37 @@ function resumeBattle(self)
         return
     end
     startLevel(_G, b.L, true)
-    local ____G_662 = G
-    local ____b_t_651 = b.t
-    local ____b_events_652 = b.events
-    local ____b_evI_653 = b.evI
-    local ____b_gold_654 = b.gold
-    local ____b_fence_655 = b.fence
-    local ____b_fenceMax_656 = b.fenceMax
-    local ____b_total_657 = b.total
-    local ____b_kills_658 = b.kills
-    local ____b_slow_659 = b.slow
-    local ____b_cdP_660 = b.cdP
-    local ____b_cdS_661 = b.cdS
-    local ____jo_650 = b.cdA
-    if not __T(____jo_650) then
-        ____jo_650 = 0
+    local ____G_689 = G
+    local ____b_t_678 = b.t
+    local ____b_events_679 = b.events
+    local ____b_evI_680 = b.evI
+    local ____b_gold_681 = b.gold
+    local ____b_fence_682 = b.fence
+    local ____b_fenceMax_683 = b.fenceMax
+    local ____b_total_684 = b.total
+    local ____b_kills_685 = b.kills
+    local ____b_slow_686 = b.slow
+    local ____b_cdP_687 = b.cdP
+    local ____b_cdS_688 = b.cdS
+    local ____jo_677 = b.cdA
+    if not __T(____jo_677) then
+        ____jo_677 = 0
     end
     __TS__ObjectAssign(
-        ____G_662,
+        ____G_689,
         {
-            t = ____b_t_651,
-            events = ____b_events_652,
-            evI = ____b_evI_653,
-            gold = ____b_gold_654,
-            fence = ____b_fence_655,
-            fenceMax = ____b_fenceMax_656,
-            total = ____b_total_657,
-            kills = ____b_kills_658,
-            slow = ____b_slow_659,
-            cdP = ____b_cdP_660,
-            cdS = ____b_cdS_661,
-            cdA = ____jo_650,
+            t = ____b_t_678,
+            events = ____b_events_679,
+            evI = ____b_evI_680,
+            gold = ____b_gold_681,
+            fence = ____b_fence_682,
+            fenceMax = ____b_fenceMax_683,
+            total = ____b_total_684,
+            kills = ____b_kills_685,
+            slow = ____b_slow_686,
+            cdP = ____b_cdP_687,
+            cdS = ____b_cdS_688,
+            cdA = ____jo_677,
             speed = b.speed,
             banter = 0,
             bought = __TS__ObjectAssign({}, b.bought)
@@ -9791,25 +10299,25 @@ function resumeBattle(self)
             r,
             "map",
             function(____, h)
-                local ____h_666
+                local ____h_693
                 if __T(h) then
-                    local ____h_type_664 = h.type
-                    local ____h_lvl_665 = h.lvl
-                    local ____jo_663 = h.timer
-                    if not __T(____jo_663) then
-                        ____jo_663 = 0
+                    local ____h_type_691 = h.type
+                    local ____h_lvl_692 = h.lvl
+                    local ____jo_690 = h.timer
+                    if not __T(____jo_690) then
+                        ____jo_690 = 0
                     end
-                    ____h_666 = {
-                        type = ____h_type_664,
-                        lvl = ____h_lvl_665,
-                        timer = ____jo_663,
+                    ____h_693 = {
+                        type = ____h_type_691,
+                        lvl = ____h_lvl_692,
+                        timer = ____jo_690,
                         tm = h.tm,
                         pulse = 0
                     }
                 else
-                    ____h_666 = NULL
+                    ____h_693 = NULL
                 end
-                return ____h_666
+                return ____h_693
             end
         ) end
     )
@@ -9817,13 +10325,13 @@ function resumeBattle(self)
         b.tur,
         "map",
         function(____, t)
-            local ____t_667
+            local ____t_694
             if __T(t) then
-                ____t_667 = newTur(_G, t.k, t.lvl)
+                ____t_694 = newTur(_G, t.k, t.lvl)
             else
-                ____t_667 = NULL
+                ____t_694 = NULL
             end
-            return ____t_667
+            return ____t_694
         end
     )
     G.units = __CM(
@@ -9853,18 +10361,18 @@ function confRect(self)
 end
 function confBtns(self, m)
     local C = G.confirm
-    local ____ja_672 = C
-    if __T(____ja_672) then
-        ____ja_672 = __LT(
+    local ____ja_699 = C
+    if __T(____ja_699) then
+        ____ja_699 = __LT(
             G.gold,
             costOf(_G, C.type)
         )
     end
-    local ____ja_673 = ____ja_672
-    if __T(____ja_673) then
-        ____ja_673 = adGoldLeft(_G)
+    local ____ja_700 = ____ja_699
+    if __T(____ja_700) then
+        ____ja_700 = adGoldLeft(_G)
     end
-    local short = ____ja_673
+    local short = ____ja_700
     return {
         {
             id = __T(short) and "ad" or "ok",
@@ -9888,7 +10396,7 @@ function confClick(self, p)
     for ____, b in ipairs(confBtns(_G, m)) do
         do
             if not __T(inR(_G, p, b)) then
-                goto __continue2317
+                goto __continue2356
             end
             if b.id == "ad" then
                 adGoldReward(
@@ -9906,8 +10414,8 @@ function confClick(self, p)
                 end
                 if not __T(G.grid[__IX(C.r)][__IX(C.c)]) then
                     G.gold = G.gold - cost
-                    local ____G_bought_674, ____IX_result_675 = G.bought, __IX(C.type)
-                    ____G_bought_674[____IX_result_675] = ____G_bought_674[____IX_result_675] + 1
+                    local ____G_bought_701, ____IX_result_702 = G.bought, __IX(C.type)
+                    ____G_bought_701[____IX_result_702] = ____G_bought_701[____IX_result_702] + 1
                     sfx(_G, "build")
                     G.grid[__IX(C.r)][__IX(C.c)] = {
                         type = C.type,
@@ -9928,7 +10436,7 @@ function confClick(self, p)
             G.confirm = NULL
             return true
         end
-        ::__continue2317::
+        ::__continue2356::
     end
     if __T(inR(_G, p, m)) then
         return true
@@ -10012,13 +10520,13 @@ function infoValid(self)
     if not __T(I) then
         return false
     end
-    local ____temp_682
+    local ____temp_709
     if I.k == "hut" then
-        ____temp_682 = not __T(G.grid[__IX(I.r)][__IX(I.c)])
+        ____temp_709 = not __T(G.grid[__IX(I.r)][__IX(I.c)])
     else
-        ____temp_682 = not __T(G.tur[__IX(I.i)])
+        ____temp_709 = not __T(G.tur[__IX(I.i)])
     end
-    if __T(____temp_682) then
+    if __T(____temp_709) then
         G.info = NULL
         return false
     end
@@ -10037,7 +10545,7 @@ function infoClick(self, p)
     for ____, b in ipairs(infoBtns(_G, m)) do
         do
             if not __T(inR(_G, p, b)) then
-                goto __continue2369
+                goto __continue2408
             end
             if b.id == "x" then
                 G.info = NULL
@@ -10101,38 +10609,38 @@ function infoClick(self, p)
                 end
             end
         end
-        ::__continue2369::
+        ::__continue2408::
     end
     return true
 end
 function minY(self, o)
     if o.mny == nil then
-        local ____jo_689 = o.sk
-        if not __T(____jo_689) then
-            ____jo_689 = o.kind
+        local ____jo_716 = o.sk
+        if not __T(____jo_716) then
+            ____jo_716 = o.kind
         end
-        local SP = SPR[__IX(____jo_689)]
-        local ____o_696 = o
-        local ____temp_693 = FIELD_T + 4
-        local ____SP_692
+        local SP = SPR[__IX(____jo_716)]
+        local ____o_723 = o
+        local ____temp_720 = FIELD_T + 4
+        local ____SP_719
         if __T(SP) then
-            local ____temp_691 = SP.ay * K
-            local ____jo_690 = SP.sc
-            if not __T(____jo_690) then
-                ____jo_690 = 1
+            local ____temp_718 = SP.ay * K
+            local ____jo_717 = SP.sc
+            if not __T(____jo_717) then
+                ____jo_717 = 1
             end
-            ____SP_692 = ____temp_691 * ____jo_690
+            ____SP_719 = ____temp_718 * ____jo_717
         else
-            ____SP_692 = 40
+            ____SP_719 = 40
         end
-        local ____temp_695 = ____temp_693 + ____SP_692
-        local ____o_fly_694
+        local ____temp_722 = ____temp_720 + ____SP_719
+        local ____o_fly_721
         if __T(o.fly) then
-            ____o_fly_694 = 27 * SC
+            ____o_fly_721 = 27 * SC
         else
-            ____o_fly_694 = 0
+            ____o_fly_721 = 0
         end
-        ____o_696.mny = ____temp_695 + ____o_fly_694
+        ____o_723.mny = ____temp_722 + ____o_fly_721
     end
     return o.mny
 end
@@ -10161,18 +10669,18 @@ function separate(self, dt)
     for ____, u in __TS__Iterator(G.units) do
         do
             if u.dead == true then
-                goto __continue2404
+                goto __continue2443
             end
             sepPrep(_G, u)
             all[#all + 1] = u
-            local ____temp_697
+            local ____temp_724
             if u.fly == true then
-                ____temp_697 = AF
+                ____temp_724 = AF
             else
-                ____temp_697 = AG
+                ____temp_724 = AG
             end
-            local B = ____temp_697
-            local ____B_index_698 = B[clamp(
+            local B = ____temp_724
+            local ____B_index_725 = B[clamp(
                 _G,
                 __TRUNC(u.x / CELL),
                 0,
@@ -10183,25 +10691,25 @@ function separate(self, dt)
                 0,
                 BH - 1
             ) * BW + 1]
-            ____B_index_698[#____B_index_698 + 1] = u
+            ____B_index_725[#____B_index_725 + 1] = u
         end
-        ::__continue2404::
+        ::__continue2443::
     end
     for ____, e in __TS__Iterator(G.enemies) do
         do
             if e.dead == true or __GT(e.hop, 0) then
-                goto __continue2407
+                goto __continue2446
             end
             sepPrep(_G, e)
             all[#all + 1] = e
-            local ____temp_699
+            local ____temp_726
             if e.fly == true then
-                ____temp_699 = AF
+                ____temp_726 = AF
             else
-                ____temp_699 = AG
+                ____temp_726 = AG
             end
-            local B = ____temp_699
-            local ____B_index_700 = B[clamp(
+            local B = ____temp_726
+            local ____B_index_727 = B[clamp(
                 _G,
                 __TRUNC(e.x / CELL),
                 0,
@@ -10212,9 +10720,9 @@ function separate(self, dt)
                 0,
                 BH - 1
             ) * BW + 1]
-            ____B_index_700[#____B_index_700 + 1] = e
+            ____B_index_727[#____B_index_727 + 1] = e
         end
-        ::__continue2407::
+        ::__continue2446::
     end
     local k = math.min(1, dd * 10)
     do
@@ -10223,20 +10731,20 @@ function separate(self, dt)
             do
                 local o = all[n + 1]
                 if __GT(o.chg, 0) then
-                    goto __continue2411
+                    goto __continue2450
                 end
                 local ro = o._sr * 1
                 local oti = o._ti
                 local obs = o._bs
                 local ox = o.x
                 local oy = o.y
-                local ____temp_701
+                local ____temp_728
                 if o.fly == true then
-                    ____temp_701 = AF
+                    ____temp_728 = AF
                 else
-                    ____temp_701 = AG
+                    ____temp_728 = AG
                 end
-                local B = ____temp_701
+                local B = ____temp_728
                 local cx = clamp(
                     _G,
                     __TRUNC(ox / CELL),
@@ -10251,34 +10759,34 @@ function separate(self, dt)
                 )
                 local px = 0
                 local py = 0
-                local ____temp_702
+                local ____temp_729
                 if cy > 0 then
-                    ____temp_702 = cy - 1
+                    ____temp_729 = cy - 1
                 else
-                    ____temp_702 = 0
+                    ____temp_729 = 0
                 end
-                local y0 = ____temp_702
-                local ____temp_703
+                local y0 = ____temp_729
+                local ____temp_730
                 if cy < BH - 1 then
-                    ____temp_703 = cy + 1
+                    ____temp_730 = cy + 1
                 else
-                    ____temp_703 = BH - 1
+                    ____temp_730 = BH - 1
                 end
-                local y1 = ____temp_703
-                local ____temp_704
+                local y1 = ____temp_730
+                local ____temp_731
                 if cx > 0 then
-                    ____temp_704 = cx - 1
+                    ____temp_731 = cx - 1
                 else
-                    ____temp_704 = 0
+                    ____temp_731 = 0
                 end
-                local x0 = ____temp_704
-                local ____temp_705
+                local x0 = ____temp_731
+                local ____temp_732
                 if cx < BW - 1 then
-                    ____temp_705 = cx + 1
+                    ____temp_732 = cx + 1
                 else
-                    ____temp_705 = BW - 1
+                    ____temp_732 = BW - 1
                 end
-                local x1 = ____temp_705
+                local x1 = ____temp_732
                 do
                     local yy = y0
                     while yy <= y1 do
@@ -10292,27 +10800,27 @@ function separate(self, dt)
                                         do
                                             local v = arr[j + 1]
                                             if v == o then
-                                                goto __continue2418
+                                                goto __continue2457
                                             end
                                             local mn = (ro + v._sr * 1) * (v._ti == oti and 1 or 0.6)
                                             local dx = ox - v.x
                                             local dy = (oy - v.y) * 1.4
                                             local d2 = dx * dx + dy * dy
                                             if d2 >= mn * mn then
-                                                goto __continue2418
+                                                goto __continue2457
                                             end
                                             if d2 < 0.0001 then
                                                 local a = __MOD(o.seed * 7.3, 6.283)
                                                 px = px + math.cos(a) * mn * 0.5
                                                 py = py + math.sin(a) * mn * 0.5
-                                                goto __continue2418
+                                                goto __continue2457
                                             end
                                             local d = math.sqrt(d2)
                                             local f = (mn - d) / d * 0.5 * (v._bs == 1 and obs == 0 and 1.6 or (obs == 1 and v._bs == 0 and 0.25 or 1))
                                             px = px + dx * f
                                             py = py + dy * f * 0.9286
                                         end
-                                        ::__continue2418::
+                                        ::__continue2457::
                                         j = j + 1
                                     end
                                 end
@@ -10335,7 +10843,7 @@ function separate(self, dt)
                     )
                 end
             end
-            ::__continue2411::
+            ::__continue2450::
             n = n + 1
         end
     end
@@ -10387,11 +10895,11 @@ function drawSpr(self, img, x, y, flip, ax, ay, k)
     if k == nil then
         k = K
     end
-    local ____jo_743 = img.r
-    if not __T(____jo_743) then
-        ____jo_743 = 1
+    local ____jo_770 = img.r
+    if not __T(____jo_770) then
+        ____jo_770 = 1
     end
-    local rr = ____jo_743
+    local rr = ____jo_770
     local w = img.width * k / rr
     local h = img.height * k / rr
     x = math.floor(x * 2 + 0.5) / 2
@@ -37264,6 +37772,256 @@ function tickToast(self, dt)
 end
 _SHC = {}
 _HX = "0123456789abcdef"
+GEM11 = {
+    "....OOO....",
+    "...OWLMO...",
+    "..OWLLMMO..",
+    ".OLLLLMMMO.",
+    "OLLLLLMMMDO",
+    "OMMMMMDDDDO",
+    ".OMMMMDDDO.",
+    "..OMMMDDO..",
+    "...OMMDO...",
+    "....ODO....",
+    ".....O....."
+}
+GEMC = {
+    O = "#05080a",
+    W = "#ffffff",
+    L = "#9af6ff",
+    M = "#46e0e8",
+    D = "#1a8a96"
+}
+ICO = {
+    play = {
+        ".#.......",
+        ".##......",
+        ".###.....",
+        ".####....",
+        ".#####...",
+        ".####....",
+        ".###.....",
+        ".##......",
+        ".#......."
+    },
+    inf = {
+        ".........",
+        ".........",
+        ".##...##.",
+        "#..#.#..#",
+        "#...#...#",
+        "#..#.#..#",
+        ".##...##.",
+        ".........",
+        "........."
+    },
+    book = {
+        ".........",
+        "##.....##",
+        "#.##.##.#",
+        "#...#...#",
+        "#...#...#",
+        "#...#...#",
+        "#.##.##.#",
+        "##..#..##",
+        "........."
+    },
+    medal = {
+        ".#.....#.",
+        "..#...#..",
+        "...#.#...",
+        "..#####..",
+        ".##...##.",
+        ".#..#..#.",
+        ".##...##.",
+        "..#####..",
+        "........."
+    },
+    disk = {
+        "########.",
+        "#.#####.#",
+        "#.#####.#",
+        "#.......#",
+        "#.......#",
+        "#.#####.#",
+        "#.#...#.#",
+        "#.#####.#",
+        "#########"
+    },
+    q = {
+        "..####...",
+        ".##..##..",
+        ".....##..",
+        "....##...",
+        "...##....",
+        "...##....",
+        ".........",
+        "...##....",
+        "...##...."
+    },
+    gear = {
+        "....#....",
+        ".#.###.#.",
+        "..#####..",
+        ".##...##.",
+        "###...###",
+        ".##...##.",
+        "..#####..",
+        ".#.###.#.",
+        "....#...."
+    },
+    home = {
+        "....#....",
+        "...###...",
+        "..#####..",
+        ".#######.",
+        "#########",
+        ".##...##.",
+        ".##.#.##.",
+        ".##.#.##.",
+        ".#######."
+    },
+    up = {
+        "....#....",
+        "...###...",
+        "..#####..",
+        ".#######.",
+        "...###...",
+        "...###...",
+        "...###...",
+        "...###...",
+        "........."
+    },
+    back = {
+        ".........",
+        "...#.....",
+        "..##.....",
+        ".########",
+        "#########",
+        ".########",
+        "..##.....",
+        "...#.....",
+        "........."
+    },
+    warn = {
+        "....#....",
+        "...#.#...",
+        "...#.#...",
+        "..#.#.#..",
+        "..#.#.#..",
+        ".#..#..#.",
+        ".#.....#.",
+        "#...#...#",
+        "#########"
+    },
+    retry = {
+        "...####..",
+        "..#....##",
+        ".#....###",
+        ".#.......",
+        ".#.......",
+        ".#.......",
+        "..#....#.",
+        "...####..",
+        "........."
+    },
+    ok = {
+        ".........",
+        "........#",
+        ".......##",
+        "......##.",
+        "#....##..",
+        "##..##...",
+        ".####....",
+        "..##.....",
+        "........."
+    },
+    x = {
+        ".........",
+        ".##...##.",
+        "..##.##..",
+        "...###...",
+        "...###...",
+        "..##.##..",
+        ".##...##.",
+        ".........",
+        "........."
+    },
+    lock = {
+        "..###..",
+        ".#...#.",
+        ".#...#.",
+        "#######",
+        "###.###",
+        "###.###",
+        "#######"
+    }
+}
+BTN_ICO = {
+    mResume = "play",
+    mStart = "play",
+    mEndless = "inf",
+    mTut = "book",
+    mCodex = "book",
+    mAch = "medal",
+    mSlots = "disk",
+    mHelp = "q",
+    mSet = "gear",
+    bStart = "play",
+    rNext = "play",
+    rHome = "home",
+    bSelBack = "home",
+    bSelShop = "up",
+    rShop = "up",
+    pResume = "play",
+    pSet = "gear",
+    pSave = "disk",
+    pSlots = "disk",
+    pRestart = "retry",
+    pHome = "home",
+    askY = "ok",
+    askN = "x",
+    adOk = "ok",
+    adNo = "x",
+    esBack = "back"
+}
+function uStarIco(self, x, y, col)
+    if col == nil then
+        col = UC.cyan
+    end
+    x = math.floor(x + 0.5)
+    y = math.floor(y + 0.5)
+    uRect(
+        _G,
+        UC.edge,
+        x - 1,
+        y - 1,
+        9,
+        9
+    )
+    do
+        local r = 0
+        while r < 7 do
+            do
+                local c = 0
+                while c < 7 do
+                    if __TS__StringAccess(STAR7[r + 1], c) == "#" then
+                        uRect(
+                            _G,
+                            r < 2 and "#e8ffff" or col,
+                            __ADD(x, c),
+                            __ADD(y, r),
+                            1,
+                            1
+                        )
+                    end
+                    c = c + 1
+                end
+            end
+            r = r + 1
+        end
+    end
+end
 CATS = {
     {"build", "建筑"},
     {"troop", "兵员"},
@@ -37281,22 +38039,22 @@ CATC = {
 shopCat = "build"
 canBuy = function(____, t)
     local r = T(_G, t.id)
-    local ____ja_527 = __LT(r, t.max)
-    if __T(____ja_527) then
-        local ____jo_528 = not __T(t.req)
-        if not __T(____jo_528) then
-            ____jo_528 = __GT(
+    local ____ja_533 = __LT(r, t.max)
+    if __T(____ja_533) then
+        local ____jo_534 = not __T(t.req)
+        if not __T(____jo_534) then
+            ____jo_534 = __GT(
                 T(_G, t.req),
                 0
             )
         end
-        ____ja_527 = ____jo_528
+        ____ja_533 = ____jo_534
     end
-    local ____ja_529 = ____ja_527
-    if __T(____ja_529) then
-        ____ja_529 = SAVE.seeds >= t.cost * __ADD(r, 1)
+    local ____ja_535 = ____ja_533
+    if __T(____ja_535) then
+        ____ja_535 = SAVE.seeds >= t.cost * __ADD(r, 1)
     end
-    return ____ja_529
+    return ____ja_535
 end
 ELIST = {
     "rat",
@@ -37341,15 +38099,15 @@ uSeen = function(____, t, l) return not not __T(SAVE.seen[__ADD(
     l
 )]) end
 uSeenAny = function(____, t)
-    local ____jo_572 = uSeen(_G, t, 1)
-    if not __T(____jo_572) then
-        ____jo_572 = uSeen(_G, t, 2)
+    local ____jo_591 = uSeen(_G, t, 1)
+    if not __T(____jo_591) then
+        ____jo_591 = uSeen(_G, t, 2)
     end
-    local ____jo_573 = ____jo_572
-    if not __T(____jo_573) then
-        ____jo_573 = uSeen(_G, t, 3)
+    local ____jo_592 = ____jo_591
+    if not __T(____jo_592) then
+        ____jo_592 = uSeen(_G, t, 3)
     end
-    return ____jo_573
+    return ____jo_592
 end
 HELP = {
     {"无尽模式：", "主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 15 波另得 1 个天赋点。"},
@@ -37392,39 +38150,39 @@ readSlot = function(____, n)
 end
 UIDT = 0
 function drawUI(self, dt)
-    local ____jo_638 = dt
-    if not __T(____jo_638) then
-        ____jo_638 = 0
+    local ____jo_665 = dt
+    if not __T(____jo_665) then
+        ____jo_665 = 0
     end
-    UIDT = ____jo_638
+    UIDT = ____jo_665
     GUI.hits = {}
     GUI.view = NULL
     if __T(GUI.ncw) then
         GUI.pcw = GUI.ncw
         GUI.pch = GUI.nch
     end
-    local ____jo_639 = GUI.pcw
-    if not __T(____jo_639) then
-        ____jo_639 = 0
+    local ____jo_666 = GUI.pcw
+    if not __T(____jo_666) then
+        ____jo_666 = 0
     end
-    local cw = ____jo_639
-    local ____jo_640 = GUI.pch
-    if not __T(____jo_640) then
-        ____jo_640 = 0
+    local cw = ____jo_666
+    local ____jo_667 = GUI.pch
+    if not __T(____jo_667) then
+        ____jo_667 = 0
     end
-    local chh = ____jo_640
-    local ____temp_641
+    local chh = ____jo_667
+    local ____temp_668
     if __GT(cw, 0) and GUI.screen ~= "menu" then
-        ____temp_641 = clamp(
+        ____temp_668 = clamp(
             _G,
             math.min((W - 24) / cw, (H - 14) / chh),
             1,
             1.22
         )
     else
-        ____temp_641 = 1
+        ____temp_668 = 1
     end
-    local tz = ____temp_641
+    local tz = ____temp_668
     GUI.uz = tz
     GUI.ncw = 0
     GUI.nch = 0
@@ -37458,44 +38216,44 @@ function uiDown(self, p)
             i = i - 1
         end
     end
-    local ____ja_642 = GUI.view
-    if __T(____ja_642) then
-        ____ja_642 = __GE(p.x, GUI.view.x)
+    local ____ja_669 = GUI.view
+    if __T(____ja_669) then
+        ____ja_669 = __GE(p.x, GUI.view.x)
     end
-    local ____ja_643 = ____ja_642
-    if __T(____ja_643) then
-        ____ja_643 = __LT(
+    local ____ja_670 = ____ja_669
+    if __T(____ja_670) then
+        ____ja_670 = __LT(
             p.x,
             __ADD(GUI.view.x, GUI.view.w)
         )
     end
-    local ____ja_644 = ____ja_643
-    if __T(____ja_644) then
-        ____ja_644 = __GE(p.y, GUI.view.y)
+    local ____ja_671 = ____ja_670
+    if __T(____ja_671) then
+        ____ja_671 = __GE(p.y, GUI.view.y)
     end
-    local ____ja_645 = ____ja_644
-    if __T(____ja_645) then
-        ____ja_645 = __LT(
+    local ____ja_672 = ____ja_671
+    if __T(____ja_672) then
+        ____ja_672 = __LT(
             p.y,
             __ADD(GUI.view.y, GUI.view.h)
         )
     end
-    local inView = ____ja_645
-    local ____hit_646
+    local inView = ____ja_672
+    local ____hit_673
     if __T(hit) then
-        ____hit_646 = hit.key
+        ____hit_673 = hit.key
     else
-        ____hit_646 = NULL
+        ____hit_673 = NULL
     end
-    local ____hit_647
+    local ____hit_674
     if __T(hit) then
-        ____hit_647 = hit.fn
+        ____hit_674 = hit.fn
     else
-        ____hit_647 = NULL
+        ____hit_674 = NULL
     end
     GUI.press = {
-        key = ____hit_646,
-        fn = ____hit_647,
+        key = ____hit_673,
+        fn = ____hit_674,
         x = p.x,
         y = p.y,
         sy = GUI.scrollY,
@@ -37573,25 +38331,25 @@ BTN = {
     speed = {x = 1122, y = 4, w = 42, h = 22}
 }
 inR = function(____, p, b)
-    local ____ja_668 = __GE(p.x, b.x)
-    if __T(____ja_668) then
-        ____ja_668 = __LT(
+    local ____ja_695 = __GE(p.x, b.x)
+    if __T(____ja_695) then
+        ____ja_695 = __LT(
             p.x,
             __ADD(b.x, b.w)
         )
     end
-    local ____ja_669 = ____ja_668
-    if __T(____ja_669) then
-        ____ja_669 = __GE(p.y, b.y)
+    local ____ja_696 = ____ja_695
+    if __T(____ja_696) then
+        ____ja_696 = __GE(p.y, b.y)
     end
-    local ____ja_670 = ____ja_669
-    if __T(____ja_670) then
-        ____ja_670 = __LT(
+    local ____ja_697 = ____ja_696
+    if __T(____ja_697) then
+        ____ja_697 = __LT(
             p.y,
             __ADD(b.y, b.h)
         )
     end
-    return ____ja_670
+    return ____ja_697
 end
 function cellAt(self, p)
     do
@@ -37616,13 +38374,13 @@ end
 refundOf = function(____, b) return math.floor(UNIT[__IX(b.type)].cost * __SHL(1, b.lvl - 1) * 0.5 + 0.5) end
 turAdNeed = function()
     local mx = math.max(table.unpack(__TS__ArrayMap(TKS, turCost)))
-    local ____temp_671
+    local ____temp_698
     if __LT(G.gold, mx) and __T(adGoldLeft(_G)) then
-        ____temp_671 = mx
+        ____temp_698 = mx
     else
-        ____temp_671 = 0
+        ____temp_698 = 0
     end
-    return ____temp_671
+    return ____temp_698
 end
 function menuRect(self, i)
     local h = __T(turAdNeed(_G)) and 112 or 82
@@ -37981,19 +38739,19 @@ function drawConfirm(self, tt)
     for ____, b in ipairs(confBtns(_G, m)) do
         local isOk = b.id == "ok"
         local isAd = b.id == "ad"
-        local ____isAd_677
+        local ____isAd_704
         if __T(isAd) then
-            ____isAd_677 = "#1f5a62"
+            ____isAd_704 = "#1f5a62"
         else
-            local ____isOk_676
+            local ____isOk_703
             if __T(isOk) then
-                ____isOk_676 = __T(ok) and "#3a5a2a" or "#2a3036"
+                ____isOk_703 = __T(ok) and "#3a5a2a" or "#2a3036"
             else
-                ____isOk_676 = "#2a323a"
+                ____isOk_703 = "#2a323a"
             end
-            ____isAd_677 = ____isOk_676
+            ____isAd_704 = ____isOk_703
         end
-        local col = ____isAd_677
+        local col = ____isAd_704
         P(
             _G,
             "#05080a",
@@ -38018,17 +38776,17 @@ function drawConfirm(self, tt)
             b.w,
             2
         )
-        local ____txt_680 = txt
-        local ____G_679 = _G
-        local ____isAd_678
+        local ____txt_707 = txt
+        local ____G_706 = _G
+        local ____isAd_705
         if __T(isAd) then
-            ____isAd_678 = ("看广告 +" .. tostring(adGold(_G, cost))) .. " 金币"
+            ____isAd_705 = ("看广告 +" .. tostring(adGold(_G, cost))) .. " 金币"
         else
-            ____isAd_678 = __T(isOk) and "确认建造" or "取消"
+            ____isAd_705 = __T(isOk) and "确认建造" or "取消"
         end
-        ____txt_680(
-            ____G_679,
-            ____isAd_678,
+        ____txt_707(
+            ____G_706,
+            ____isAd_705,
             __ADD(b.x, b.w / 2),
             b.y + b.h / 2,
             __T(isOk) and not __T(ok) and "#6a747e" or "#e6eef0",
@@ -38101,11 +38859,11 @@ function gameUp(self, p)
     end
     local b = G.grid[to.r + 1][to.c + 1]
     if __T(b) and b.type == a.type and b.lvl == a.lvl and __LT(a.lvl, HUT_MAX) then
-        local ____jo_681 = MERGE_FEE[__IX(__ADD(a.lvl, 1))]
-        if not __T(____jo_681) then
-            ____jo_681 = 0
+        local ____jo_708 = MERGE_FEE[__IX(__ADD(a.lvl, 1))]
+        if not __T(____jo_708) then
+            ____jo_708 = 0
         end
-        local fee = ____jo_681
+        local fee = ____jo_708
         if __T(fee) and __LT(G.gold, fee) then
             sfx(_G, "deny")
             toast(
@@ -38332,23 +39090,23 @@ function drawInfo(self)
             "#e8c040",
             16
         )
-        local ____txt_686 = txt
-        local ____G_685 = _G
-        local ____temp_684
+        local ____txt_713 = txt
+        local ____G_712 = _G
+        local ____temp_711
         if __GE(b.lvl, HUT_MAX) then
-            ____temp_684 = "已满级（属性 +50%，出兵 +50%）"
+            ____temp_711 = "已满级（属性 +50%，出兵 +50%）"
         else
-            local ____temp_683
+            local ____temp_710
             if __GE(b.lvl, 3) then
-                ____temp_683 = ((((("再合并一座同级营房升 " .. tostring(__ADD(b.lvl, 1))) .. " 级：需 ") .. tostring(MERGE_FEE[__IX(__ADD(b.lvl, 1))])) .. " 金币，") .. (__ADD(b.lvl, 1) == 4 and "兵种属性 +50%" or "出兵速度 +50%")) .. (b.lvl == 4 and "（已有属性 +50%）" or "")
+                ____temp_710 = ((((("再合并一座同级营房升 " .. tostring(__ADD(b.lvl, 1))) .. " 级：需 ") .. tostring(MERGE_FEE[__IX(__ADD(b.lvl, 1))])) .. " 金币，") .. (__ADD(b.lvl, 1) == 4 and "兵种属性 +50%" or "出兵速度 +50%")) .. (b.lvl == 4 and "（已有属性 +50%）" or "")
             else
-                ____temp_683 = "拖到同类同级营房上可合并升级"
+                ____temp_710 = "拖到同类同级营房上可合并升级"
             end
-            ____temp_684 = ____temp_683
+            ____temp_711 = ____temp_710
         end
-        ____txt_686(
-            ____G_685,
-            ____temp_684,
+        ____txt_713(
+            ____G_712,
+            ____temp_711,
             m.x + 10,
             m.y + 33,
             __GE(b.lvl, 3) and __LT(b.lvl, HUT_MAX) and __LT(
@@ -38369,13 +39127,13 @@ function drawInfo(self)
                     HUT_PW(_G, b.lvl)
                 )
                 local iv = d.every * l[2] / ps
-                local ____b_tm_687
+                local ____b_tm_714
                 if __T(b.tm) then
-                    ____b_tm_687 = b.tm[j + 1] / iv
+                    ____b_tm_714 = b.tm[j + 1] / iv
                 else
-                    ____b_tm_687 = 0
+                    ____b_tm_714 = 0
                 end
-                local q = math.min(1, ____b_tm_687)
+                local q = math.min(1, ____b_tm_714)
                 P(
                     _G,
                     "#11161b",
@@ -38489,7 +39247,7 @@ function drawInfo(self)
                     16,
                     "center"
                 )
-                goto __continue2387
+                goto __continue2426
             end
             local label
             local col
@@ -38501,19 +39259,19 @@ function drawInfo(self)
                 label = ("升级 " .. tostring(c)) .. " 金币"
                 col = __T(ok) and "#3a5a2a" or "#2a3036"
             else
-                local ____temp_688
+                local ____temp_715
                 if I.k == "hut" then
-                    ____temp_688 = refundOf(
+                    ____temp_715 = refundOf(
                         _G,
                         G.grid[__IX(I.r)][__IX(I.c)]
                     )
                 else
-                    ____temp_688 = tuRefund(
+                    ____temp_715 = tuRefund(
                         _G,
                         G.tur[__IX(I.i)]
                     )
                 end
-                label = ("拆除 +" .. tostring(____temp_688)) .. " 金币"
+                label = ("拆除 +" .. tostring(____temp_715)) .. " 金币"
                 col = "#5a2a24"
             end
             P(
@@ -38550,7 +39308,7 @@ function drawInfo(self)
                 "center"
             )
         end
-        ::__continue2387::
+        ::__continue2426::
     end
 end
 AB = __TS__ArrayFrom(
@@ -38570,11 +39328,11 @@ AF = __TS__ArrayFrom(
     function() return {} end
 )
 function uiP(self, x, y)
-    local ____jo_706 = GUI.uz
-    if not __T(____jo_706) then
-        ____jo_706 = 1
+    local ____jo_733 = GUI.uz
+    if not __T(____jo_733) then
+        ____jo_733 = 1
     end
-    local z = ____jo_706
+    local z = ____jo_733
     return {x = (x - W / 2) / z + W / 2, y = (y - H / 2) / z + H / 2}
 end
 function GAME_down(self, x, y)
@@ -38674,14 +39432,14 @@ function kit(self, g, R)
         end
     end
     local function ln2(____, c, x0, y0, x1, y1, t)
-        local ____jo_707 = math.ceil(math.max(
+        local ____jo_734 = math.ceil(math.max(
             math.abs(x1 - x0),
             math.abs(y1 - y0)
         ))
-        if not __T(____jo_707) then
-            ____jo_707 = 1
+        if not __T(____jo_734) then
+            ____jo_734 = 1
         end
-        local n = ____jo_707
+        local n = ____jo_734
         do
             local i = 0
             while i <= n do
@@ -38774,13 +39532,13 @@ function kit(self, g, R)
             x,
             60,
             function()
-                local ____burnt_708
+                local ____burnt_735
                 if __T(burnt) then
-                    ____burnt_708 = PALC[6]
+                    ____burnt_735 = PALC[6]
                 else
-                    ____burnt_708 = PALC[__TRUNC(R(_G) * 5) + 1]
+                    ____burnt_735 = PALC[__TRUNC(R(_G) * 5) + 1]
                 end
-                local C = ____burnt_708
+                local C = ____burnt_735
                 if __LT(
                     R(_G),
                     0.18
@@ -39096,7 +39854,7 @@ function kit(self, g, R)
                                 8,
                                 3
                             )
-                            goto __continue2461
+                            goto __continue2500
                         end
                         px(
                             _G,
@@ -39129,7 +39887,7 @@ function kit(self, g, R)
                             2
                         )
                     end
-                    ::__continue2461::
+                    ::__continue2500::
                 end
                 if __T(burnt) then
                     px(
@@ -40455,17 +41213,17 @@ function kit(self, g, R)
                             while xx < w - 3 do
                                 do
                                     if __T(__MOD(xx + yy, 6)) and __T(__MOD(xx - yy + 300, 6)) then
-                                        goto __continue2529
+                                        goto __continue2568
                                     end
                                     if hyp(
                                         _G,
                                         __ADD(x, xx) - hx,
                                         (__ADD(y, yy) - hy) * 1.3
                                     ) < 7 then
-                                        goto __continue2529
+                                        goto __continue2568
                                     end
                                     if __T(torn) and xx > w * 0.75 and yy < 18 then
-                                        goto __continue2529
+                                        goto __continue2568
                                     end
                                     px(
                                         _G,
@@ -40479,7 +41237,7 @@ function kit(self, g, R)
                                         1
                                     )
                                 end
-                                ::__continue2529::
+                                ::__continue2568::
                                 xx = xx + 1
                             end
                         end
@@ -40519,28 +41277,28 @@ function kit(self, g, R)
                         3
                     )
                 end
-                local ____array_710 = __TS__SparseArrayNew(
+                local ____array_737 = __TS__SparseArrayNew(
                     _G,
                     "#8a929a",
                     __ADD(x, lean),
                     __ADD(y, 2)
                 )
-                local ____torn_709
+                local ____torn_736
                 if __T(torn) then
-                    ____torn_709 = w * 0.75
+                    ____torn_736 = w * 0.75
                 else
-                    ____torn_709 = w
+                    ____torn_736 = w
                 end
                 __TS__SparseArrayPush(
-                    ____array_710,
+                    ____array_737,
                     __ADD(
-                        __ADD(x, ____torn_709),
+                        __ADD(x, ____torn_736),
                         lean
                     ),
                     __ADD(y, 2),
                     1
                 )
-                ln2(__TS__SparseArraySpread(____array_710))
+                ln2(__TS__SparseArraySpread(____array_737))
             end
         )
     end
@@ -41119,17 +41877,17 @@ function kit(self, g, R)
         do
             local j = 0
             while j < h do
-                local ____G_712 = _G
-                local ____temp_711
+                local ____G_739 = _G
+                local ____temp_738
                 if sk > 0 then
-                    ____temp_711 = j * 0.5
+                    ____temp_738 = j * 0.5
                 else
-                    ____temp_711 = (h - j) * 0.5
+                    ____temp_738 = (h - j) * 0.5
                 end
                 px(
-                    ____G_712,
+                    ____G_739,
                     P0,
-                    __ADD(x, ____temp_711),
+                    __ADD(x, ____temp_738),
                     __ADD(y, j),
                     w,
                     1
@@ -41144,19 +41902,19 @@ function kit(self, g, R)
                     R(_G),
                     0.8
                 ) then
-                    local ____G_714 = _G
-                    local ____temp_713
+                    local ____G_741 = _G
+                    local ____temp_740
                     if sk > 0 then
-                        ____temp_713 = j * 0.5
+                        ____temp_740 = j * 0.5
                     else
-                        ____temp_713 = (h - j) * 0.5
+                        ____temp_740 = (h - j) * 0.5
                     end
                     px(
-                        ____G_714,
+                        ____G_741,
                         P1,
                         __ADD(
                             __ADD(x, 2),
-                            ____temp_713
+                            ____temp_740
                         ),
                         __ADD(y, j),
                         w - 4 - __TRUNC(R(_G) * 3),
@@ -41607,13 +42365,13 @@ function paintBG(self)
         local i = 0
         while i < math.floor(70 * AR + 0.5) do
             local x = rx + R(_G) * rw
-            local ____temp_715
+            local ____temp_742
             if R(_G) < 0.5 then
-                ____temp_715 = FT + R(_G) * rh * 0.12
+                ____temp_742 = FT + R(_G) * rh * 0.12
             else
-                ____temp_715 = FB - R(_G) * rh * 0.12
+                ____temp_742 = FB - R(_G) * rh * 0.12
             end
-            local y = ____temp_715
+            local y = ____temp_742
             local r = 8 + R(_G) * 20
             local ry = r * 0.4
             do
@@ -41645,7 +42403,7 @@ function paintBG(self)
                 while x < WF do
                     do
                         if R(_G) < 0.15 then
-                            goto __continue2614
+                            goto __continue2653
                         end
                         do
                             local kk = 0
@@ -41655,7 +42413,7 @@ function paintBG(self)
                                     while j < 4 do
                                         do
                                             if R(_G) < 0.18 then
-                                                goto __continue2619
+                                                goto __continue2658
                                             end
                                             px(
                                                 _G,
@@ -41666,7 +42424,7 @@ function paintBG(self)
                                                 1
                                             )
                                         end
-                                        ::__continue2619::
+                                        ::__continue2658::
                                         j = j + 1
                                     end
                                 end
@@ -41674,7 +42432,7 @@ function paintBG(self)
                             end
                         end
                     end
-                    ::__continue2614::
+                    ::__continue2653::
                     x = x + 56
                 end
             end
@@ -41751,13 +42509,13 @@ function paintBG(self)
             pw = 0.45
         end
         local s = R(_G) ^ pw
-        local ____temp_716
+        local ____temp_743
         if R(_G) < 0.5 then
-            ____temp_716 = 0.5 - 0.5 * s
+            ____temp_743 = 0.5 - 0.5 * s
         else
-            ____temp_716 = 0.5 + 0.5 * s
+            ____temp_743 = 0.5 + 0.5 * s
         end
-        local f = ____temp_716
+        local f = ____temp_743
         return __ADD(
             __ADD(FT, m),
             f * (rh - 2 * m)
@@ -42417,69 +43175,69 @@ function paintBG(self)
                         local qy = ____value[2]
                         local sx = ____value[3]
                         local sy = ____value[4]
-                        local ____px_720 = px
-                        local ____G_719 = _G
-                        local ____temp_717
+                        local ____px_747 = px
+                        local ____G_746 = _G
+                        local ____temp_744
                         if sx > 0 then
-                            ____temp_717 = qx
+                            ____temp_744 = qx
                         else
-                            ____temp_717 = qx - 11
+                            ____temp_744 = qx - 11
                         end
-                        local ____temp_718
+                        local ____temp_745
                         if qy < y then
-                            ____temp_718 = qy
+                            ____temp_745 = qy
                         else
-                            ____temp_718 = qy - 3
+                            ____temp_745 = qy - 3
                         end
-                        ____px_720(
-                            ____G_719,
+                        ____px_747(
+                            ____G_746,
                             Y,
-                            ____temp_717,
-                            ____temp_718,
+                            ____temp_744,
+                            ____temp_745,
                             12,
                             4
                         )
-                        local ____px_724 = px
-                        local ____G_723 = _G
-                        local ____temp_721
+                        local ____px_751 = px
+                        local ____G_750 = _G
+                        local ____temp_748
                         if qx < x then
-                            ____temp_721 = qx
+                            ____temp_748 = qx
                         else
-                            ____temp_721 = qx - 3
+                            ____temp_748 = qx - 3
                         end
-                        local ____temp_722
+                        local ____temp_749
                         if sy > 0 then
-                            ____temp_722 = qy
+                            ____temp_749 = qy
                         else
-                            ____temp_722 = qy - 11
+                            ____temp_749 = qy - 11
                         end
-                        ____px_724(
-                            ____G_723,
+                        ____px_751(
+                            ____G_750,
                             Y,
-                            ____temp_721,
-                            ____temp_722,
+                            ____temp_748,
+                            ____temp_749,
                             4,
                             12
                         )
-                        local ____px_728 = px
-                        local ____G_727 = _G
-                        local ____temp_725
+                        local ____px_755 = px
+                        local ____G_754 = _G
+                        local ____temp_752
                         if sx > 0 then
-                            ____temp_725 = qx
+                            ____temp_752 = qx
                         else
-                            ____temp_725 = qx - 11
+                            ____temp_752 = qx - 11
                         end
-                        local ____temp_726
+                        local ____temp_753
                         if qy < y then
-                            ____temp_726 = qy
+                            ____temp_753 = qy
                         else
-                            ____temp_726 = qy - 3
+                            ____temp_753 = qy - 3
                         end
-                        ____px_728(
-                            ____G_727,
+                        ____px_755(
+                            ____G_754,
                             Yh,
-                            ____temp_725,
-                            ____temp_726,
+                            ____temp_752,
+                            ____temp_753,
                             12,
                             1
                         )
@@ -42703,7 +43461,7 @@ function paintBG(self)
                 do
                     local ly = __MOD(y - FT, LN)
                     if ly < LN * 0.14 or ly > LN * 0.88 then
-                        goto __continue2729
+                        goto __continue2768
                     end
                     px(
                         _G,
@@ -42738,7 +43496,7 @@ function paintBG(self)
                         2
                     )
                 end
-                ::__continue2729::
+                ::__continue2768::
                 y = y + 24
             end
         end
@@ -42934,8 +43692,8 @@ function paintMenu(self)
         do
             local i = 0
             while i < 60 do
-                local ____MN_stars_729 = MN.stars
-                ____MN_stars_729[#____MN_stars_729 + 1] = {
+                local ____MN_stars_756 = MN.stars
+                ____MN_stars_756[#____MN_stars_756 + 1] = {
                     x = R(_G) * WF,
                     y = R(_G) * hz * 0.5,
                     p = R(_G) * 6.28,
@@ -43209,8 +43967,8 @@ function paintMenu(self)
         end
     end
     for ____, sx in ipairs({WF * 0.16, WF * 0.8, WF * 0.64}) do
-        local ____MN_smoke_730 = MN.smoke
-        ____MN_smoke_730[#____MN_smoke_730 + 1] = {
+        local ____MN_smoke_757 = MN.smoke
+        ____MN_smoke_757[#____MN_smoke_757 + 1] = {
             x = sx,
             base = hz,
             ps = __TS__ArrayFrom(
@@ -43227,8 +43985,8 @@ function paintMenu(self)
     do
         local i = 0
         while i < 7 do
-            local ____MN_crows_731 = MN.crows
-            ____MN_crows_731[#____MN_crows_731 + 1] = {
+            local ____MN_crows_758 = MN.crows
+            ____MN_crows_758[#____MN_crows_758 + 1] = {
                 x = mx - 160 + R(_G) * 360,
                 y = my - 40 + R(_G) * 140,
                 s = 1 + R(_G) * 0.6,
@@ -43260,8 +44018,8 @@ function paintMenu(self)
             do
                 local n = 0
                 while n < math.floor((7 + row) * WF / 1280 + 0.5) do
-                    local ____MN_horde_732 = MN.horde
-                    ____MN_horde_732[#____MN_horde_732 + 1] = {
+                    local ____MN_horde_759 = MN.horde
+                    ____MN_horde_759[#____MN_horde_759 + 1] = {
                         key = horde[__TRUNC(R(_G) * #horde) + 1],
                         x = WF * 0.58 + R(_G) * WF * 0.44,
                         y = y + R(_G) * 6,
@@ -43550,8 +44308,8 @@ function paintMenu(self)
     do
         local i = 0
         while i < 70 do
-            local ____MN_ash_733 = MN.ash
-            ____MN_ash_733[#____MN_ash_733 + 1] = {
+            local ____MN_ash_760 = MN.ash
+            ____MN_ash_760[#____MN_ash_760 + 1] = {
                 x = R(_G) * WF,
                 y = R(_G) * HF,
                 v = 8 + R(_G) * 20,
@@ -43585,11 +44343,11 @@ function menuSpr(self, g, key, x, y, s, flip, dark, fr, fi, white)
         __LEN(arr)
     ) + 1]
     local b = f.c
-    local ____jo_734 = b.r
-    if not __T(____jo_734) then
-        ____jo_734 = 1
+    local ____jo_761 = b.r
+    if not __T(____jo_761) then
+        ____jo_761 = 1
     end
-    local rr = ____jo_734
+    local rr = ____jo_761
     local c = hiOf(
         _G,
         b,
@@ -43607,17 +44365,17 @@ function menuSpr(self, g, key, x, y, s, flip, dark, fr, fi, white)
     local Y = __TS__Number(-SP.ay) * s
     local w = b.width / rr * s
     local h = b.height / rr * s
-    local ____g_736 = g
-    local ____g_drawImage_737 = g.drawImage
-    local ____white_735
+    local ____g_763 = g
+    local ____g_drawImage_764 = g.drawImage
+    local ____white_762
     if __T(white) then
-        ____white_735 = mwhite(_G, c)
+        ____white_762 = mwhite(_G, c)
     else
-        ____white_735 = c
+        ____white_762 = c
     end
-    ____g_drawImage_737(
-        ____g_736,
-        ____white_735,
+    ____g_drawImage_764(
+        ____g_763,
+        ____white_762,
         X,
         Y,
         w,
@@ -43637,13 +44395,13 @@ function menuSpr(self, g, key, x, y, s, flip, dark, fr, fi, white)
 end
 function drawMenu(self)
     local now = PF_now() / 1000
-    local ____MN_last_738
+    local ____MN_last_765
     if __T(MN.last) then
-        ____MN_last_738 = clamp(_G, now - MN.last, 0, 0.05)
+        ____MN_last_765 = clamp(_G, now - MN.last, 0, 0.05)
     else
-        ____MN_last_738 = 0
+        ____MN_last_765 = 0
     end
-    local dt = ____MN_last_738
+    local dt = ____MN_last_765
     MN.last = now
     MN.t = MN.t + dt
     local t = MN.t
@@ -43818,8 +44576,8 @@ function drawMenu(self)
                 MN.fire = 0.9 + math.random() * 0.9
                 h.ft = 0.3
                 local tg = MN.horde[__TRUNC(#MN.horde * 0.4 + math.random() * #MN.horde * 0.6) + 1]
-                local ____MN_shots_739 = MN.shots
-                ____MN_shots_739[#____MN_shots_739 + 1] = {
+                local ____MN_shots_766 = MN.shots
+                ____MN_shots_766[#____MN_shots_766 + 1] = {
                     x = __ADD(h.x, 62),
                     y = h.y - 48,
                     tx = tg.x,
@@ -43849,8 +44607,8 @@ function drawMenu(self)
             end
         end
         if __T(h.car) and math.random() < dt * 6 then
-            local ____MN_puffs_740 = MN.puffs
-            ____MN_puffs_740[#____MN_puffs_740 + 1] = {
+            local ____MN_puffs_767 = MN.puffs
+            ____MN_puffs_767[#____MN_puffs_767 + 1] = {
                 x = h.x - (math.random() < 0.5 and 78 or 66),
                 y = h.y - (math.random() < 0.5 and 120 or 111),
                 l = 1
@@ -43894,8 +44652,8 @@ function drawMenu(self)
             do
                 local i = 0
                 while i < 6 do
-                    local ____MN_puffs_741 = MN.puffs
-                    ____MN_puffs_741[#____MN_puffs_741 + 1] = {
+                    local ____MN_puffs_768 = MN.puffs
+                    ____MN_puffs_768[#____MN_puffs_768 + 1] = {
                         x = __ADD(
                             s.tx,
                             math.random() * 10
@@ -43977,13 +44735,13 @@ function drawBossWarn(self)
         return
     end
     local fin = math.min(1, w / 0.35)
-    local ____temp_742
+    local ____temp_769
     if w > WARN_LEAD then
-        ____temp_742 = math.max(0, 1 - (w - WARN_LEAD) / 0.6)
+        ____temp_769 = math.max(0, 1 - (w - WARN_LEAD) / 0.6)
     else
-        ____temp_742 = 1
+        ____temp_769 = 1
     end
-    local fout = ____temp_742
+    local fout = ____temp_769
     local a = fin * fout
     local bl = 0.5 + 0.5 * math.sin(w * math.pi * 3)
     do
@@ -43992,7 +44750,7 @@ function drawBossWarn(self)
             do
                 local al = (0.32 - k * 0.05) * a * (0.45 + 0.55 * bl)
                 if al <= 0 then
-                    goto __continue2854
+                    goto __continue2893
                 end
                 ctx.fillStyle = ("rgba(255,30,20," .. __TS__NumberToFixed(al, 3)) .. ")"
                 local d = k * 7
@@ -44001,7 +44759,7 @@ function drawBossWarn(self)
                 ctx:fillRect(d, 0, 7, H)
                 ctx:fillRect(W - d - 7, 0, 7, H)
             end
-            ::__continue2854::
+            ::__continue2893::
             k = k + 1
         end
     end
@@ -44367,19 +45125,19 @@ function drawEnt(self, o, yo)
     if yo == nil then
         yo = 0
     end
-    local ____jo_744 = o.sk
-    if not __T(____jo_744) then
-        ____jo_744 = o.kind
+    local ____jo_771 = o.sk
+    if not __T(____jo_771) then
+        ____jo_771 = o.kind
     end
-    local SP = SPR[__IX(____jo_744)]
+    local SP = SPR[__IX(____jo_771)]
     local f = frameOf(_G, o)
     if __T(o.mut) and __T(f.g) then
-        local ____temp_746 = K * 1.12
-        local ____jo_745 = SP.sc
-        if not __T(____jo_745) then
-            ____jo_745 = 1
+        local ____temp_773 = K * 1.12
+        local ____jo_772 = SP.sc
+        if not __T(____jo_772) then
+            ____jo_772 = 1
         end
-        local k = ____temp_746 * ____jo_745
+        local k = ____temp_773 * ____jo_772
         local fl = __LT(o.face, 0)
         local pl = 0.5 + 0.5 * math.sin(__ADD(G.t * 5, o.seed))
         local y = __ADD(o.y, yo)
@@ -44399,17 +45157,17 @@ function drawEnt(self, o, yo)
             )
         end
         ctx.globalAlpha = 1
-        local ____drawSpr_749 = drawSpr
-        local ____G_748 = _G
-        local ____temp_747
+        local ____drawSpr_776 = drawSpr
+        local ____G_775 = _G
+        local ____temp_774
         if __GT(o.hf, 0) then
-            ____temp_747 = f.w
+            ____temp_774 = f.w
         else
-            ____temp_747 = f.c
+            ____temp_774 = f.c
         end
-        ____drawSpr_749(
-            ____G_748,
-            ____temp_747,
+        ____drawSpr_776(
+            ____G_775,
+            ____temp_774,
             o.x,
             y,
             fl,
@@ -44434,37 +45192,37 @@ function drawEnt(self, o, yo)
     if not (o.chT == nil) and __GT(o.chT, 0) and __T(SP.cheer) then
         yo = yo - math.abs(math.sin(o.chT * 6.5)) * 6
     end
-    local ____drawSpr_753 = drawSpr
-    local ____array_752 = __TS__SparseArrayNew(_G)
-    local ____temp_750
+    local ____drawSpr_780 = drawSpr
+    local ____array_779 = __TS__SparseArrayNew(_G)
+    local ____temp_777
     if __GT(o.hf, 0) then
-        ____temp_750 = f.w
+        ____temp_777 = f.w
     else
-        ____temp_750 = f.c
+        ____temp_777 = f.c
     end
     __TS__SparseArrayPush(
-        ____array_752,
-        ____temp_750,
+        ____array_779,
+        ____temp_777,
         o.x,
         __ADD(o.y, yo),
         __LT(o.face, 0),
         SP.ax,
         SP.ay
     )
-    local ____jo_751 = SP.sc
-    if not __T(____jo_751) then
-        ____jo_751 = 1
+    local ____jo_778 = SP.sc
+    if not __T(____jo_778) then
+        ____jo_778 = 1
     end
-    __TS__SparseArrayPush(____array_752, K * ____jo_751)
-    ____drawSpr_753(__TS__SparseArraySpread(____array_752))
+    __TS__SparseArrayPush(____array_779, K * ____jo_778)
+    ____drawSpr_780(__TS__SparseArraySpread(____array_779))
     if __GT(o.rage, 0) then
         if not __T(f.rd) then
             f.rd = tint(_G, f.c, "#ff2a1a")
         end
         local pl = 0.5 + 0.5 * math.sin(G.t * 9)
         ctx.globalAlpha = math.min(1, o.rage) * (0.1 + 0.14 * pl)
-        local ____drawSpr_756 = drawSpr
-        local ____array_755 = __TS__SparseArrayNew(
+        local ____drawSpr_783 = drawSpr
+        local ____array_782 = __TS__SparseArrayNew(
             _G,
             f.rd,
             o.x,
@@ -44473,26 +45231,26 @@ function drawEnt(self, o, yo)
             SP.ax,
             SP.ay
         )
-        local ____jo_754 = SP.sc
-        if not __T(____jo_754) then
-            ____jo_754 = 1
+        local ____jo_781 = SP.sc
+        if not __T(____jo_781) then
+            ____jo_781 = 1
         end
-        __TS__SparseArrayPush(____array_755, K * ____jo_754)
-        ____drawSpr_756(__TS__SparseArraySpread(____array_755))
+        __TS__SparseArrayPush(____array_782, K * ____jo_781)
+        ____drawSpr_783(__TS__SparseArraySpread(____array_782))
         ctx.globalAlpha = math.min(1, o.rage)
-        local ____temp_758 = 7 * SC * o.face
-        local ____jo_757 = SP.sc
-        if not __T(____jo_757) then
-            ____jo_757 = 1
+        local ____temp_785 = 7 * SC * o.face
+        local ____jo_784 = SP.sc
+        if not __T(____jo_784) then
+            ____jo_784 = 1
         end
-        local ex = __ADD(o.x, ____temp_758 * ____jo_757)
-        local ____ADD_result_761 = __ADD(o.y, yo)
-        local ____temp_760 = 41 * SC
-        local ____jo_759 = SP.sc
-        if not __T(____jo_759) then
-            ____jo_759 = 1
+        local ex = __ADD(o.x, ____temp_785 * ____jo_784)
+        local ____ADD_result_788 = __ADD(o.y, yo)
+        local ____temp_787 = 41 * SC
+        local ____jo_786 = SP.sc
+        if not __T(____jo_786) then
+            ____jo_786 = 1
         end
-        local ey = ____ADD_result_761 - ____temp_760 * ____jo_759
+        local ey = ____ADD_result_788 - ____temp_787 * ____jo_786
         P(
             _G,
             "#ffd0c0",
@@ -44551,14 +45309,14 @@ function drawTurret(self, i, tu, tt)
         KT
     )
     if k == "tesla" then
-        local ____jo_762 = __GT(tu.glow, 0)
-        if not __T(____jo_762) then
-            ____jo_762 = __MOD(
+        local ____jo_789 = __GT(tu.glow, 0)
+        if not __T(____jo_789) then
+            ____jo_789 = __MOD(
                 __ADD(tt * 3, i),
                 1
             ) < 0.5
         end
-        local g = ____jo_762
+        local g = ____jo_789
         drawSpr(
             _G,
             TES[l][(__T(g) and 1 or 0) + 1],
@@ -44842,16 +45600,16 @@ function drawTurMenu(self, i)
                 b.w,
                 2
             )
-            local ____txt_766 = txt
-            local ____G_765 = _G
-            local ____adGold_result_764 = adGold(_G, need)
-            local ____jo_763 = G.adGold
-            if not __T(____jo_763) then
-                ____jo_763 = 0
+            local ____txt_793 = txt
+            local ____G_792 = _G
+            local ____adGold_result_791 = adGold(_G, need)
+            local ____jo_790 = G.adGold
+            if not __T(____jo_790) then
+                ____jo_790 = 0
             end
-            ____txt_766(
-                ____G_765,
-                ((("金币不够？看广告 +" .. tostring(____adGold_result_764)) .. " 金币（本夜还剩 ") .. tostring(AD_GOLD_MAX - ____jo_763)) .. " 次）",
+            ____txt_793(
+                ____G_792,
+                ((("金币不够？看广告 +" .. tostring(____adGold_result_791)) .. " 金币（本夜还剩 ") .. tostring(AD_GOLD_MAX - ____jo_790)) .. " 次）",
                 __ADD(b.x, b.w / 2),
                 __ADD(b.y, b.h / 2),
                 "#e6eef0",
@@ -44873,13 +45631,13 @@ function draw(self)
     )
     ctx.fillStyle = "#030405"
     ctx:fillRect(0, 0, SW, SH)
-    local ____temp_767
+    local ____temp_794
     if __T(G) and __GT(G.shake, 0) and __T(SAVE.opt.shake) then
-        ____temp_767 = math.floor((math.random() - 0.5) * G.shake * 5 * S + 0.5)
+        ____temp_794 = math.floor((math.random() - 0.5) * G.shake * 5 * S + 0.5)
     else
-        ____temp_767 = 0
+        ____temp_794 = 0
     end
-    local sh = ____temp_767
+    local sh = ____temp_794
     DSH = sh
     if __T(ctx.flushFrame) then
         ctx._n = 0
@@ -45079,7 +45837,7 @@ function draw(self)
                         laneY(_G, i) + 10,
                         tu.lvl
                     )
-                    goto __continue2936
+                    goto __continue2975
                 end
                 if __LT(
                     turCount(_G),
@@ -45134,7 +45892,7 @@ function draw(self)
                     )
                 end
             end
-            ::__continue2936::
+            ::__continue2975::
             i = i + 1
         end
     end
@@ -45233,8 +45991,8 @@ function draw(self)
             0,
             DBN - 1
         )
-        local ____DB_index_768 = DB[k + 1]
-        ____DB_index_768[#____DB_index_768 + 1] = o
+        local ____DB_index_795 = DB[k + 1]
+        ____DB_index_795[#____DB_index_795 + 1] = o
         if k < k0 then
             k0 = k
         end
@@ -45254,7 +46012,7 @@ function draw(self)
             do
                 local arr = DB[k + 1]
                 if #arr == 0 then
-                    goto __continue2967
+                    goto __continue3006
                 end
                 do
                     local n = 0
@@ -45272,29 +46030,29 @@ function draw(self)
                                     o.c.width / Z,
                                     o.c.height / Z
                                 )
-                                goto __continue2970
+                                goto __continue3009
                             end
-                            local ____drawEnt_771 = drawEnt
-                            local ____G_770 = _G
-                            local ____temp_769
+                            local ____drawEnt_798 = drawEnt
+                            local ____G_797 = _G
+                            local ____temp_796
                             if __GT(o.hop, 0) then
-                                ____temp_769 = -math.sin((1 - o.hop / 0.7) * math.pi) * 40
+                                ____temp_796 = -math.sin((1 - o.hop / 0.7) * math.pi) * 40
                             else
-                                ____temp_769 = 0
+                                ____temp_796 = 0
                             end
-                            ____drawEnt_771(____G_770, o, ____temp_769)
+                            ____drawEnt_798(____G_797, o, ____temp_796)
                             if __GT(o.muzzle, 0) then
-                                local ____jo_772 = o.mzx
-                                if not __T(____jo_772) then
-                                    ____jo_772 = 13.5 * SC
+                                local ____jo_799 = o.mzx
+                                if not __T(____jo_799) then
+                                    ____jo_799 = 13.5 * SC
                                 end
-                                local mx = __ADD(o.x, ____jo_772 * o.face)
-                                local ____o_y_774 = o.y
-                                local ____jo_773 = o.mzy
-                                if not __T(____jo_773) then
-                                    ____jo_773 = 15 * SC
+                                local mx = __ADD(o.x, ____jo_799 * o.face)
+                                local ____o_y_801 = o.y
+                                local ____jo_800 = o.mzy
+                                if not __T(____jo_800) then
+                                    ____jo_800 = 15 * SC
                                 end
-                                local my = ____o_y_774 - ____jo_773
+                                local my = ____o_y_801 - ____jo_800
                                 P(
                                     _G,
                                     "rgba(255,176,64,.45)",
@@ -45331,13 +46089,13 @@ function draw(self)
                                 )
                             end
                         end
-                        ::__continue2970::
+                        ::__continue3009::
                         n = n + 1
                     end
                 end
                 DB[k + 1] = {}
             end
-            ::__continue2967::
+            ::__continue3006::
             k = k + 1
         end
     end
@@ -45486,7 +46244,7 @@ function draw(self)
     for ____, e in __TS__Iterator(G.enemies) do
         do
             if not __T(e.fly) then
-                goto __continue2993
+                goto __continue3032
             end
             P(
                 _G,
@@ -45498,23 +46256,23 @@ function draw(self)
             )
             drawEnt(_G, e, -27 * SC)
         end
-        ::__continue2993::
+        ::__continue3032::
     end
     for ____, p in __TS__Iterator(G.proj) do
         do
             if __GT(p.delay, 0) then
-                goto __continue2996
+                goto __continue3035
             end
-            local ____jo_775 = p.a
-            if not __T(____jo_775) then
-                ____jo_775 = 0
+            local ____jo_802 = p.a
+            if not __T(____jo_802) then
+                ____jo_802 = 0
             end
-            local ca = math.cos(____jo_775)
-            local ____jo_776 = p.a
-            if not __T(____jo_776) then
-                ____jo_776 = 0
+            local ca = math.cos(____jo_802)
+            local ____jo_803 = p.a
+            if not __T(____jo_803) then
+                ____jo_803 = 0
             end
-            local sa = math.sin(____jo_776)
+            local sa = math.sin(____jo_803)
             if __T(p.tur) then
                 P(
                     _G,
@@ -45575,12 +46333,12 @@ function draw(self)
                 )
             end
         end
-        ::__continue2996::
+        ::__continue3035::
     end
     for ____, a in __TS__Iterator(G.ep) do
         do
             if __LT(a.k, 0) then
-                goto __continue3001
+                goto __continue3040
             end
             local z = __T(a.big) and 1.5 or 1
             P(
@@ -45616,7 +46374,7 @@ function draw(self)
                 1
             )
         end
-        ::__continue3001::
+        ::__continue3040::
     end
     for ____, g in __TS__Iterator(G.fx) do
         if g.k == "trail" then
@@ -45646,15 +46404,15 @@ function draw(self)
     for ____, s in __TS__Iterator(G.shells) do
         do
             if __LT(s.k, 0) or s.px == nil then
-                goto __continue3007
+                goto __continue3046
             end
             local dx = s.x - s.sx
             local dy = s.y - s.sy
-            local ____jo_777 = hyp(_G, dx, dy)
-            if not __T(____jo_777) then
-                ____jo_777 = 1
+            local ____jo_804 = hyp(_G, dx, dy)
+            if not __T(____jo_804) then
+                ____jo_804 = 1
             end
-            local L = ____jo_777
+            local L = ____jo_804
             local ux = dx / L
             local uy = dy / L
             disk(
@@ -45721,19 +46479,19 @@ function draw(self)
                 1
             )
         end
-        ::__continue3007::
+        ::__continue3046::
     end
     for ____, r in __TS__Iterator(G.rk) do
-        local ____jo_778 = r.a
-        if not __T(____jo_778) then
-            ____jo_778 = 0
+        local ____jo_805 = r.a
+        if not __T(____jo_805) then
+            ____jo_805 = 0
         end
-        local ca = math.cos(____jo_778)
-        local ____jo_779 = r.a
-        if not __T(____jo_779) then
-            ____jo_779 = 0
+        local ca = math.cos(____jo_805)
+        local ____jo_806 = r.a
+        if not __T(____jo_806) then
+            ____jo_806 = 0
         end
-        local sa = math.sin(____jo_779)
+        local sa = math.sin(____jo_806)
         P(
             _G,
             "#ffb040",
@@ -45786,13 +46544,13 @@ function draw(self)
             local hi = math.max(a0, a1)
             local cx = g.x - g.dir * 6
             local sw = (hi - lo) * math.min(1, k * 3 + 0.35)
-            local ____temp_780
+            local ____temp_807
             if __GT(g.dir, 0) then
-                ____temp_780 = lo
+                ____temp_807 = lo
             else
-                ____temp_780 = hi - sw
+                ____temp_807 = hi - sw
             end
-            local s0 = ____temp_780
+            local s0 = ____temp_807
             ctx.globalAlpha = (1 - k) * 0.45
             ctx.strokeStyle = __T(g.red) and "#ff3a3a" or "#ffb040"
             ctx.lineWidth = __T(g.big) and 6 or 4
@@ -45869,13 +46627,13 @@ function draw(self)
                     local x
                     x = ____bindingPattern0[1]
                     y = ____bindingPattern0[2]
-                    local ____j_781
+                    local ____j_808
                     if __T(j) then
-                        ____j_781 = ctx:lineTo(x, y)
+                        ____j_808 = ctx:lineTo(x, y)
                     else
-                        ____j_781 = ctx:moveTo(x, y)
+                        ____j_808 = ctx:moveTo(x, y)
                     end
-                    return ____j_781
+                    return ____j_808
                 end
             )
             ctx.strokeStyle = "rgba(70,224,232,.5)"
@@ -45894,16 +46652,16 @@ function draw(self)
     for ____, q in __TS__Iterator(G.parts) do
         do
             if __T(q.fire) then
-                goto __continue3018
+                goto __continue3057
             end
             gpuMaybe(_G)
-            local ____temp_782
+            local ____temp_809
             if q.g == 0 then
-                ____temp_782 = 1.5 + (0.6 - q.life) * 9
+                ____temp_809 = 1.5 + (0.6 - q.life) * 9
             else
-                ____temp_782 = __GT(q.life, 0.45) and 2.25 or 1.5
+                ____temp_809 = __GT(q.life, 0.45) and 2.25 or 1.5
             end
-            local s = ____temp_782
+            local s = ____temp_809
             if q.g == 0 then
                 ctx.globalAlpha = math.max(0, q.life / 0.6) * 0.5
                 P(
@@ -45926,15 +46684,15 @@ function draw(self)
                 )
             end
         end
-        ::__continue3018::
+        ::__continue3057::
     end
     for ____, g in __TS__Iterator(G.rings) do
         local k = 1 - g.life / g.max
-        local ____jo_783 = g.rr
-        if not __T(____jo_783) then
-            ____jo_783 = 60
+        local ____jo_810 = g.rr
+        if not __T(____jo_810) then
+            ____jo_810 = 60
         end
-        local R = 12 + k * ____jo_783
+        local R = 12 + k * ____jo_810
         if __T(g.beam) and k < 0.5 then
             local a = 0.85 - k * 1.7
             P(
@@ -46159,27 +46917,27 @@ function draw(self)
                 local to = cellAt(_G, drag)
                 if __T(to) then
                     local o = G.grid[to.r + 1][to.c + 1]
-                    local ____ja_784 = o
-                    if __T(____ja_784) then
-                        ____ja_784 = o.type == b.type
+                    local ____ja_811 = o
+                    if __T(____ja_811) then
+                        ____ja_811 = o.type == b.type
                     end
-                    local ____ja_785 = ____ja_784
-                    if __T(____ja_785) then
-                        ____ja_785 = o.lvl == b.lvl
+                    local ____ja_812 = ____ja_811
+                    if __T(____ja_812) then
+                        ____ja_812 = o.lvl == b.lvl
                     end
-                    local ____ja_786 = ____ja_785
-                    if __T(____ja_786) then
-                        ____ja_786 = __LT(b.lvl, HUT_MAX)
+                    local ____ja_813 = ____ja_812
+                    if __T(____ja_813) then
+                        ____ja_813 = __LT(b.lvl, HUT_MAX)
                     end
-                    local ____ja_787 = ____ja_786
-                    if __T(____ja_787) then
-                        local ____jo_788 = MERGE_FEE[__IX(__ADD(b.lvl, 1))]
-                        if not __T(____jo_788) then
-                            ____jo_788 = 0
+                    local ____ja_814 = ____ja_813
+                    if __T(____ja_814) then
+                        local ____jo_815 = MERGE_FEE[__IX(__ADD(b.lvl, 1))]
+                        if not __T(____jo_815) then
+                            ____jo_815 = 0
                         end
-                        ____ja_787 = __GE(G.gold, ____jo_788)
+                        ____ja_814 = __GE(G.gold, ____jo_815)
                     end
-                    local ok = ____ja_787
+                    local ok = ____ja_814
                     P(
                         _G,
                         __T(ok) and "rgba(142,240,74,.45)" or "rgba(255,255,255,.18)",
@@ -46320,26 +47078,26 @@ function draw(self)
                 G.enemies,
                 "filter",
                 function(____, e)
-                    local ____ja_789 = e.boss
-                    if __T(____ja_789) then
-                        ____ja_789 = not __T(e.dead)
+                    local ____ja_816 = e.boss
+                    if __T(____ja_816) then
+                        ____ja_816 = not __T(e.dead)
                     end
-                    return ____ja_789
+                    return ____ja_816
                 end
             ))
-            local ____txt_792 = txt
-            local ____G_791 = _G
-            local ____temp_790
+            local ____txt_819 = txt
+            local ____G_818 = _G
+            local ____temp_817
             if __GT(nb, 1) then
-                ____temp_790 = ("（还有 " .. tostring(nb - 1)) .. " 只 Boss）"
+                ____temp_817 = ("（还有 " .. tostring(nb - 1)) .. " 只 Boss）"
             else
-                ____temp_790 = ""
+                ____temp_817 = ""
             end
-            ____txt_792(
-                ____G_791,
+            ____txt_819(
+                ____G_818,
                 __ADD(
                     ENEMY[__IX(king.kind)].name,
-                    ____temp_790
+                    ____temp_817
                 ),
                 584,
                 94,
@@ -46529,23 +47287,23 @@ function draw(self)
             HUD_H - 8
         )
     end
-    local ____txt_796 = txt
-    local ____G_795 = _G
-    local ____G_tut_794
+    local ____txt_823 = txt
+    local ____G_822 = _G
+    local ____G_tut_821
     if __T(G.tut) then
-        ____G_tut_794 = "新手教学"
+        ____G_tut_821 = "新手教学"
     else
-        local ____G_endless_793
+        local ____G_endless_820
         if __T(G.endless) then
-            ____G_endless_793 = ("无尽 " .. tostring(G.wave)) .. " 波"
+            ____G_endless_820 = ("无尽 " .. tostring(G.wave)) .. " 波"
         else
-            ____G_endless_793 = ((("第 " .. tostring(G.L)) .. "/") .. tostring(maxLv(_G))) .. " 夜"
+            ____G_endless_820 = ((("第 " .. tostring(G.L)) .. "/") .. tostring(maxLv(_G))) .. " 夜"
         end
-        ____G_tut_794 = ____G_endless_793
+        ____G_tut_821 = ____G_endless_820
     end
-    ____txt_796(
-        ____G_795,
-        ____G_tut_794,
+    ____txt_823(
+        ____G_822,
+        ____G_tut_821,
         10,
         15,
         "#e8c040",
@@ -46553,13 +47311,13 @@ function draw(self)
     )
     do
         local d = DF(_G)
-        local ____G_endless_797
+        local ____G_endless_824
         if __T(G.endless) then
-            ____G_endless_797 = __GE(G.wave, 10) and 104 or 94
+            ____G_endless_824 = __GE(G.wave, 10) and 104 or 94
         else
-            ____G_endless_797 = __GE(G.L, 10) and 104 or 94
+            ____G_endless_824 = __GE(G.L, 10) and 104 or 94
         end
-        local bx = ____G_endless_797
+        local bx = ____G_endless_824
         P(
             _G,
             "#05080a",
@@ -46695,13 +47453,13 @@ function draw(self)
             end
         end
         local left = math.max(0, G.total - G.evI) + alive
-        local ____G_total_798
+        local ____G_total_825
         if __T(G.total) then
-            ____G_total_798 = math.min(1, left / G.total)
+            ____G_total_825 = math.min(1, left / G.total)
         else
-            ____G_total_798 = 0
+            ____G_total_825 = 0
         end
-        local fr = ____G_total_798
+        local fr = ____G_total_825
         txt(
             _G,
             "尸潮",
@@ -46764,17 +47522,17 @@ function draw(self)
                 k = k + 1
             end
         end
-        local ____txt_801 = txt
-        local ____G_800 = _G
-        local ____temp_799
+        local ____txt_828 = txt
+        local ____G_827 = _G
+        local ____temp_826
         if left > 0 then
-            ____temp_799 = ("剩余 " .. tostring(left)) .. " 只"
+            ____temp_826 = ("剩余 " .. tostring(left)) .. " 只"
         else
-            ____temp_799 = "已清空"
+            ____temp_826 = "已清空"
         end
-        ____txt_801(
-            ____G_800,
-            ____temp_799,
+        ____txt_828(
+            ____G_827,
+            ____temp_826,
             887,
             15,
             left > 0 and "#ffe0d8" or "#8ef04a",
@@ -46836,18 +47594,18 @@ function draw(self)
     )
     for ____, b in ipairs(BTN.build) do
         local ok = unlocked(_G, b.t)
-        local ____ok_802
+        local ____ok_829
         if __T(ok) then
-            ____ok_802 = costOf(_G, b.t)
+            ____ok_829 = costOf(_G, b.t)
         else
-            ____ok_802 = 0
+            ____ok_829 = 0
         end
-        local cost = ____ok_802
-        local ____ja_803 = ok
-        if __T(____ja_803) then
-            ____ja_803 = __GE(G.gold, cost)
+        local cost = ____ok_829
+        local ____ja_830 = ok
+        if __T(____ja_830) then
+            ____ja_830 = __GE(G.gold, cost)
         end
-        local aff = ____ja_803
+        local aff = ____ja_830
         local SP = SPR[b.t .. "1"]
         local fr = SP.idle[__MOD(
             __TRUNC(tt * 3),
@@ -46934,39 +47692,39 @@ function draw(self)
             26
         )
         ctx.globalAlpha = 1
-        local ____txt_806 = txt
-        local ____G_805 = _G
-        local ____has_804
+        local ____txt_833 = txt
+        local ____G_832 = _G
+        local ____has_831
         if __T(has) then
-            ____has_804 = label
+            ____has_831 = label
         else
-            ____has_804 = "未解锁"
+            ____has_831 = "未解锁"
         end
-        ____txt_806(
-            ____G_805,
-            ____has_804,
+        ____txt_833(
+            ____G_832,
+            ____has_831,
             __ADD(b.x, 52),
             __ADD(b.y, 15),
             __T(has) and "#e6eef0" or "#5a646e",
             16
         )
-        local ____txt_810 = txt
-        local ____G_809 = _G
-        local ____temp_808
+        local ____txt_837 = txt
+        local ____G_836 = _G
+        local ____temp_835
         if not __T(has) then
-            ____temp_808 = ""
+            ____temp_835 = ""
         else
-            local ____temp_807
+            local ____temp_834
             if __GT(cd, 0) then
-                ____temp_807 = ("冷却 " .. tostring(math.ceil(cd))) .. " 秒"
+                ____temp_834 = ("冷却 " .. tostring(math.ceil(cd))) .. " 秒"
             else
-                ____temp_807 = __T(on) and "进行中" or "就绪"
+                ____temp_834 = __T(on) and "进行中" or "就绪"
             end
-            ____temp_808 = ____temp_807
+            ____temp_835 = ____temp_834
         end
-        ____txt_810(
-            ____G_809,
-            ____temp_808,
+        ____txt_837(
+            ____G_836,
+            ____temp_835,
             __ADD(b.x, 52),
             __ADD(b.y, 32),
             __GT(cd, 0) and "#8a96a0" or "#8ef04a",
@@ -46979,6 +47737,88 @@ function draw(self)
                 __ADD(b.x, 2),
                 __ADD(b.y, 2),
                 (b.w - 4) * cd / max,
+                b.h - 4
+            )
+            local bx = __ADD(b.x, 52)
+            local bw = b.w - 60
+            local by = __ADD(b.y, b.h) - 8
+            local f = 1 - cd / max
+            P(
+                _G,
+                "#05080a",
+                bx,
+                by,
+                bw,
+                4
+            )
+            P(
+                _G,
+                "#1a2026",
+                __ADD(bx, 1),
+                by + 1,
+                bw - 2,
+                2
+            )
+            P(
+                _G,
+                "#46e0e8",
+                __ADD(bx, 1),
+                by + 1,
+                (bw - 2) * f,
+                2
+            )
+            do
+                local k = 1
+                while k < 8 do
+                    P(
+                        _G,
+                        "#05080a",
+                        __ADD(
+                            bx,
+                            math.floor(bw * k / 8 + 0.5)
+                        ),
+                        by + 1,
+                        1,
+                        2
+                    )
+                    k = k + 1
+                end
+            end
+        elseif __T(has) and not __T(on) then
+            local a = __TS__NumberToFixed(
+                0.5 + 0.5 * math.sin(tt * 5),
+                2
+            )
+            P(
+                _G,
+                ("rgba(142,240,74," .. __TS__NumberToFixed(a * 0.55 + 0.2, 2)) .. ")",
+                __ADD(b.x, 2),
+                __ADD(b.y, 1),
+                b.w - 4,
+                1
+            )
+            P(
+                _G,
+                ("rgba(142,240,74," .. __TS__NumberToFixed(a * 0.55 + 0.2, 2)) .. ")",
+                __ADD(b.x, 2),
+                __ADD(b.y, b.h) - 2,
+                b.w - 4,
+                1
+            )
+            P(
+                _G,
+                ("rgba(142,240,74," .. __TS__NumberToFixed(a * 0.4 + 0.15, 2)) .. ")",
+                __ADD(b.x, 1),
+                __ADD(b.y, 2),
+                1,
+                b.h - 4
+            )
+            P(
+                _G,
+                ("rgba(142,240,74," .. __TS__NumberToFixed(a * 0.4 + 0.15, 2)) .. ")",
+                __ADD(b.x, b.w) - 2,
+                __ADD(b.y, 2),
+                1,
                 b.h - 4
             )
         end
@@ -47009,7 +47849,7 @@ function draw(self)
         "震爆弹",
         __GT(G.slow, 0)
     )
-    local ____array_812 = __TS__SparseArrayNew(
+    local ____array_839 = __TS__SparseArrayNew(
         _G,
         BTN.air,
         ICON.air,
@@ -47021,15 +47861,15 @@ function draw(self)
         CDA(_G),
         "地毯轰炸"
     )
-    local ____jo_811 = G.armA
-    if not __T(____jo_811) then
-        ____jo_811 = __GT(
+    local ____jo_838 = G.armA
+    if not __T(____jo_838) then
+        ____jo_838 = __GT(
             __LEN(G.planes),
             0
         )
     end
-    __TS__SparseArrayPush(____array_812, ____jo_811)
-    ab(__TS__SparseArraySpread(____array_812))
+    __TS__SparseArrayPush(____array_839, ____jo_838)
+    ab(__TS__SparseArraySpread(____array_839))
     txt(
         _G,
         "点地基建营房",
@@ -47155,11 +47995,11 @@ function premenu(self)
         for ____, fr in ipairs({"idle", "walk", "atk"}) do
             for ____, f in __TS__Iterator(SP[fr]) do
                 local b = f.c
-                local ____jo_813 = b.r
-                if not __T(____jo_813) then
-                    ____jo_813 = 1
+                local ____jo_840 = b.r
+                if not __T(____jo_840) then
+                    ____jo_840 = 1
                 end
-                local rr = ____jo_813
+                local rr = ____jo_840
                 local c = hiOf(
                     _G,
                     b,
