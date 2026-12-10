@@ -2083,7 +2083,7 @@ function drawProd(x,y,b){if(!b.tm)return;const L=PROD[b.lvl-1],d=UNIT[b.type],bx
 // ====== 结算 ======
 function finish(){
   if(G.tut){state='result';TUTP=false;ENDLESS=false;const first=G.won&&!SAVE.tutDone;if(first){SAVE.tutDone=1;SAVE.seeds+=10;}persist();
-    resultInfo=G.won?{title:'天亮了',tut:true,text:'尸潮退回了沙暴里。老鬼拍了拍你的肩：“守备长，第七避难所交给你了。” 教学完成！'+(first?'奖励 10 枚芯片。':'')+'正式游戏里：营房最高合并到 3 级，3 阶兵会随机释放专属技能；每守住一夜可以挑选一项增益；芯片用来在避难所升级，通关获得的天赋点永久有效。还可以试试没有终点的无尽模式。'}
+    resultInfo=G.won?{title:'天亮了',tut:true,text:'尸潮退回了沙暴里。老鬼拍了拍你的肩：“守备长，第七避难所交给你了。” 教学完成！'+(first?'奖励 10 枚芯片。':'')+'正式游戏里：营房最高合并到 5 级，3 阶兵会随机释放专属技能；每守住一夜可以挑选一项增益；芯片用来在避难所升级，通关获得的天赋点永久有效。还可以试试没有终点的无尽模式。'}
       :{title:'壁垒被攻破了',tut:true,text:'老鬼把你从废墟里拽了出来：“没事，墙塌了还能再砌。再来一次！”'};show('result');return;}
   if(G.endless){endStat();state='result';const w=G.wave-1,dd=DF(),earned=Math.round((Math.floor(G.kills/4)+w*2)*dd.rew*(1+.08*T('salvage'))),tpg=Math.floor(w/END_TP);
     SAVE.seeds+=earned;stAdd('chips',earned);if(tpg)SAVE.tp=(SAVE.tp||0)+tpg;if(!SAVE.endBest)SAVE.endBest={};const best=w>endBest(G.diff);if(best)SAVE.endBest[G.diff]=w;SAVE.battle=null;checkAch();persist();
@@ -3292,7 +3292,7 @@ function draw(){
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=GX[c],y=CY(r),b=G.grid[r][c];
     if(!b){if(G.sel&&G.gold>=costOf(G.sel)){const a=.05+.04*Math.sin(tt*3);P(`rgba(90,190,196,${a.toFixed(3)})`,x+3,y+3,CS-6,CS-6);
         ctx.globalAlpha=.45+.15*Math.sin(tt*3);P('#5aa8ae',x+CS/2-4.5,y+CS/2-.75,9,1.5);P('#5aa8ae',x+CS/2-.75,y+CS/2-4.5,1.5,9);ctx.globalAlpha=1;}}
-    else if(!(drag&&drag.from.r===r&&drag.from.c===c)){drawHut(x,y,b.type,Math.min(b.lvl,3),b.pulse);lvlStars(x+53,y+2,b.lvl);drawProd(x,y,b);}}
+    else if(!(drag&&drag.from.r===r&&drag.from.c===c)){drawHut(x,y,b.type,Math.min(b.lvl,3),b.pulse);lvlStars(x+54,y+21,b.lvl);/* 星标放在右上角三条等级杠的正下方，不遮挡 */drawProd(x,y,b);}}
   // 炮塔
   for(let i=0;i<5;i++){const tu=G.tur[i],y=laneY(i);
     if(tu){drawTurret(i,tu,tt);lvlStars(TURX+19,laneY(i)+10,tu.lvl);continue;}
