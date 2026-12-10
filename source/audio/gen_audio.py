@@ -175,18 +175,29 @@ def plane(d=2.6):
     return filt(mix(body * buzz, rumble), 'lp', 1500) * vol
 add('plane', plane(), .85)
 add('whoosh', filt(N(.5), 'band', [300, 2400]) * adsr(.5 * SR, .2, .1, .5, .2) * .8, .55)
-# Boss 来袭警报：一声沉重的低音撞击，接着是防空警报式的长鸣（缓升—缓降—再升），底下压着低沉的号角，带回响
-def siren_wail(d=2.8):
-    t = T(d); n = len(t)
-    seg = np.interp(t, [0, .9, 1.2, 2.0, 2.8], [210, 520, 540, 270, 470])
-    f = seg * (1 + .012 * np.sin(2 * np.pi * 5 * t))
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    tone = np.sin(ph) * .6 + (2 * ((ph / (2 * np.pi)) % 1) - 1) * .35 + np.sin(ph * 2) * .15
-    return filt(tone, 'lp', 1800) * adsr(n, .25, .2, .9, .5)
-def horn(d=2.8, f=55):
-    t = T(d); x = osc(f, d, 'saw') * .6 + osc(f * 1.5, d, 'saw') * .3
-    return filt(x, 'lp', 320) * adsr(len(t), .5, .3, .8, .8)
-add('siren', reverb(mix(at(boom(.9, 900, 80, 40) * .9, 0), at(siren_wail(2.8), .15), at(horn(2.8) * .8, .1)), .8, .35), .6)
+# Boss 来袭警报（第二版）：三声工业警报“嘀—嘟”，每声下面压一记战鼓，最后一声厚重的低音铜管“嗡——”
+def klaxon(f1=620, f2=465, d=.44):
+    h = d / 2; out = []
+    for f in (f1, f2):
+        t = T(h); fv = f * (1 + .006 * np.sin(2 * np.pi * 7 * t))
+        x = osc(fv, h, 'square', .42) * .55 + osc(fv * 2, h, 'saw') * .18
+        out.append(filt(x, 'lp', 2400) * adsr(len(t), .008, .05, .85, .03))
+    return np.concatenate(out)
+def war_drum(d=.7, f0=130, f1=48, v=1.):
+    t = T(d); body = np.sin(2 * np.pi * np.cumsum(gl(f0, f1, d)) / SR) * env(len(t), .002, .32)
+    skin = filt(N(d), 'lp', 900) * env(len(t), .001, .05) * .5
+    return sat((body + skin) * v, 1.6)
+def braam(d=1.7):
+    t = T(d); x = 0
+    for f, g in ((49, 1.), (49.4, .8), (73.5, .55), (98, .35), (147, .18)):
+        x = x + osc(f * (1 + .004 * np.sin(2 * np.pi * .7 * t)), d, 'saw') * g
+    x = sat(x * .5, 2.2)
+    return filt(x, 'lp', 1100) * adsr(len(t), .05, .35, .7, .6)
+add('siren', reverb(mix(
+    at(war_drum(), 0), at(klaxon(), .02),
+    at(war_drum(), .52), at(klaxon(), .54),
+    at(war_drum(), 1.04), at(klaxon(), 1.06),
+    at(war_drum(1.1, 110, 38, 1.3), 1.58), at(boom(.9, 700, 70, 38) * .7, 1.58), at(braam(), 1.6)), .75, .3), .62)
 # 集束火箭专属：齐射发射音——低沉“咚”的抛射、点火爆裂、拖着尾焰呼啸远去的嘶声
 def rk_salvo():
     d = .75; n = int(d * SR)
