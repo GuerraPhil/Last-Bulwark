@@ -9,6 +9,8 @@ declare function PF_sfx(name: string, vol: number): void;
 declare function PF_adMode(): string;
 declare function PF_showRewardedAd(place: string, cb: (a?: any, b?: any) => void): void;
 declare const PF_preloadRewardedAd: undefined | (() => void);
+declare interface PFSdk { ShowRewardVideoAd(this: PFSdk, cb: (a?: any, b?: any) => void): void; }
+declare const sdk: PFSdk | undefined;
 declare function PF_bgm(name: string, vol: number): void;
 declare function PF_maskBy(c: any, m: any): any;
 declare function PF_bevel(c: any): void;
