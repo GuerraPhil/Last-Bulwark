@@ -3385,12 +3385,15 @@ function draw(){
       else{const to=cellAt(drag);if(to){const o=G.grid[to.r][to.c],ok=o&&o.type===b.type&&o.lvl===b.lvl&&b.lvl<HUT_MAX&&G.gold>=mergeFee(b.lvl+1);
         P(ok?'rgba(142,240,74,.45)':'rgba(255,255,255,.18)',GX[to.c],CY(to.r),CS,CS);if(ok)txt('合并',GX[to.c]+27,CY(to.r)-10,'#8ef04a',13,'center');}}}}
   gpuFlush(0,false);ctx.setTransform(S,0,0,S,OX,OY);
-  const king=G.enemies.find(e=>e.boss);
+  const king=G.over?null:G.enemies.find(e=>e.boss&&!e.dead&&e.hp>0);/* 只给活着的 Boss 画血条，结算/下一夜不残留 */
   if(king){const kr=king.hp/king.maxhp;P('#05080a',380,70,408,16);P('#4a2a20',382,72,404,12);P('#05080a',386,74,396,8);P('#3a0a0a',386,74,396,8);P('#a01c1c',386,74,396*kr,8);P('#ff3a3a',386,74,396*kr,5);P('rgba(255,255,255,.3)',386,74,396*kr,1);
     for(let k=1;k<8;k++)P('rgba(5,8,10,.5)',386+k*49.5,74,1,8);for(const ex of [372,788]){P('#05080a',ex,68,8,20);P('#8a2a20',ex+1,69,6,18);P('#ff5a4a',ex+2,70,4,2);}
     {const nb=G.enemies.filter(e=>e.boss&&!e.dead).length;txt(ENEMY[king.kind].name+(nb>1?`（还有 ${nb-1} 只 Boss）`:''),584,94,'#ffb040',14,'center');}}
-  if(G.banter>0){ctx.globalAlpha=Math.min(1,G.banter);P('rgba(0,0,0,.35)',357,FIELD_T+13,460,28);P('rgba(5,8,10,.92)',354,FIELD_T+10,460,28);P('rgba(255,255,255,.05)',354,FIELD_T+10,460,1);P('#ff3a3a',354,FIELD_T+10,4,28);P('#ff3a3a',810,FIELD_T+10,4,28);P('rgba(255,58,58,.35)',358,FIELD_T+37,452,1);
-    txt(banter(G.L),584,FIELD_T+24,'#e6eef0',15,'center');ctx.globalAlpha=1;}
+  if(G.banter>0){ctx.globalAlpha=Math.min(1,G.banter);/* 开场对白：普通夜用琥珀色无线电条，Boss 夜才用红色，避免被看成 Boss 血条 */
+    const bb=!G.endless&&isBossL(G.L)||G.endless&&G.wave%5===0,ac=bb?'#ff3a3a':'#e8c040',by=FIELD_T+120;
+    P('rgba(0,0,0,.3)',357,by+3,460,26);P('rgba(5,8,10,.82)',354,by,460,26);P('rgba(255,255,255,.05)',354,by,460,1);P(ac,354,by,3,26);
+    P(ac,362,by+9,2,8);P(ac,366,by+6,2,14);P(ac,370,by+10,2,6);
+    txt(banter(G.L),590,by+13,'#e6eef0',15,'center');ctx.globalAlpha=1;}
   if(G.armed)txt('点击战场，标定炮击点',584,FIELD_T+56,'#ff5a4a',16,'center');
   if(G.armA)txt('点击战场，选择轰炸航线（整排横扫）',584,FIELD_T+56,'#ff5a4a',16,'center');
   drawBossWarn();

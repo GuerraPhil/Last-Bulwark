@@ -48112,11 +48112,27 @@ function draw(self)
         OX,
         OY
     )
-    local king = __CM(
-        G.enemies,
-        "find",
-        function(____, e) return e.boss end
-    )
+    local ____G_over_880
+    if __T(G.over) then
+        ____G_over_880 = NULL
+    else
+        ____G_over_880 = __CM(
+            G.enemies,
+            "find",
+            function(____, e)
+                local ____ja_878 = e.boss
+                if __T(____ja_878) then
+                    ____ja_878 = not __T(e.dead)
+                end
+                local ____ja_879 = ____ja_878
+                if __T(____ja_879) then
+                    ____ja_879 = __GT(e.hp, 0)
+                end
+                return ____ja_879
+            end
+        )
+    end
+    local king = ____G_over_880
     if __T(king) then
         local kr = king.hp / king.maxhp
         P(
@@ -48220,26 +48236,26 @@ function draw(self)
                 G.enemies,
                 "filter",
                 function(____, e)
-                    local ____ja_878 = e.boss
-                    if __T(____ja_878) then
-                        ____ja_878 = not __T(e.dead)
+                    local ____ja_881 = e.boss
+                    if __T(____ja_881) then
+                        ____ja_881 = not __T(e.dead)
                     end
-                    return ____ja_878
+                    return ____ja_881
                 end
             ))
-            local ____txt_881 = txt
-            local ____G_880 = _G
-            local ____temp_879
+            local ____txt_884 = txt
+            local ____G_883 = _G
+            local ____temp_882
             if __GT(nb, 1) then
-                ____temp_879 = ("（还有 " .. tostring(nb - 1)) .. " 只 Boss）"
+                ____temp_882 = ("（还有 " .. tostring(nb - 1)) .. " 只 Boss）"
             else
-                ____temp_879 = ""
+                ____temp_882 = ""
             end
-            ____txt_881(
-                ____G_880,
+            ____txt_884(
+                ____G_883,
                 __ADD(
                     ENEMY[__IX(king.kind)].name,
-                    ____temp_879
+                    ____temp_882
                 ),
                 584,
                 94,
@@ -48251,59 +48267,82 @@ function draw(self)
     end
     if __GT(G.banter, 0) then
         ctx.globalAlpha = math.min(1, G.banter)
+        local ____ja_885 = not __T(G.endless)
+        if __T(____ja_885) then
+            ____ja_885 = isBossL(_G, G.L)
+        end
+        local ____jo_886 = ____ja_885
+        if not __T(____jo_886) then
+            local ____ja_887 = G.endless
+            if __T(____ja_887) then
+                ____ja_887 = __MOD(G.wave, 5) == 0
+            end
+            ____jo_886 = ____ja_887
+        end
+        local bb = ____jo_886
+        local ac = __T(bb) and "#ff3a3a" or "#e8c040"
+        local by = FIELD_T + 120
         P(
             _G,
-            "rgba(0,0,0,.35)",
+            "rgba(0,0,0,.3)",
             357,
-            FIELD_T + 13,
+            by + 3,
             460,
-            28
+            26
         )
         P(
             _G,
-            "rgba(5,8,10,.92)",
+            "rgba(5,8,10,.82)",
             354,
-            FIELD_T + 10,
+            by,
             460,
-            28
+            26
         )
         P(
             _G,
             "rgba(255,255,255,.05)",
             354,
-            FIELD_T + 10,
+            by,
             460,
             1
         )
         P(
             _G,
-            "#ff3a3a",
+            ac,
             354,
-            FIELD_T + 10,
-            4,
-            28
+            by,
+            3,
+            26
         )
         P(
             _G,
-            "#ff3a3a",
-            810,
-            FIELD_T + 10,
-            4,
-            28
+            ac,
+            362,
+            by + 9,
+            2,
+            8
         )
         P(
             _G,
-            "rgba(255,58,58,.35)",
-            358,
-            FIELD_T + 37,
-            452,
-            1
+            ac,
+            366,
+            by + 6,
+            2,
+            14
+        )
+        P(
+            _G,
+            ac,
+            370,
+            by + 10,
+            2,
+            6
         )
         txt(
             _G,
             banter(_G, G.L),
-            584,
-            FIELD_T + 24,
+            590,
+            by + 13,
             "#e6eef0",
             15,
             "center"
@@ -48429,23 +48468,23 @@ function draw(self)
             HUD_H - 8
         )
     end
-    local ____txt_885 = txt
-    local ____G_884 = _G
-    local ____G_tut_883
+    local ____txt_891 = txt
+    local ____G_890 = _G
+    local ____G_tut_889
     if __T(G.tut) then
-        ____G_tut_883 = "新手教学"
+        ____G_tut_889 = "新手教学"
     else
-        local ____G_endless_882
+        local ____G_endless_888
         if __T(G.endless) then
-            ____G_endless_882 = ("无尽 " .. tostring(G.wave)) .. " 波"
+            ____G_endless_888 = ("无尽 " .. tostring(G.wave)) .. " 波"
         else
-            ____G_endless_882 = ((("第 " .. tostring(G.L)) .. "/") .. tostring(maxLv(_G))) .. " 夜"
+            ____G_endless_888 = ((("第 " .. tostring(G.L)) .. "/") .. tostring(maxLv(_G))) .. " 夜"
         end
-        ____G_tut_883 = ____G_endless_882
+        ____G_tut_889 = ____G_endless_888
     end
-    ____txt_885(
-        ____G_884,
-        ____G_tut_883,
+    ____txt_891(
+        ____G_890,
+        ____G_tut_889,
         10,
         15,
         "#e8c040",
@@ -48453,13 +48492,13 @@ function draw(self)
     )
     do
         local d = DF(_G)
-        local ____G_endless_886
+        local ____G_endless_892
         if __T(G.endless) then
-            ____G_endless_886 = __GE(G.wave, 10) and 104 or 94
+            ____G_endless_892 = __GE(G.wave, 10) and 104 or 94
         else
-            ____G_endless_886 = __GE(G.L, 10) and 104 or 94
+            ____G_endless_892 = __GE(G.L, 10) and 104 or 94
         end
-        local bx = ____G_endless_886
+        local bx = ____G_endless_892
         P(
             _G,
             "#05080a",
@@ -48618,13 +48657,13 @@ function draw(self)
             end
         end
         local left = math.max(0, G.total - G.evI) + alive
-        local ____G_total_887
+        local ____G_total_893
         if __T(G.total) then
-            ____G_total_887 = math.min(1, left / G.total)
+            ____G_total_893 = math.min(1, left / G.total)
         else
-            ____G_total_887 = 0
+            ____G_total_893 = 0
         end
-        local fr = ____G_total_887
+        local fr = ____G_total_893
         txt(
             _G,
             "尸潮",
@@ -48687,17 +48726,17 @@ function draw(self)
                 k = k + 1
             end
         end
-        local ____txt_890 = txt
-        local ____G_889 = _G
-        local ____temp_888
+        local ____txt_896 = txt
+        local ____G_895 = _G
+        local ____temp_894
         if left > 0 then
-            ____temp_888 = ("剩余 " .. tostring(left)) .. " 只"
+            ____temp_894 = ("剩余 " .. tostring(left)) .. " 只"
         else
-            ____temp_888 = "已清空"
+            ____temp_894 = "已清空"
         end
-        ____txt_890(
-            ____G_889,
-            ____temp_888,
+        ____txt_896(
+            ____G_895,
+            ____temp_894,
             887,
             15,
             left > 0 and "#ffe0d8" or "#8ef04a",
@@ -48759,18 +48798,18 @@ function draw(self)
     )
     for ____, b in ipairs(BTN.build) do
         local ok = unlocked(_G, b.t)
-        local ____ok_891
+        local ____ok_897
         if __T(ok) then
-            ____ok_891 = costOf(_G, b.t)
+            ____ok_897 = costOf(_G, b.t)
         else
-            ____ok_891 = 0
+            ____ok_897 = 0
         end
-        local cost = ____ok_891
-        local ____ja_892 = ok
-        if __T(____ja_892) then
-            ____ja_892 = __GE(G.gold, cost)
+        local cost = ____ok_897
+        local ____ja_898 = ok
+        if __T(____ja_898) then
+            ____ja_898 = __GE(G.gold, cost)
         end
-        local aff = ____ja_892
+        local aff = ____ja_898
         local SP = SPR[b.t .. "1"]
         local fr = SP.idle[__MOD(
             __TRUNC(tt * 3),
@@ -48857,39 +48896,39 @@ function draw(self)
             26
         )
         ctx.globalAlpha = 1
-        local ____txt_895 = txt
-        local ____G_894 = _G
-        local ____has_893
+        local ____txt_901 = txt
+        local ____G_900 = _G
+        local ____has_899
         if __T(has) then
-            ____has_893 = label
+            ____has_899 = label
         else
-            ____has_893 = "未解锁"
+            ____has_899 = "未解锁"
         end
-        ____txt_895(
-            ____G_894,
-            ____has_893,
+        ____txt_901(
+            ____G_900,
+            ____has_899,
             __ADD(b.x, 52),
             __ADD(b.y, 15),
             __T(has) and "#e6eef0" or "#5a646e",
             16
         )
-        local ____txt_899 = txt
-        local ____G_898 = _G
-        local ____temp_897
+        local ____txt_905 = txt
+        local ____G_904 = _G
+        local ____temp_903
         if not __T(has) then
-            ____temp_897 = ""
+            ____temp_903 = ""
         else
-            local ____temp_896
+            local ____temp_902
             if __GT(cd, 0) then
-                ____temp_896 = ("冷却 " .. tostring(math.ceil(cd))) .. " 秒"
+                ____temp_902 = ("冷却 " .. tostring(math.ceil(cd))) .. " 秒"
             else
-                ____temp_896 = __T(on) and "进行中" or "就绪"
+                ____temp_902 = __T(on) and "进行中" or "就绪"
             end
-            ____temp_897 = ____temp_896
+            ____temp_903 = ____temp_902
         end
-        ____txt_899(
-            ____G_898,
-            ____temp_897,
+        ____txt_905(
+            ____G_904,
+            ____temp_903,
             __ADD(b.x, 52),
             __ADD(b.y, 32),
             __GT(cd, 0) and "#8a96a0" or "#8ef04a",
@@ -49014,7 +49053,7 @@ function draw(self)
         "震爆弹",
         __GT(G.slow, 0)
     )
-    local ____array_901 = __TS__SparseArrayNew(
+    local ____array_907 = __TS__SparseArrayNew(
         _G,
         BTN.air,
         ICON.air,
@@ -49026,15 +49065,15 @@ function draw(self)
         CDA(_G),
         "地毯轰炸"
     )
-    local ____jo_900 = G.armA
-    if not __T(____jo_900) then
-        ____jo_900 = __GT(
+    local ____jo_906 = G.armA
+    if not __T(____jo_906) then
+        ____jo_906 = __GT(
             __LEN(G.planes),
             0
         )
     end
-    __TS__SparseArrayPush(____array_901, ____jo_900)
-    ab(__TS__SparseArraySpread(____array_901))
+    __TS__SparseArrayPush(____array_907, ____jo_906)
+    ab(__TS__SparseArraySpread(____array_907))
     txt(
         _G,
         "点地基建营房",
@@ -49160,11 +49199,11 @@ function premenu(self)
         for ____, fr in ipairs({"idle", "walk", "atk"}) do
             for ____, f in __TS__Iterator(SP[fr]) do
                 local b = f.c
-                local ____jo_902 = b.r
-                if not __T(____jo_902) then
-                    ____jo_902 = 1
+                local ____jo_908 = b.r
+                if not __T(____jo_908) then
+                    ____jo_908 = 1
                 end
-                local rr = ____jo_902
+                local rr = ____jo_908
                 local c = hiOf(
                     _G,
                     b,
