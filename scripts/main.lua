@@ -16,6 +16,12 @@ local ScreenM = require("pf_screen")
 local Text = require("pf_text")
 local Store = require("pf_store")
 local Embed = require("pf_embed") -- 工程里缺音效文件时，从 scripts/lb_sounds.lua 的内嵌数据加载
+-- GameGrowth（GameAlgo）数据接入层：TapTap 工程里有 ga.lua；本地/测试环境没有时用空实现，避免启动报错
+local Ga do
+  local okGa, mod = pcall(require, "ga")
+  if okGa and type(mod) == "table" then Ga = mod
+  else Ga = { Attach = function() end, Tick = function() end, Flush = function() end } end
+end
 
 local vg = nil
 local screen = nil
@@ -29,6 +35,11 @@ local elapsed = 0
 local loadP, loadLabel = 0, "启动中"
 local pointerDown = false
 local errMsg = nil
+
+-- 激励视频广告请求状态。真实奖励只由 SDK 回调 result.success == true 决定。
+local REWARDED_AD_TIMEOUT = 120.0 -- 只是兜底：SDK 文档保证一定会回调，超时后若广告才播完仍会补发奖励
+---@type table|nil
+local rewardedAdRequest = nil
 
 -- ---------------------------------------------------------------- PF_* API for game.lua
 function PF_newC(w, h) return Raster.new(w, h) end
@@ -79,14 +90,72 @@ function PF_sfx(name, vol)
   end)
 end
 -- ====== 激励视频广告（TapTap 接入点）======
--- 接入 TapTap 广告 SDK 后：让 PF_adMode 返回 "sdk"，并在 PF_showRewardedAd 里播放广告，
--- 播放完成调用 cb(nil, true)，中途关闭/失败调用 cb(nil, false)（第一个参数是 TS 编译出的 self 占位）。
--- 未接入时返回 "mock"，游戏内会显示 3 秒的测试占位广告。
--- sdk 模式下，玩家点击后游戏会立刻显示「广告加载中」遮罩，两帧后才调用 PF_showRewardedAd。注意：无论成功、失败还是玩家中途关闭，都必须回调 cb，否则游戏会一直停在加载遮罩上。
-function PF_adMode() return "mock" end
-function PF_showRewardedAd(place, cb) if cb then cb(nil, false) end end
--- 可选：预加载下一条激励视频（游戏启动时、每次看完广告后调用）。接入 SDK 时在这里提前加载广告，
--- 玩家点「看广告」时就能立刻播放，不用等网络。未实现也没关系，游戏会先显示「广告加载中」遮罩。
+-- 游戏层只在回调 ok=true 时发放奖励；提前关闭、失败、重复回调都不会发奖。
+-- 注意：sdk:ShowRewardVideoAd 没有返回值（文档只约定回调），不能用返回值判断「是否受理」，
+-- 否则广告还在加载时就会立刻判失败（提示「暂不可用」），等广告真正播完回调又被丢掉，玩家拿不到奖励。
+local function hasSdk() return sdk ~= nil and sdk.ShowRewardVideoAd ~= nil end
+function PF_adMode() return hasSdk() and "sdk" or "mock" end
+PF_AD_V = 2 -- 游戏层看到这个标记，才把广告交给本文件的 PF_showRewardedAd；旧版平台层则由游戏直接调用 sdk
+
+-- 回调游戏：cb(nil, {success, msg})，游戏据 msg 区分「中途关闭」和「加载失败」
+local function callGame(cb, ok, tag, msg)
+  if not cb then return end
+  local callbackOk, callbackError = pcall(cb, nil, { success = ok == true, msg = msg and tostring(msg) or "" })
+  if not callbackOk then log("[Ad] " .. tag .. " callback error: " .. tostring(callbackError)) end
+end
+
+function PF_showRewardedAd(place, cb)
+  if rewardedAdRequest ~= nil then
+    log("[Ad] rejected duplicate rewarded request: " .. tostring(place))
+    callGame(cb, false, "duplicate", "duplicate")
+    return false
+  end
+  if not hasSdk() then
+    log("[Ad] SDK unavailable")
+    callGame(cb, false, "unavailable", "unsupported platform")
+    return false
+  end
+
+  local request = { elapsed = 0.0, finished = false, paid = false, callback = cb, place = place }
+  rewardedAdRequest = request
+  local function logResult(result)
+    if type(result) == "table" then
+      log("[Ad] place=" .. tostring(place) .. " success=" .. tostring(result.success) ..
+        " code=" .. tostring(result.code) .. " msg=" .. tostring(result.msg))
+    else
+      log("[Ad] place=" .. tostring(place) .. " result: " .. tostring(result))
+    end
+  end
+  local function finish(ok, result)
+    logResult(result)
+    if rewardedAdRequest == request then rewardedAdRequest = nil end
+    if ok then
+      -- 成功只发一次；即使之前已因超时判过失败，广告真正看完也补发
+      if request.paid then return end
+      request.paid = true; request.finished = true
+      callGame(request.callback, true, "game", type(result) == "table" and result.msg or nil)
+      return
+    end
+    if request.finished then return end
+    request.finished = true
+    callGame(request.callback, false, "game", type(result) == "table" and result.msg or tostring(result))
+  end
+  request.finish = finish
+
+  log("[Ad] show place=" .. tostring(place))
+  local ok, err = pcall(function()
+    sdk:ShowRewardVideoAd(function(result)
+      finish(type(result) == "table" and result.success == true, result)
+    end)
+  end)
+  if not ok then
+    log("[Ad] ShowRewardVideoAd error: " .. tostring(err))
+    finish(false, { success = false, code = -1, msg = "调用出错: " .. tostring(err) })
+    return false
+  end
+  return true
+end
+-- 当前 UrhoX 激励视频接口没有独立预加载方法，保留上游可选钩子以兼容游戏层调用。
 function PF_preloadRewardedAd() end
 function PF_bgm(name, vol)
   pcall(function()
@@ -133,6 +202,7 @@ local function toLogical(x, y) return (x - _G.OX) / _G.S, (y - _G.OY) / _G.S end
 local function startGeneration()
   phase = "gen"
   require("lastbulwark_game")            -- defines everything (cheap); heavy work happens in GAME_INIT
+  Ga.Attach()                            -- 包装玩法函数完成 GameGrowth 埋点（含 Init）
   genCo = coroutine.create(function()
     if _G.__PROFILE then
       local counts = {}
@@ -226,6 +296,7 @@ end
 
 function Stop()
   Store.sync()
+  Ga.Flush()
 end
 
 function HandleUpdate(eventType, eventData)
@@ -233,6 +304,14 @@ function HandleUpdate(eventType, eventData)
   _G.ctx = screen
   elapsed = elapsed + dt
   Store.update(dt)
+  Ga.Tick(dt)
+  if rewardedAdRequest ~= nil then
+    rewardedAdRequest.elapsed = rewardedAdRequest.elapsed + dt
+    if rewardedAdRequest.elapsed >= REWARDED_AD_TIMEOUT then
+      log("[Ad] request timed out: " .. tostring(rewardedAdRequest.place))
+      rewardedAdRequest.finish(false, { success = false, code = -1, msg = "广告响应超时" })
+    end
+  end
   if phase == "store" and Store._deadline and Store._deadline <= 0 then
     log("[Store] cloud did not answer, continuing offline")
     Store.ready = true

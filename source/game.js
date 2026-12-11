@@ -2132,7 +2132,7 @@ const adGoldLeft=()=>G&&(G.adGold||0)<AD_GOLD_MAX;
 const hasSdk=()=>{try{return typeof sdk!=='undefined'&&!!sdk&&!!sdk.ShowRewardVideoAd;}catch(e){return false;}};
 const adSdkMode=()=>PF_adMode()==='sdk'||hasSdk();
 const AD_GRACE=15;   // SDK 先报失败后，再等多少秒看广告会不会晚到（有的设备先回调失败、过一会儿又把广告弹出来）
-function showAd(place,cb){
+function showAd(place,cb){if(AD)return;
   // 接入真实广告时：先立刻显示「广告加载中」遮罩（让玩家知道点击生效了），隔两帧再调用 SDK，
   // 这样即使 SDK 拉取广告需要几秒、甚至卡住主线程，画面也不会像死机。
   if(adSdkMode()){AD={place,t:0,cb,ps:state,sc:GUI.screen,g:G,sdk:true,called:false,fr:0,failT:-1,paid:false};if(state==='play')state='adpause';show('adwait');return;}
@@ -2149,18 +2149,21 @@ function adResult(a,ok,msg){
   if(msg==='embed manual close'){finishAd(false);toast('需要完整观看广告才能获得奖励');adPreload();return;}
   if(msg==='unsupported platform'&&PF_adMode()!=='sdk'){AD=null;AD={place:a.place,t:0,cb:a.cb,ps:a.ps,sc:a.sc};show('ad');return;}
   // 其他失败：先不关遮罩，继续等一会儿，广告晚到也能领到奖励
-  if(a.failT<0)a.failT=a.t;}
+  if(a.failT<0)a.failT=a.t;
+  if(a.pf){finishAd(false);toast('广告暂时不可用，请稍后再试');}}
 function adCall(){const a=AD;a.called=true;
   // 兼容两种回调写法：cb(nil, ok)（Lua 平台层约定）和 cb(ok)；sdk 的回调参数是 {success, msg}
   const onRes=(x,y)=>{const r=y===undefined?x:y;let ok=false,msg='';
     if(r!==null&&r!==undefined&&typeof r==='object'){ok=r.success===true;msg=r.msg?String(r.msg):'';}else ok=r===true;
     adResult(a,ok,msg);};
-  if(hasSdk()){try{sdk.ShowRewardVideoAd((x,y)=>onRes(x,y));}catch(e){adResult(a,false,'error');}}
+  const pfOk=(()=>{try{return typeof PF_AD_V==='number'&&PF_AD_V>=2;}catch(e){return false;}})();/* 新版平台层（main.lua）已修好回调，交给它；旧版平台层会把加载中误判为失败，直接调 sdk */
+  a.pf=pfOk||!hasSdk();/* 新版平台层报失败就是真失败，直接提示；遮罩关后广告若仍播完，照样补发奖励 */
+  if(!pfOk&&hasSdk()){try{sdk.ShowRewardVideoAd((x,y)=>onRes(x,y));}catch(e){adResult(a,false,'error');}}
   else PF_showRewardedAd(a.place,(x,y)=>onRes(x,y));}
 // 预加载下一条广告（平台层提供 PF_preloadRewardedAd 时才调用）
 function adPreload(){if(adSdkMode()&&typeof PF_preloadRewardedAd==='function')PF_preloadRewardedAd();}
 function drawAdWaitUI(dt){
-  if(!AD){hideAll();return;}AD.t+=dt||0;AD.fr++;if(!AD.called&&AD.fr>=2)adCall();
+  if(!AD){hideAll();return;}AD.t+=dt||0;AD.fr++;if(!AD.called&&AD.fr>=2){adCall();if(!AD)return;}
   if(AD.failT>=0&&AD.t-AD.failT>=AD_GRACE){finishAd(false);toast('广告暂时不可用，请稍后再试');return;}
   uRect('rgba(0,0,0,.6)',0,0,W,H);uHit('dim',0,0,W,H,null);const c=uCard(420,150);let y=c.y+46;
   const dots='.'.repeat(1+(Math.floor(AD.t*2)%3));uText('广告加载中'+dots,c.x+c.w/2,y,UC.ink,22,'center');y+=40;
