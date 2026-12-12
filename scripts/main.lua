@@ -76,9 +76,13 @@ local function getSnd(name)
   local s = sndCache[name]
   if s == nil then
     s = false
+    -- 优先读 scripts/sfx/（随 scripts/ 一起同步，最新）；读不到再用 assets/lbsounds/ 和内嵌数据
+    s = cache:GetResource("Sound", "sfx/" .. name .. ".ogg") or false
+    if s then sndSrc[name] = "scripts/sfx（最新）" end
     -- 工程里的 ogg 是旧版（TapTap 不自动同步资源文件）时，优先用 scripts/lb_sounds.lua 里内嵌的新版
-    local okSt, st = pcall(Embed.stale, name, log)
-    if okSt and st then local ok, e = pcall(Embed.sound, name, log); s = (ok and e) or false; if s then sndSrc[name] = "内嵌新版" end end
+    local okSt, st = false, false
+    if not s then okSt, st = pcall(Embed.stale, name, log) end
+    if not s and okSt and st then local ok, e = pcall(Embed.sound, name, log); s = (ok and e) or false; if s then sndSrc[name] = "内嵌新版" end end
     if not s then s = cache:GetResource("Sound", "lbsounds/" .. name .. ".ogg") or false; if s then sndSrc[name] = "工程文件" end end
     if not s then local ok, e = pcall(Embed.sound, name, log); s = (ok and e) or false; if s then sndSrc[name] = "内嵌新版" end end
     if not s and SND_FALLBACK[name] then s = getSnd(SND_FALLBACK[name]) or false; if s then sndSrc[name] = "退回 " .. SND_FALLBACK[name] .. "（" .. tostring(sndSrc[SND_FALLBACK[name]]) .. "）" end end
@@ -88,7 +92,7 @@ local function getSnd(name)
   return s or nil
 end
 -- 设置界面的音效诊断：平台层版本、内嵌数据状态、某个音效实际用的是哪个来源
-PF_MAIN_V = 3
+PF_MAIN_V = 4
 function PF_sndInfo(name)
   pcall(audioInit); pcall(getSnd, name)
   local okS, st = pcall(Embed.status)

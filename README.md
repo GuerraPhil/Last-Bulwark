@@ -17,15 +17,11 @@
 
 首次进入时，游戏会在加载界面里用代码现场生成全部像素美术（与 HTML 版同一套程序化绘制），并上传为贴图，进度条走完即进入主菜单。
 
-### 音效自动同步（内嵌进 scripts/）
-
-TapTap 工程只会自动同步 `scripts/` 里的 Lua，`assets/` 下的资源要手动上传。为了让改音效不用再手动上传，
-构建时会把 `assets/lbsounds/*.ogg` 全部编码进 `scripts/lb_sounds.lua`（约 1.2 MB，`source/audio/embed_sounds.py` 生成）。
-
-- 游戏会比较工程里 `assets/lbsounds/*.ogg` 与内嵌版本的文件大小：**大小不同（旧版）或缺失时**从 `lb_sounds.lua` 解码新版（`scripts/pf_embed.lua`），相同时直接用工程文件。
-- 解码后依次尝试两种加载方式：内存缓冲（`VectorBuffer` + `Sound:LoadOggVorbis`），或写到用户存档目录再读取。
-- 日志会打印结果：`[Embed] 内嵌音效可用，方式: buffer/file`，或 `[Embed] 内嵌音效在此引擎上不可用…`（此时仍需手动上传）。
-- 日志里 `[Embed] 工程里的 xxx.ogg 是旧版…改用内嵌新版` 表示该音效走了内嵌数据；不用再手动删工程里的旧 ogg。
+### 音效自动同步（scripts/sfx/）
+构建时把 `assets/lbsounds/*.ogg` 复制一份到 `scripts/sfx/`。`scripts/` 也是引擎的资源根目录，游戏优先读取 `sfx/xxx.ogg`，读不到再用 `assets/lbsounds/`。
+- 只要 TapTap 同步 `scripts/` 时带上这些 ogg，改音效就不用手动上传。
+- 设置界面的「试听 Boss 警报」下方有诊断：`siren2：scripts/sfx（最新）` 表示生效；`工程文件` / `退回 siren` 表示 sfx 没同步过去。
+- 之前的内嵌方案（base64 写进 Lua）已停用：TapTap 引擎无法从内存或用户目录加载音效。
 - 字体（`assets/lbfonts/`）没有内嵌，仍需手动上传。
 
 ## 快速试玩（浏览器）
