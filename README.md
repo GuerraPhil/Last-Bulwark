@@ -22,10 +22,10 @@
 TapTap 工程只会自动同步 `scripts/` 里的 Lua，`assets/` 下的资源要手动上传。为了让改音效不用再手动上传，
 构建时会把 `assets/lbsounds/*.ogg` 全部编码进 `scripts/lb_sounds.lua`（约 1.2 MB，`source/audio/embed_sounds.py` 生成）。
 
-- 游戏优先读取工程里的 `assets/lbsounds/*.ogg`；**找不到某个音效时**才从 `lb_sounds.lua` 解码（`scripts/pf_embed.lua`）。
+- 游戏会比较工程里 `assets/lbsounds/*.ogg` 与内嵌版本的文件大小：**大小不同（旧版）或缺失时**从 `lb_sounds.lua` 解码新版（`scripts/pf_embed.lua`），相同时直接用工程文件。
 - 解码后依次尝试两种加载方式：内存缓冲（`VectorBuffer` + `Sound:LoadOggVorbis`），或写到用户存档目录再读取。
 - 日志会打印结果：`[Embed] 内嵌音效可用，方式: buffer/file`，或 `[Embed] 内嵌音效在此引擎上不可用…`（此时仍需手动上传）。
-- 注意：工程里已经手动上传过的 ogg 会**优先使用**；如果想让内嵌的新版本生效，删掉工程里那个旧 ogg 即可。
+- 日志里 `[Embed] 工程里的 xxx.ogg 是旧版…改用内嵌新版` 表示该音效走了内嵌数据；不用再手动删工程里的旧 ogg。
 - 字体（`assets/lbfonts/`）没有内嵌，仍需手动上传。
 
 ## 快速试玩（浏览器）

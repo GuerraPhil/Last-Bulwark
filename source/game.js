@@ -2127,7 +2127,9 @@ let buffOpts=[];
 // 平台接入点：PF_adMode() 返回 'sdk' 时调用 PF_showRewardedAd(位置, 回调(ok))；未接入时走游戏内的测试占位广告。
 const AD_GOLD_MAX=3;   // 每夜看广告领金币的次数上限
 let AD=null;
-const adGold=cost=>Math.max(30,Math.ceil((cost-G.gold+20)/10)*10);
+/* 看广告领金币：本夜第 1 次 100，之后每次比上一次多 60%（取整到 10），不封顶 */
+const AD_GOLD_BASE=100,AD_GOLD_GROW=1.6;
+const adGold=cost=>Math.round(AD_GOLD_BASE*Math.pow(AD_GOLD_GROW,(G&&G.adGold)||0)/10)*10;
 const adGoldLeft=()=>G&&!G.tut&&(G.adGold||0)<AD_GOLD_MAX;
 // TapTap：直接调用引擎的 sdk:ShowRewardVideoAd（不依赖 main.lua 里的 PF_showRewardedAd，避免平台层的超时提示）
 const hasSdk=()=>{try{return typeof sdk!=='undefined'&&!!sdk&&!!sdk.ShowRewardVideoAd;}catch(e){return false;}};

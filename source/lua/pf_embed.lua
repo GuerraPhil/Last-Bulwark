@@ -87,4 +87,27 @@ function M.sound(name, log)
   return nil
 end
 
+-- 工程里的音效文件是不是旧版：大小和内嵌版本不同就算旧版（TapTap 不会自动同步资源文件，改过的音效只能靠内嵌数据更新）
+local staleLogged = false
+function M.stale(name, log)
+  log = log or print
+  if disabled then return false end
+  local d = data()
+  local want = d and d.__size and d.__size[name]
+  if not want then return false end
+  local ok, sz = pcall(function()
+    local f = cache:GetFile("lbsounds/" .. name .. ".ogg")
+    if not f then return nil end
+    local n = f:GetSize(); pcall(function() f:Close() end)
+    return n
+  end)
+  if not ok or not sz then return false end
+  if sz ~= want then
+    log("[Embed] 工程里的 " .. name .. ".ogg 是旧版（" .. tostring(sz) .. " 字节，新版 " .. tostring(want) .. " 字节），改用内嵌新版")
+    return true
+  end
+  if not staleLogged then staleLogged = true; log("[Embed] 工程音效与内嵌版本一致：" .. name) end
+  return false
+end
+
 return M

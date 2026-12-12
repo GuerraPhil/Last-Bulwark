@@ -73,7 +73,11 @@ local SND_FALLBACK = { plane = "engine", rk_salvo = "rocket" }
 local function getSnd(name)
   local s = sndCache[name]
   if s == nil then
-    s = cache:GetResource("Sound", "lbsounds/" .. name .. ".ogg") or false
+    s = false
+    -- 工程里的 ogg 是旧版（TapTap 不自动同步资源文件）时，优先用 scripts/lb_sounds.lua 里内嵌的新版
+    local okSt, st = pcall(Embed.stale, name, log)
+    if okSt and st then local ok, e = pcall(Embed.sound, name, log); s = (ok and e) or false end
+    if not s then s = cache:GetResource("Sound", "lbsounds/" .. name .. ".ogg") or false end
     if not s then local ok, e = pcall(Embed.sound, name, log); s = (ok and e) or false end
     if not s and SND_FALLBACK[name] then s = getSnd(SND_FALLBACK[name]) or false end
     sndCache[name] = s
