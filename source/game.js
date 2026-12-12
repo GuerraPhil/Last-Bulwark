@@ -3216,6 +3216,7 @@ function drawMenu(){
 // ====== 绘制 ======
 // Boss 来袭警告：Boss 出场前 5 秒
 const WARN_LEAD=5;
+function bossWarnType(){for(let i=G.evI;i<G.events.length;i++){const ev=G.events[i];if(ENEMY[ev.type].boss)return ev.type;}return 'king';}
 function bossWarnT(){let best=-1;for(let i=G.evI;i<G.events.length;i++){const ev=G.events[i];if(ENEMY[ev.type].boss){const dt=ev.t-G.t;if(dt<=WARN_LEAD+.01&&dt>-.6)best=WARN_LEAD-dt;break;}}return best;}
 function drawBossWarn(){const w=bossWarnT();if(w<0)return;
   const fin=Math.min(1,w/.35),fout=w>WARN_LEAD?Math.max(0,1-(w-WARN_LEAD)/.6):1,a=fin*fout,bl=.5+.5*Math.sin(w*Math.PI*3);
@@ -3230,7 +3231,7 @@ function drawBossWarn(){const w=bossWarnT();if(w<0)return;
   for(let x=-60+off;x<W+40;x+=40){for(const yy of [top,top+bh-9]){ctx.beginPath();ctx.moveTo(x,yy+9);ctx.lineTo(x+9,yy);ctx.lineTo(x+29,yy);ctx.lineTo(x+20,yy+9);ctx.closePath();ctx.fill();}}
   P(`rgba(255,40,30,${(.9*a).toFixed(2)})`,0,top+9,W,2);P(`rgba(255,40,30,${(.9*a).toFixed(2)})`,0,top+bh-11,W,2);
   ctx.globalAlpha=a*(.35+.65*bl);PF_letterSpacing(ctx,10);txt('WARNING',W/2+5,cy-8,'#ff3a2a',46,'center');PF_letterSpacing(ctx,0);
-  ctx.globalAlpha=a;txt(`${ENEMY.king.name} 正在逼近`,W/2,cy+24,'#ffd0a0',16,'center');
+  ctx.globalAlpha=a;txt(`${ENEMY[bossWarnType()].name} 正在逼近`,W/2,cy+24,'#ffd0a0',16,'center');
   ctx.globalAlpha=1;ctx.restore();}
 function txt(s,x,y,col='#e6eef0',size=14,align='left'){ctx.font=`${size}px ${FONT}`;ctx.textAlign=align;ctx.textBaseline='middle';
   ctx.fillStyle='#05080a';ctx.fillText(s,x+1,y+1);ctx.fillStyle=col;ctx.fillText(s,x,y);}

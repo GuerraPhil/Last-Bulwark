@@ -46026,6 +46026,22 @@ function drawMenu(self)
     g:restore()
 end
 WARN_LEAD = 5
+function bossWarnType(self)
+    do
+        local i = G.evI
+        while __LT(
+            i,
+            __LEN(G.events)
+        ) do
+            local ev = G.events[__IX(i)]
+            if __T(ENEMY[__IX(ev.type)].boss) then
+                return ev.type
+            end
+            i = i + 1
+        end
+    end
+    return "king"
+end
 function drawBossWarn(self)
     local w = bossWarnT(_G)
     if w < 0 then
@@ -46047,7 +46063,7 @@ function drawBossWarn(self)
             do
                 local al = (0.32 - k * 0.05) * a * (0.45 + 0.55 * bl)
                 if al <= 0 then
-                    goto __continue2992
+                    goto __continue2996
                 end
                 ctx.fillStyle = ("rgba(255,30,20," .. __TS__NumberToFixed(al, 3)) .. ")"
                 local d = k * 7
@@ -46056,7 +46072,7 @@ function drawBossWarn(self)
                 ctx:fillRect(d, 0, 7, H)
                 ctx:fillRect(W - d - 7, 0, 7, H)
             end
-            ::__continue2992::
+            ::__continue2996::
             k = k + 1
         end
     end
@@ -46126,7 +46142,7 @@ function drawBossWarn(self)
     ctx.globalAlpha = a
     txt(
         _G,
-        ENEMY.king.name .. " 正在逼近",
+        tostring(ENEMY[__IX(bossWarnType(_G))].name) .. " 正在逼近",
         W / 2,
         cy + 24,
         "#ffd0a0",
@@ -47134,7 +47150,7 @@ function draw(self)
                         laneY(_G, i) + 10,
                         tu.lvl
                     )
-                    goto __continue3074
+                    goto __continue3078
                 end
                 if __LT(
                     turCount(_G),
@@ -47189,7 +47205,7 @@ function draw(self)
                     )
                 end
             end
-            ::__continue3074::
+            ::__continue3078::
             i = i + 1
         end
     end
@@ -47309,7 +47325,7 @@ function draw(self)
             do
                 local arr = DB[k + 1]
                 if #arr == 0 then
-                    goto __continue3105
+                    goto __continue3109
                 end
                 do
                     local n = 0
@@ -47327,7 +47343,7 @@ function draw(self)
                                     o.c.width / Z,
                                     o.c.height / Z
                                 )
-                                goto __continue3108
+                                goto __continue3112
                             end
                             local ____drawEnt_870 = drawEnt
                             local ____G_869 = _G
@@ -47386,13 +47402,13 @@ function draw(self)
                                 )
                             end
                         end
-                        ::__continue3108::
+                        ::__continue3112::
                         n = n + 1
                     end
                 end
                 DB[k + 1] = {}
             end
-            ::__continue3105::
+            ::__continue3109::
             k = k + 1
         end
     end
@@ -47541,7 +47557,7 @@ function draw(self)
     for ____, e in __TS__Iterator(G.enemies) do
         do
             if not __T(e.fly) then
-                goto __continue3131
+                goto __continue3135
             end
             P(
                 _G,
@@ -47553,12 +47569,12 @@ function draw(self)
             )
             drawEnt(_G, e, -27 * SC)
         end
-        ::__continue3131::
+        ::__continue3135::
     end
     for ____, p in __TS__Iterator(G.proj) do
         do
             if __GT(p.delay, 0) then
-                goto __continue3134
+                goto __continue3138
             end
             local ____jo_874 = p.a
             if not __T(____jo_874) then
@@ -47630,12 +47646,12 @@ function draw(self)
                 )
             end
         end
-        ::__continue3134::
+        ::__continue3138::
     end
     for ____, a in __TS__Iterator(G.ep) do
         do
             if __LT(a.k, 0) then
-                goto __continue3139
+                goto __continue3143
             end
             local z = __T(a.big) and 1.5 or 1
             P(
@@ -47671,7 +47687,7 @@ function draw(self)
                 1
             )
         end
-        ::__continue3139::
+        ::__continue3143::
     end
     for ____, g in __TS__Iterator(G.fx) do
         if g.k == "trail" then
@@ -47701,7 +47717,7 @@ function draw(self)
     for ____, s in __TS__Iterator(G.shells) do
         do
             if __LT(s.k, 0) or s.px == nil then
-                goto __continue3145
+                goto __continue3149
             end
             local dx = s.x - s.sx
             local dy = s.y - s.sy
@@ -47776,7 +47792,7 @@ function draw(self)
                 1
             )
         end
-        ::__continue3145::
+        ::__continue3149::
     end
     for ____, r in __TS__Iterator(G.rk) do
         local ____jo_877 = r.a
@@ -47949,7 +47965,7 @@ function draw(self)
     for ____, q in __TS__Iterator(G.parts) do
         do
             if __T(q.fire) then
-                goto __continue3156
+                goto __continue3160
             end
             gpuMaybe(_G)
             local ____temp_881
@@ -47981,7 +47997,7 @@ function draw(self)
                 )
             end
         end
-        ::__continue3156::
+        ::__continue3160::
     end
     for ____, g in __TS__Iterator(G.rings) do
         local k = 1 - g.life / g.max
