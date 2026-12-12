@@ -2131,7 +2131,7 @@ const adGoldLeft=()=>G&&(G.adGold||0)<AD_GOLD_MAX;
 // TapTap：直接调用引擎的 sdk:ShowRewardVideoAd（不依赖 main.lua 里的 PF_showRewardedAd，避免平台层的超时提示）
 const hasSdk=()=>{try{return typeof sdk!=='undefined'&&!!sdk&&!!sdk.ShowRewardVideoAd;}catch(e){return false;}};
 const adSdkMode=()=>PF_adMode()==='sdk'||hasSdk();
-const AD_GRACE=15;   // SDK 先报失败后，再等多少秒看广告会不会晚到（有的设备先回调失败、过一会儿又把广告弹出来）
+const AD_GRACE=30;   // SDK 先报失败后，再等多少秒看广告会不会晚到（有的设备先回调失败、过一会儿又把广告弹出来）
 function showAd(place,cb){if(AD)return;
   // 接入真实广告时：先立刻显示「广告加载中」遮罩（让玩家知道点击生效了），隔两帧再调用 SDK，
   // 这样即使 SDK 拉取广告需要几秒、甚至卡住主线程，画面也不会像死机。
@@ -2141,15 +2141,18 @@ function showAd(place,cb){if(AD)return;
 function adResult(a,ok,msg){
   if(a.paid)return;
   if(ok){a.paid=true;adPreload();
+    a.rewardGranted=true;/* GameGrowth 埋点据此记录领奖 */
     if(AD===a){finishAd(true);return;}
     // 遮罩已关（等太久判定为不可用）后广告才播完：仍在原来的界面就照常发奖励
     const same=a.ps==='play'?(G===a.g&&G&&!G.over):(GUI.screen===a.sc);
-    if(same){sfx('coin',.8);a.cb();}return;}
+    if(same){sfx('coin',.8);a.cb();}else a.rewardGranted=false;return;}
   if(AD!==a)return;
   if(msg==='embed manual close'){finishAd(false);toast('需要完整观看广告才能获得奖励');adPreload();return;}
   if(msg==='unsupported platform'&&PF_adMode()!=='sdk'){AD=null;AD={place:a.place,t:0,cb:a.cb,ps:a.ps,sc:a.sc};show('ad');return;}
   // 其他失败：先不关遮罩，继续等一会儿，广告晚到也能领到奖励
   if(a.failT<0)a.failT=a.t;
+  // GameGrowth 在广告还没加载好时会先回 request_rejected，随后广告加载完仍会自动播放：保持「广告加载中」界面等它
+  if(msg==='request_rejected')return;
   if(a.pf){finishAd(false);toast('广告暂时不可用，请稍后再试');}}
 function adCall(){const a=AD;a.called=true;
   // 兼容两种回调写法：cb(nil, ok)（Lua 平台层约定）和 cb(ok)；sdk 的回调参数是 {success, msg}
@@ -2167,7 +2170,7 @@ function drawAdWaitUI(dt){
   if(AD.failT>=0&&AD.t-AD.failT>=AD_GRACE){finishAd(false);toast('广告暂时不可用，请稍后再试');return;}
   uRect('rgba(0,0,0,.6)',0,0,W,H);uHit('dim',0,0,W,H,null);const c=uCard(420,150);let y=c.y+46;
   const dots='.'.repeat(1+(Math.floor(AD.t*2)%3));uText('广告加载中'+dots,c.x+c.w/2,y,UC.ink,22,'center');y+=40;
-  uText(AD.failT>=0?'网络较慢，正在继续加载，请稍候':'加载完成后会自动播放',c.x+c.w/2,y,UC.muted,14,'center');}
+  uText(AD.failT>=0?'广告还在准备，加载完成后会自动播放':'加载完成后会自动播放',c.x+c.w/2,y,UC.muted,14,'center');}
 function finishAd(ok){const a=AD;AD=null;if(!a)return;
   if(a.ps==='play'){hideAll();state='play';}else{state=a.ps;show(a.sc);}
   if(ok){sfx('coin',.8);a.cb();}}
@@ -2250,7 +2253,7 @@ function doSignFix(){if(!signMissed())return;showAd('signfix',()=>{const m=signM
   toast(m>1?`补签成功：+${r} 天赋点，还漏 ${m-1} 天`:`补签成功：+${r} 天赋点，连续签到已接上`);});}
 function doSign(){if(!signAvail())return;const r=signRew();SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.c=signStreak()+1;SAVE.sign.n++;SAVE.sign.last=todayKey();persist();sfx('coin',.9);sfx('ach',.6);toast(`签到成功：获得天赋点 <b>${r}</b> 点`);}
 function newGame(){const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest','sign'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
-function toast(html){GUI.toastQ.push(html);}
+function toast(html){/* 广告加载界面还在时，不显示外部 SDK 抢先弹出的「暂不可用」 */if(AD&&AD.sdk&&String(html).indexOf('暂不可用')>=0)return;GUI.toastQ.push(html);}
 function tickToast(dt){
   if(GUI.toastT>0){GUI.toastT-=dt;if(GUI.toastT<=0)GUI.toastCur=null;}
   if(GUI.toastQ.length&&GUI.toastT<=0){GUI.toastCur=GUI.toastQ.shift();GUI.toastT=2.6;}
