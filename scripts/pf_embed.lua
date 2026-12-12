@@ -1,8 +1,10 @@
 -- pf_embed.lua — 从 scripts/lb_sounds.lua 里的内嵌数据加载音效。
 -- TapTap 工程只自动同步 scripts/ 的 Lua，资源文件要手动上传；工程里缺某个 ogg 时用这里的数据兜底。
--- 依次尝试两种方式（不同引擎版本的 Lua 绑定可能不同），都会在日志里打印结果，方便在真机上确认：
---   1) 写进内存缓冲 VectorBuffer，再用 Sound:LoadOggVorbis 解码
---   2) 写到用户存档目录下的文件，再从资源缓存 / Sound:Load 读取
+-- 依次尝试几种方式（不同引擎版本的 Lua 绑定可能不同），结果打印在日志里，也显示在设置界面的音效诊断里：
+--   load  内存缓冲 VectorBuffer + Sound:Load（Resource 的通用加载接口）
+--   ogg   内存缓冲 + Sound:LoadOggVorbis
+--   file  写到用户目录（相对路径）再读回 + Sound:Load
+--   cache 写文件后用资源缓存 GetResource 加载
 local M = {}
 local DATA = nil
 local method = nil -- 记住第一次成功的方式，后面直接用
@@ -34,34 +36,66 @@ local function decode(s)
 end
 M._decode = decode
 
-local function viaBuffer(bytes, n)
+local function newSound()
+  local ok, snd = pcall(function() return Sound() end)
+  if ok and snd then return snd end
+  return Sound:new()
+end
+
+local function toBuffer(bytes, n)
   local buf = VectorBuffer()
   for i = 1, n do buf:WriteUByte(bytes[i]) end
   buf:Seek(0)
-  local snd = Sound()
-  if snd:LoadOggVorbis(buf) then return snd end
-  return nil
+  return buf
 end
 
-local embDir = nil
-local function viaFile(name, bytes, n)
-  if not embDir then
-    embDir = fileSystem:GetAppPreferencesDir("LastBulwark", "LastBulwark") .. "lbsounds_emb/"
-    fileSystem:CreateDir(embDir)
-  end
-  local path = embDir .. name .. ".ogg"
+-- 方式 1：内存缓冲 + Resource:Load(Deserializer)（引擎文档里 Resource 公开的接口）
+local function viaLoad(name, bytes, n)
+  local snd = newSound()
+  if snd:Load(toBuffer(bytes, n)) then return snd end
+  error("Sound:Load(VectorBuffer) 返回 false")
+end
+-- 方式 2：内存缓冲 + Sound:LoadOggVorbis
+local function viaOgg(name, bytes, n)
+  local snd = newSound()
+  if snd:LoadOggVorbis(toBuffer(bytes, n)) then return snd end
+  error("LoadOggVorbis 返回 false")
+end
+-- 方式 3：写到用户目录（相对路径，引擎自动隔离），再读回来 Load
+local relDirMade = false
+local function writeRel(name, bytes, n)
+  if not relDirMade then relDirMade = true; pcall(function() fileSystem:CreateDir("lbsnd") end) end
+  local path = "lbsnd/" .. name .. ".ogg"
   local f = File(path, FILE_WRITE)
+  if not f:IsOpen() then error("无法写文件 " .. path) end
   for i = 1, n do f:WriteUByte(bytes[i]) end
   f:Close()
+  return path
+end
+local function viaFile(name, bytes, n)
+  local path = writeRel(name, bytes, n)
+  local f = File(path, FILE_READ)
+  if not f:IsOpen() then error("无法读回 " .. path) end
+  local snd = newSound()
+  local ok = snd:Load(f)
+  f:Close()
+  if ok then return snd end
+  error("Sound:Load(File) 返回 false")
+end
+-- 方式 4：写文件后用资源缓存加载
+local function viaCache(name, bytes, n)
+  local path = writeRel(name, bytes, n)
   local snd = cache:GetResource("Sound", path)
   if snd then return snd end
-  local s2 = Sound()
-  local f2 = File(path, FILE_READ)
-  local ok = s2:Load(f2)
-  f2:Close()
-  if ok then return s2 end
-  return nil
+  local abs = fileSystem:GetProgramDir() .. path
+  snd = cache:GetResource("Sound", abs)
+  if snd then return snd end
+  error("GetResource 找不到 " .. path)
 end
+
+local METHODS = { "load", "ogg", "file", "cache" }
+local FN = { load = viaLoad, ogg = viaOgg, file = viaFile, cache = viaCache }
+local errs = {}
 
 function M.sound(name, log)
   log = log or print
@@ -70,18 +104,18 @@ function M.sound(name, log)
   local b = d and d[name]
   if not b then return nil end
   local bytes, n = decode(b)
-  local tries = method and { method } or { "buffer", "file" }
+  local tries = method and { method } or METHODS
   for _, m in ipairs(tries) do
-    local ok, snd = pcall(function()
-      if m == "buffer" then return viaBuffer(bytes, n) end
-      return viaFile(name, bytes, n)
-    end)
+    local ok, snd = pcall(FN[m], name, bytes, n)
     if ok and snd then
       if not method then log("[Embed] 内嵌音效可用，方式: " .. m) end
       method = m
       return snd
     end
-    if not method then log("[Embed] 方式 " .. m .. " 不可用: " .. tostring(snd)) end
+    local e = tostring(snd):gsub("^.-:%d+: ", "")
+    if #e > 60 then e = e:sub(1, 60) .. "…" end
+    errs[#errs + 1] = m .. "：" .. e
+    log("[Embed] 方式 " .. m .. " 失败: " .. tostring(snd))
   end
   if not method then disabled = true; log("[Embed] 内嵌音效在此引擎上不可用，请手动上传 assets/lbsounds/ 的音效") end
   return nil
@@ -91,7 +125,9 @@ end
 function M.status()
   local d = data()
   if not d then return "缺少 lb_sounds.lua" end
-  if disabled then return "引擎不支持内嵌" end
+  if disabled then
+    return "引擎不支持内嵌（" .. table.concat(errs, "；") .. "）"
+  end
   return method and ("可用(" .. method .. ")") or "未用过"
 end
 
