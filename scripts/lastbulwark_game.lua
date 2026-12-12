@@ -10877,7 +10877,7 @@ function drawPauseUI(self)
         uBtn(
             _G,
             "pGiveUp",
-            "结束本局",
+            "结束本局并结算",
             x,
             y,
             w,
@@ -10885,11 +10885,10 @@ function drawPauseUI(self)
             function() return ask(
                 _G,
                 "结束本局",
-                "结束这局无尽模式？主动结束不结算芯片（天赋点、最高纪录和成就照常计算）。",
-                "结束",
+                "结束这局无尽模式，按已撑过的波数和消灭数结算芯片与天赋点，然后进入结算界面？",
+                "结算",
                 function()
                     if not __T(G.over) then
-                        G.quit = true
                         G.fence = 0
                         G.over = true
                         G.won = false

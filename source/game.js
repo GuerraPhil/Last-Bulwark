@@ -2715,7 +2715,7 @@ function drawPauseUI(){
     uBtn('pSlots','存档',x,y,w,40,()=>{slotsFrom='pause';slotsThenHome=false;slotsPick=false;show('slots');},'cy');y+=48;
     uBtn('pRestart','重新开始本局',x,y,w,40,()=>ask('重新开始本局','放弃当前这局无尽模式（不结算），从第 1 波重新开始？','重新开始',()=>startEndless()),'ghost');y+=48;
     uBtn('pHome','保存并返回主菜单',x,y,w,40,()=>pauseSave(true),'ghost');y+=48;
-    uBtn('pGiveUp','结束本局',x,y,w,40,()=>ask('结束本局','结束这局无尽模式？主动结束不结算芯片（天赋点、最高纪录和成就照常计算）。','结束',()=>{if(!G.over){G.quit=true;G.fence=0;G.over=true;G.won=false;finish();}}),'ghost');return;}
+    uBtn('pGiveUp','结束本局并结算',x,y,w,40,()=>ask('结束本局','结束这局无尽模式，按已撑过的波数和消灭数结算芯片与天赋点，然后进入结算界面？','结算',()=>{if(!G.over){G.fence=0;G.over=true;G.won=false;finish();}}),'ghost');return;}
   uBtn('pSave','保存游戏',x,y,w,40,()=>pauseSave(false),'alt');y+=48;
   uBtn('pSlots','存档',x,y,w,40,()=>{slotsFrom='pause';slotsThenHome=false;slotsPick=false;show('slots');},'cy');y+=48;
   uBtn('pRestart','重开本夜',x,y,w,40,()=>startLevel(G.L),'ghost');y+=48;
