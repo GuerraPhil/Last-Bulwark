@@ -1507,7 +1507,7 @@ function steer(o,dx,dy,sp,dt){
 const halt=o=>{o.vx=0;o.vy=0;};
 function startLevel(L,keep,endless){
   ENDLESS=!!endless;if(ENDLESS)EBUF={};
-  if(!keep){SAVE.battle=null;persist();}
+  if(!keep){if(!endless)SAVE.battle=null;else if(endless!=='tut')SAVE.ebattle=null;persist();}/* 战役和无尽各有一份进行中的战斗存档，互不覆盖 */
   if(!DIFF[SAVE.diff])SAVE.diff='normal';const RD=endless==='tut'?'normal':endless?endDiff():(keep&&SAVE.battle&&SAVE.battle.diff||SAVE.diff),dfc=DIFF[RD];
   const fenceMax=Math.round((100+50*T('fence'))*dfc.fence*(1+.15*B('fence'))*(1+.015*GT('g_fence'))),camp=ENDLESS?null:SAVE.camp;
   const mkB=s=>s&&UNIT[s.type]&&unlocked(s.type)?{type:s.type,lvl:clamp(s.lvl|0,1,HUT_MAX),timer:UNIT[s.type].every*.7,pulse:.3}:null;
@@ -2102,7 +2102,7 @@ function finish(){
     resultInfo=G.won?{title:'天亮了',tut:true,text:'尸潮退回了沙暴里。老鬼拍了拍你的肩：“守备长，第七避难所交给你了。” 教学完成！'+(first?'奖励 10 枚芯片。':'')+'正式游戏里：营房最高合并到 5 级，3 阶兵会随机释放专属技能；每守住一夜可以挑选一项增益；芯片用来在避难所升级，通关获得的天赋点永久有效。还可以试试没有终点的无尽模式。'}
       :{title:'壁垒被攻破了',tut:true,text:'老鬼把你从废墟里拽了出来：“没事，墙塌了还能再砌。再来一次！”'};show('result');return;}
   if(G.endless){endStat();state='result';const w=G.wave-1,dd=DF(),earned=Math.round((Math.floor(G.kills/4)+w*2)*dd.rew*(1+.08*T('salvage'))),tpg=Math.floor(w/END_TP);
-    SAVE.seeds+=earned;stAdd('chips',earned);if(tpg)SAVE.tp=(SAVE.tp||0)+tpg;if(!SAVE.endBest)SAVE.endBest={};const best=w>endBest(G.diff);if(best)SAVE.endBest[G.diff]=w;SAVE.battle=null;checkAch();persist();
+    SAVE.seeds+=earned;stAdd('chips',earned);if(tpg)SAVE.tp=(SAVE.tp||0)+tpg;if(!SAVE.endBest)SAVE.endBest={};const best=w>endBest(G.diff);if(best)SAVE.endBest[G.diff]=w;SAVE.ebattle=null;checkAch();persist();
     resultInfo={title:`无尽模式 · 撑过 ${w} 波`,endless:true,text:`${dd.name}难度，消灭敌人 ${G.kills} 个，回收芯片 ${earned} 枚`+(tpg?`，获得天赋点 ${tpg} 点`:'')+`。${best?'刷新了最高纪录！':`最高纪录：${endBest(G.diff)} 波。`}每撑过 ${END_TP} 波可得 1 个天赋点。`,next:1,nextLabel:'再来一局'};
     ENDLESS=false;show('result');return;}
   state='result'; const L=G.L,ML=maxLv(), earned=Math.round((Math.floor(G.kills/4)+(G.won?3+L:0))*DF().rew*(1+.08*T('salvage'))),final=G.won&&L>=ML;
@@ -2571,7 +2571,12 @@ function drawEndSelUI(){
   uPara(d.desc.split('。').slice(1).join('。'),c.x+100,y+12,c.w-200,UC.ink,14,20,'center');
   uPara('每 5 波出现 Boss，越往后越多；每撑过 3 波挑选一项本局增益。避难所升级和天赋生效，战役的营房、炮塔和增益不带入。失守后按撑过的波数结算芯片，每 15 波另得 1 个天赋点。',c.x+56,y+62,c.w-112,UC.muted,13,19,'center');
   y+=166;const b1=200,b2=140,gap=12,tx=c.x+c.w/2-(b1+b2+gap)/2;
-  uBtn('esGo',`开始 · ${d.name}`,tx,y,b1,40,startEndless);uBtn('esBack','返回',tx+b1+gap,y,b2,40,()=>show('menu'),'ghost');
+  const eb=SAVE.ebattle;
+  if(eb){const bw=196,g2=10,x0=c.x+c.w/2-(bw*2+b2+g2*2)/2;
+    uBtn('esResume',`继续 · 第 ${eb.wave} 波（${(DIFF[eb.diff]||d).name}）`,x0,y,bw,40,resumeEndless,'',16);
+    uBtn('esGo',`新开一局 · ${d.name}`,x0+bw+g2,y,bw,40,()=>ask('新开一局','新开一局会丢弃保存的无尽进度（第 '+eb.wave+' 波，不结算）。确定吗？','新开一局',startEndless),'alt',16);
+    uBtn('esBack','返回',x0+(bw+g2)*2,y,b2,40,()=>show('menu'),'ghost');}
+  else{uBtn('esGo',`开始 · ${d.name}`,tx,y,b1,40,startEndless);uBtn('esBack','返回',tx+b1+gap,y,b2,40,()=>show('menu'),'ghost');}
 }
 function drawResultUI(){
   uDim();const R=resultInfo||{title:'',text:'',next:1,nextLabel:'再战一次'};const nl=uWrap(R.text,16,540).length;const c=uCard(620,170+nl*24);let y=c.y+40;
@@ -2699,13 +2704,18 @@ function drawSettingsUI(){
   uBtn('bSetBack','返回',c.x+c.w/2-60,y+6,120,40,()=>{show(setFrom==='pause'?'pause':'menu');setFrom='menu';});
 }
 function drawPauseUI(){
-  const spec=G.endless||G.tut;uDim();const c=uCard(360,spec?306:398);let y=c.y+34;uTitle('暂停',c,y);y+=28;
+  uDim();const c=uCard(360,G.tut?306:G.endless?446:398);let y=c.y+34;uTitle('暂停',c,y);y+=28;
   uText(G.tut?'新手教学':G.endless?`无尽模式 · 第 ${G.wave} 波 · 已消灭 ${G.kills} 个`:`第 ${G.L} 夜 · 已消灭 ${G.kills} 个敌人`,c.x+c.w/2,y,UC.muted,14,'center');y+=18;
   const x=c.x+24,w=c.w-48;
   uBtn('pResume','继续战斗',x,y,w,40,()=>{hideAll();state='play';});y+=48;
   uBtn('pSet','设置',x,y,w,40,()=>{setFrom='pause';show('settings');},'cy');y+=48;
-  if(spec){uBtn('pRestart',G.tut?'重新开始教学':'重新开始本局',x,y,w,40,()=>{if(G.tut)startTutorial();else startEndless();},'ghost');y+=48;
-    uBtn('pHome',G.tut?'退出教学':'放弃本局并返回主菜单',x,y,w,40,()=>{if(G.endless&&!G.over){G.fence=0;G.over=true;G.won=false;finish();}else goMenu();},'ghost');return;}
+  if(G.tut){uBtn('pRestart','重新开始教学',x,y,w,40,()=>startTutorial(),'ghost');y+=48;
+    uBtn('pHome','退出教学',x,y,w,40,()=>goMenu(),'ghost');return;}
+  if(G.endless){uBtn('pSave','保存游戏',x,y,w,40,()=>pauseSave(false),'alt');y+=48;
+    uBtn('pSlots','存档',x,y,w,40,()=>{slotsFrom='pause';slotsThenHome=false;slotsPick=false;show('slots');},'cy');y+=48;
+    uBtn('pRestart','重新开始本局',x,y,w,40,()=>ask('重新开始本局','放弃当前这局无尽模式（不结算），从第 1 波重新开始？','重新开始',()=>startEndless()),'ghost');y+=48;
+    uBtn('pHome','保存并返回主菜单',x,y,w,40,()=>pauseSave(true),'ghost');y+=48;
+    uBtn('pGiveUp','结束本局并结算',x,y,w,40,()=>ask('结束本局','按已撑过的波数结算芯片和天赋点，结束这局无尽模式？','结算',()=>{if(!G.over){G.fence=0;G.over=true;G.won=false;finish();}}),'ghost');return;}
   uBtn('pSave','保存游戏',x,y,w,40,()=>pauseSave(false),'alt');y+=48;
   uBtn('pSlots','存档',x,y,w,40,()=>{slotsFrom='pause';slotsThenHome=false;slotsPick=false;show('slots');},'cy');y+=48;
   uBtn('pRestart','重开本夜',x,y,w,40,()=>startLevel(G.L),'ghost');y+=48;
@@ -2719,7 +2729,10 @@ const readSlot=n=>{const s=PF_storeGet(slotKey(n));if(!s)return null;try{return 
 const CUR_KEY=KEY+'-curslot';
 const curSlot=()=>{const v=parseInt(PF_storeGet(CUR_KEY)||'0',10);return v>=1&&v<=SLOTN?v:0;};
 const setCurSlot=n=>{if(n)PF_storeSet(CUR_KEY,String(n));else PF_storeRemove(CUR_KEY);};
-function writeSlot(n){if(slotsFrom==='pause'||(G&&!G.over&&state!=='menu'))saveBattle();PF_storeSet(slotKey(n),JSON.stringify({save:SAVE,time:PF_time()}));setCurSlot(n);}
+const inBattle=()=>!!G&&!G.over&&!G.tut&&(state==='paused'||state==='play'||state==='adpause');
+function writeSlot(n){const ib=inBattle();if(ib)saveBattle();PF_storeSet(slotKey(n),JSON.stringify({save:SAVE,time:PF_time(),mode:ib&&G.endless?'endless':'camp'}));setCurSlot(n);}
+function loadSlot(n){const sl=readSlot(n);if(!sl)return;const o=sl.save;SAVE=Object.assign(DEF(),o);SAVE.achC=o.achC||Object.assign({},o.ach||{});SAVE.opt=Object.assign(DEF().opt,o.opt||{});if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}persist();setCurSlot(n);toast(`已读取存档 ${n}`);
+  if(sl.mode==='endless'&&SAVE.ebattle)resumeEndless();else if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;startLevel(SAVE.maxL);}}
 function pauseSave(home){if(!saveBattle()){toast('当前模式不能保存战斗进度');return;}const n=curSlot();
   if(n){writeSlot(n);toast(`已保存到存档 ${n}`);if(home)goMenu();return;}
   slotsFrom='pause';slotsThenHome=home;slotsPick=true;show('slots');}
@@ -2730,14 +2743,14 @@ function drawSlotsUI(){
   for(let n0=1;n0<=SLOTN;n0++){const n=n0;const sl=readSlot(n),sv=sl&&sl.save,rh=86;
     uFrame(x,y,w,rh,UC.dark,sl?UC.leaf:UC.edge);uFrame(x+10,y+28,30,30,sl?UC.leaf:'#262d34');uText(`${n}`,x+25,y+43,sl?'#0b0e12':UC.dim,18,'center');
     uText(`存档 ${n}${curSlot()===n?'（当前）':''}`,x+52,y+20,curSlot()===n?UC.leaf:UC.ink,16);
-    if(sv){uText(`最远第 ${sv.maxL} 夜 · 芯片 ${sv.seeds} · 成就 ${Object.keys(sv.ach||{}).length}/${ACH.length}${sv.battle?` · 含进行中的第 ${sv.battle.L} 夜`:''}`,x+52,y+44,UC.muted,12);
+    if(sv){uText(`最远第 ${sv.maxL} 夜 · 芯片 ${sv.seeds} · 成就 ${Object.keys(sv.ach||{}).length}/${ACH.length}${sv.battle?` · 含进行中的第 ${sv.battle.L} 夜`:''}${sv.ebattle?` · 含无尽第 ${sv.ebattle.wave} 波`:''}`,x+52,y+44,UC.muted,12);
       uText(`保存于 ${PF_fmtTime(sl.time)}`,x+52,y+62,UC.muted,12);}
     else uText('空',x+52,y+44,UC.muted,12);
     const bx=x+w-96;
     const save=()=>{const go=()=>{const pick=slotsPick;writeSlot(n);slotsPick=false;toast(`已保存到存档 ${n}`);if(slotsThenHome){slotsThenHome=false;goMenu();}else if(pick)show('pause');};
       if(sl)ask('覆盖存档',`覆盖存档 ${n}？`,'覆盖',go);else go();};
     if(sl){uBtn('s'+n,'保存',bx,y+5,84,24,save,'',14);
-      uBtn('l'+n,'读取',bx,y+31,84,24,()=>ask('读取存档',`读取存档 ${n}？当前进度会被替换。`,'读取',()=>{const o=sl.save;SAVE=Object.assign(DEF(),o);SAVE.achC=o.achC||Object.assign({},o.ach||{});SAVE.opt=Object.assign(DEF().opt,o.opt||{});if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}persist();setCurSlot(n);toast(`已读取存档 ${n}`);if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;startLevel(SAVE.maxL);}}),'alt',14);
+      uBtn('l'+n,'读取',bx,y+31,84,24,()=>ask('读取存档',`读取存档 ${n}？当前进度会被替换。`,'读取',()=>loadSlot(n)),'alt',14);
       uBtn('x'+n,'删除',bx,y+57,84,24,()=>ask('删除存档',`删除存档 ${n}？`,'删除',()=>{PF_storeRemove(slotKey(n));if(curSlot()===n)setCurSlot(0);}),'ghost',14);}
     else uBtn('s'+n,'保存',bx,y+30,84,26,save,'',14);
     y+=rh+8;}
@@ -2792,8 +2805,13 @@ function snapshot(){const strip=o=>{const c={};for(const k in o){const v=o[k];if
   return{L:G.L,diff:G.diff,t:G.t,events:G.events,evI:G.evI,gold:G.gold,fence:G.fence,fenceMax:G.fenceMax,total:G.total,kills:G.kills,slow:G.slow,cdP:G.cdP,cdS:G.cdS,cdA:G.cdA,speed:G.speed,
     bought:Object.assign({},G.bought),grid:G.grid.map(r=>r.map(h=>h?{type:h.type,lvl:h.lvl,timer:h.timer,tm:h.tm}:null)),tur:G.tur.map(t=>t?{k:t.k,lvl:t.lvl}:null),
     units:G.units.map(strip),enemies:G.enemies.map(strip)};}
-function saveBattle(){if(!G||G.over||G.endless||G.tut)return false;SAVE.battle=snapshot();persist();return true;}
-function resumeBattle(){const b=SAVE.battle;if(!b)return;startLevel(b.L,true);
+function saveBattle(){if(!G||G.over||G.tut)return false;const s=snapshot();s.adGold=G.adGold||0;
+  if(G.endless){s.endless=true;s.wave=G.wave;s.ebuf=Object.assign({},EBUF);s.stW=G.stW||0;SAVE.ebattle=s;}else SAVE.battle=s;persist();return true;}
+/* 继续上次保存的无尽模式：按保存时的难度重建，再还原波数、本局增益和战场 */
+function resumeEndless(){const b=SAVE.ebattle;if(!b)return;if(DIFF[b.diff])SAVE.endDiff=b.diff;startLevel(1,true,true);applySnap(b);
+  EBUF=Object.assign({},b.ebuf||{});G.wave=b.wave||1;G.L=G.wave;G.stW=b.stW||0;}
+function resumeBattle(){const b=SAVE.battle;if(!b)return;startLevel(b.L,true);applySnap(b);}
+function applySnap(b){G.adGold=b.adGold||0;
   Object.assign(G,{t:b.t,events:b.events,evI:b.evI,gold:b.gold,fence:b.fence,fenceMax:b.fenceMax,total:b.total,kills:b.kills,slow:b.slow,cdP:b.cdP,cdS:b.cdS,cdA:b.cdA||0,speed:b.speed,banter:0,bought:Object.assign({},b.bought)});
   G.grid=b.grid.map(r=>r.map(h=>h?{type:h.type,lvl:h.lvl,timer:h.timer||0,tm:h.tm,pulse:0}:null));G.tur=b.tur.map(t=>t?newTur(t.k,t.lvl):null);
   G.units=b.units.map(u=>Object.assign(u,{tgt:null,pend:null,rt:0}));G.enemies=b.enemies.map(e=>Object.assign(e,{tgt:null,pend:null,rt:0}));}
