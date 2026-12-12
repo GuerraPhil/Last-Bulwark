@@ -1335,6 +1335,17 @@ const ACH=[
   {id:'boss30',name:'弑巨者',desc:'累计击败 100 只 Boss',goal:100,stat:'bossKills',rew:2},
   {id:'notur',name:'血肉长城',desc:'第 8 夜及以后，全程不用炮塔守住一夜',goal:1,stat:'noTur',rew:2},
   {id:'eboss',name:'屠巨者',desc:'无尽模式累计击败 50 只 Boss',goal:50,stat:'endBoss',rew:2},
+  // —— 高难成就 ——
+  {id:'k100k',name:'末日清算',desc:'累计消灭 100000 个敌人',goal:100000,stat:'kills',rew:4},
+  {id:'e100',name:'无尽长夜',desc:'无尽模式撑过 100 波',goal:100,stat:'endWave',rew:5},
+  {id:'eh30',name:'炼狱守望',desc:'噩梦难度的无尽模式撑过 30 波',goal:30,stat:'endWaveHell',rew:5},
+  {id:'ekill5k',name:'绞肉机',desc:'一局无尽模式消灭 5000 个敌人',goal:5000,stat:'endKillRun',rew:4},
+  {id:'army300',name:'千军万马',desc:'战场上同时有 300 名我军',goal:300,stat:'armyMax',rew:4},
+  {id:'strike25',name:'一炮清场',desc:'一发迫击炮消灭 25 个敌人',goal:25,stat:'strikeMax',rew:4},
+  {id:'air60',name:'烈焰长廊',desc:'一次地毯轰炸消灭 60 个敌人',goal:60,stat:'airMax',rew:4},
+  {id:'boss300',name:'巨人坟场',desc:'累计击败 300 只 Boss',goal:300,stat:'bossKills',rew:4},
+  {id:'hut5x12',name:'钢铁要塞',desc:'12 个地基同时建满 5 级营房',goal:12,stat:'hut5Max',rew:5},
+  {id:'hellp',name:'炼狱无痕',desc:'噩梦难度第 15 夜及以后，壁垒满耐久守住一夜',goal:1,stat:'perfectHell',rew:5},
 ];
 
 // ====== 关卡生成 ======
@@ -1736,7 +1747,7 @@ function update(dt){
   {const md=.006*T('medic');if(md>0)for(const u of G.units)if(!u.dead&&u.mhp&&u.hp<u.mhp)u.hp=Math.min(u.mhp,u.hp+u.mhp*md*dt);}
   G.statT-=dt;
   if(G.statT<=0){G.statT=.5;const huts=G.grid.flat().filter(x=>!!x),tus=G.tur.filter(x=>!!x);
-    stMax('armyMax',G.units.length);stMax('hutMax',huts.length);if(huts.some(b=>b.lvl>=3))stMax('hut3',1);
+    stMax('armyMax',G.units.length);stMax('hutMax',huts.length);if(huts.some(b=>b.lvl>=3))stMax('hut3',1);stMax('hut5Max',huts.filter(b=>b.lvl>=5).length);
     stMax('turMax',tus.length);if(tus.length)G.turEver=true;stMax('turKinds',(()=>{const o={};for(const t of tus)o[t.k]=1;return Object.keys(o).length;})());if(tus.some(t=>t.lvl>=3))stMax('tur3',1);checkAch();}
   if(!G.over){
     if(G.fence<=0){fenceLost();}
@@ -1948,7 +1959,7 @@ function updPools(dt){for(const p of G.pools){p.life-=dt;p.tk=(p.tk||0)-dt;
 // —— 死亡动画 ——
 const DSTYLE={miner:'flat',hazmat:'zfall',toxic:'kneel',ogre:'boss',chick:'fall',goose:'fall',rabbit:'fall',cow:'wreck',rat:'zfall',runner:'zfall',spitter:'zfall',crawler:'flat',beetle:'pop',crow:'crow',brute:'kneel',king:'boss'};
 const DDUR={fall:1.15,wreck:1.7,zfall:1.35,flat:1,pop:1.1,crow:1.3,kneel:1.7,boss:3};
-function addDying(o){{const k=o.kind;if(o.boss)sfx('boss_die',1,.5);else if(k==='crow')sfx('crow_die',.6,.08);else if(k==='beetle')sfx('pop',.7,.1);else if(k==='cow'){}else if(o.tier!==undefined)sfx('hdie',.5,.12);else sfx(Math.random()<.5?'zdie1':'zdie2',.5,.1);}
+function addDying(o){{const k=o.kind;if(o.boss)sfx('boss_die',1,.5);else if(k==='crow')sfx('crow_die',.6,.08);else if(k==='beetle')sfx('pop',.7,.1);else if(k==='cow'){}else if(o.tier!==undefined)sfx('hdie',.5,.12);else sfx('zdie1',.5,.1);}
   if(G.dying.length>200)G.dying.shift();
   const SP=SPR[o.sk||o.kind],f=frameOf(o),st=DSTYLE[o.kind]||'fall';
   const g={c:f.c,w:f.w,gr:f.g,x:o.x,y:o.y,gy:o.y,flip:o.face<0,face:o.face,ax:SP.ax,ay:SP.ay,sc:(SP.sc||1)*(o.mut?1:1),t:0,dur:DDUR[st],st,kind:o.kind,mut:!!o.mut,fly:o.fly,ev:0,seed:Math.random()};
@@ -2097,7 +2108,7 @@ function finish(){
   state='result'; const L=G.L,ML=maxLv(), earned=Math.round((Math.floor(G.kills/4)+(G.won?3+L:0))*DF().rew*(1+.08*T('salvage'))),final=G.won&&L>=ML;
   SAVE.seeds+=earned; stAdd('chips',earned); if(G.won&&L>=SAVE.maxL&&L<ML)SAVE.maxL=L+1;
   const tpGain=final?tpClear(G.diff):0;if(tpGain)SAVE.tp=(SAVE.tp||0)+tpGain;if(final){if(!SAVE.clr)SAVE.clr={};SAVE.clr[G.diff]=(SAVE.clr[G.diff]||0)+1;}
-  if(G.won){stMax('maxWin',L);if(L>=3&&G.fence>=G.fenceMax)stMax('perfect',1);if(L>=10&&G.fence>=G.fenceMax)stMax('perfect10',1);if(G.diff==='hell')stMax('winHell',L);if(L>=8&&!G.turEver&&turCount()===0)stMax('noTur',1);
+  if(G.won){stMax('maxWin',L);if(L>=3&&G.fence>=G.fenceMax)stMax('perfect',1);if(L>=10&&G.fence>=G.fenceMax)stMax('perfect10',1);if(G.diff==='hell'&&L>=15&&G.fence>=G.fenceMax)stMax('perfectHell',1);if(G.diff==='hell')stMax('winHell',L);if(L>=8&&!G.turEver&&turCount()===0)stMax('noTur',1);
     SAVE.camp={grid:G.grid.map(row=>row.map(b=>b?{type:b.type,lvl:b.lvl}:null)),bought:Object.assign({},G.bought),tur:G.tur.map(t=>t?{k:t.k,l:t.lvl}:0)};}
   SAVE.battle=null;checkAch(); persist();
   const next=G.won&&!final?L+1:L;
@@ -2247,7 +2258,7 @@ const GUI={screen:null,hits:[],press:null,scrollY:0,scrollMax:0,view:null,toastQ
 const OVS=['menu','select','shop','result','buff','gtal','endsel','ad','codex','ach','help','settings','pause','slots'];
 let pickL=1,backTo='menu',resultInfo=null;
 function hideAll(){GUI.screen=null;GUI.press=null;}
-function show(id){GUI.screen=id;GUI.scrollY=0;GUI.press=null;GUI.codexFi=0;GUI.pcw=0;GUI.pch=0;}
+function show(id){/* 每次打开避难所升级 / 图鉴都从第一栏开始 */if(id!==GUI.screen){if(id==='shop')shopCat=CATS[0][0];if(id==='codex')codexTab=CTABS[0][0];}GUI.screen=id;GUI.scrollY=0;GUI.press=null;GUI.codexFi=0;GUI.pcw=0;GUI.pch=0;}
 function goMenu(){state='menu';ENDLESS=false;TUTP=false;G=null;drag=null;show('menu');}
 const hasProg=()=>!!(SAVE.battle||SAVE.camp||SAVE.maxL>1||SAVE.seeds>0||Object.keys(SAVE.tal).some(k=>SAVE.tal[k]>0));
 // ---- 每日签到：每天一次；连续签到第 1 天领 1 点天赋点，之后每天多 1 点，7 天一轮（第 8 天又从 1 点开始）。
