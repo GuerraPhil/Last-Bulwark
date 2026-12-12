@@ -2281,7 +2281,7 @@ function doSignFix(){if(!signMissed())return;showAd('signfix',()=>{const m=signM
   SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.c=(SAVE.sign.c||0)+1;SAVE.sign.n++;SAVE.sign.last=dayKey(PF_time()-(g-1)*864e5);persist();
   toast(m>1?`补签成功：+${r} 天赋点，还漏 ${m-1} 天`:`补签成功：+${r} 天赋点，连续签到已接上`);});}
 function doSign(){if(!signAvail())return;const r=signRew();SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.c=signStreak()+1;SAVE.sign.n++;SAVE.sign.last=todayKey();persist();sfx('coin',.9);sfx('ach',.6);toast(`签到成功：获得天赋点 <b>${r}</b> 点`);}
-function newGame(){const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest','sign'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
+function newGame(){setCurSlot(0);/* 新一轮不沿用旧存档位，第一次保存时让玩家重新选，避免悄悄覆盖旧档 */const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest','sign'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
 function toast(html){/* 外部广告 SDK 会抢先弹「广告暂不可用」，随后广告照样加载播放，这条提示会误导玩家，一律不显示（游戏自己的提示用的是「暂时不可用」） */if(String(html).indexOf('广告暂不可用')>=0){console.log('[AdUI] hid toast: '+html);return;}GUI.toastQ.push(html);}
 function tickToast(dt){
   if(GUI.toastT>0){GUI.toastT-=dt;if(GUI.toastT<=0)GUI.toastCur=null;}
@@ -2453,7 +2453,7 @@ function drawMenuUI(){
   if(pr){const bt=SAVE.battle;uBtn('mResume',bt?`继续战斗 · 第 ${bt.L} 夜`:`继续征程 · 最远第 ${SAVE.maxL} 夜`,bx,y,440,44,()=>{if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;show('select');}},'',22);y+=50;}
   uBtn('mStart','开始游戏',bx,y,440,44,()=>{const go=()=>{newGame();show('select');};if(hasProg())ask('开始新游戏','开始新游戏会把一切重置：营房、炮塔、芯片、避难所升级、已解锁的夜晚和未完成的战斗都会清空（成就、图鉴、天赋和存档槽里的存档保留）。','重新开始',go);else go();},'',22);y+=50;
   uBtn('mEndless','无尽模式',bx,y,215,44,()=>show('endsel'),'cy',20);uBtn('mTut',SAVE.tutDone?'新手教学':'新手教学（推荐）',bx+225,y,215,44,startTutorial,'cy',20);y+=50;
-  const grid=[['mGtal',`天赋${SAVE.tp?'（'+SAVE.tp+' 点）':''}`,'alt',()=>{backTo='menu';show('gtal');}],['mCodex','图鉴','cy',()=>show('codex')],['mAch',achUnclaimed().length?`成就（${achUnclaimed().length} 个待领取）`:'成就',achUnclaimed().length?'alt':'cy',()=>show('ach')],['mSlots','存档','ghost',()=>{slotsFrom='menu';show('slots');}],
+  const grid=[['mGtal',`天赋${SAVE.tp?'（'+SAVE.tp+' 点）':''}`,'alt',()=>{backTo='menu';show('gtal');}],['mCodex','图鉴','cy',()=>show('codex')],['mAch',achUnclaimed().length?`成就（${achUnclaimed().length} 个待领取）`:'成就',achUnclaimed().length?'alt':'cy',()=>show('ach')],['mSlots','存档','ghost',()=>{slotsFrom='menu';slotsThenHome=false;slotsPick=false;show('slots');}],
     ['mHelp','玩法说明','ghost',()=>show('help')],['mSet','设置','ghost',()=>{setFrom='menu';show('settings');}]];
   grid.forEach(([k,l,cl,fn],i)=>uBtn(k,l,bx+(i%2)*(bw+10),y+Math.floor(i/2)*42,bw,36,fn,cl,17));
   y+=134;const done=ACH.filter(achOk).length;
@@ -2695,7 +2695,7 @@ function drawSettingsUI(){
   row('音效','oSfx',SAVE.opt.sfx!==false?'开':'关',()=>{SAVE.opt.sfx=SAVE.opt.sfx===false;persist();});
   row('屏幕震动','oShake',SAVE.opt.shake?'开':'关',()=>{SAVE.opt.shake=!SAVE.opt.shake;persist();});
   row('开局默认两倍速','oFast',SAVE.opt.fast?'开':'关',()=>{SAVE.opt.fast=!SAVE.opt.fast;persist();});
-  if(setFrom!=='pause')row('清空全部进度','oReset','清空',()=>ask('清空进度','清空所有芯片、升级、天赋、营房、成就、图鉴、签到记录和 3 个存档槽？会同步清空云端存档，此操作无法撤销。','清空',()=>{const opt=SAVE.opt;SAVE=DEF();SAVE.opt=opt;persist();for(let n=1;n<=3;n++)PF_storeRemove(slotKey(n));pickL=1;toast('进度已清空，现在和新玩家第一次进入一样');}),'ghost');
+  if(setFrom!=='pause')row('清空全部进度','oReset','清空',()=>ask('清空进度','清空所有芯片、升级、天赋、营房、成就、图鉴、签到记录和 3 个存档槽？会同步清空云端存档，此操作无法撤销。','清空',()=>{const opt=SAVE.opt;SAVE=DEF();SAVE.opt=opt;persist();for(let n=1;n<=3;n++)PF_storeRemove(slotKey(n));setCurSlot(0);pickL=1;toast('进度已清空，现在和新玩家第一次进入一样');}),'ghost');
   uBtn('bSetBack','返回',c.x+c.w/2-60,y+6,120,40,()=>{show(setFrom==='pause'?'pause':'menu');setFrom='menu';});
 }
 function drawPauseUI(){
@@ -2706,34 +2706,42 @@ function drawPauseUI(){
   uBtn('pSet','设置',x,y,w,40,()=>{setFrom='pause';show('settings');},'cy');y+=48;
   if(spec){uBtn('pRestart',G.tut?'重新开始教学':'重新开始本局',x,y,w,40,()=>{if(G.tut)startTutorial();else startEndless();},'ghost');y+=48;
     uBtn('pHome',G.tut?'退出教学':'放弃本局并返回主菜单',x,y,w,40,()=>{if(G.endless&&!G.over){G.fence=0;G.over=true;G.won=false;finish();}else goMenu();},'ghost');return;}
-  uBtn('pSave','保存游戏',x,y,w,40,()=>{if(saveBattle())toast('战斗进度已保存，可在主菜单「继续战斗」');},'alt');y+=48;
-  uBtn('pSlots','存档',x,y,w,40,()=>{slotsFrom='pause';show('slots');},'cy');y+=48;
+  uBtn('pSave','保存游戏',x,y,w,40,()=>pauseSave(false),'alt');y+=48;
+  uBtn('pSlots','存档',x,y,w,40,()=>{slotsFrom='pause';slotsThenHome=false;slotsPick=false;show('slots');},'cy');y+=48;
   uBtn('pRestart','重开本夜',x,y,w,40,()=>startLevel(G.L),'ghost');y+=48;
-  uBtn('pHome','保存并返回主菜单',x,y,w,40,()=>{saveBattle();goMenu();},'ghost');
+  uBtn('pHome','保存并返回主菜单',x,y,w,40,()=>pauseSave(true),'ghost');
 }
 // ---- 保存游戏 / 存档
 const SLOTN=3,slotKey=n=>KEY+'-slot'+n;
-let slotsFrom='menu';
+let slotsFrom='menu',slotsThenHome=false,slotsPick=false;
 const readSlot=n=>{const s=PF_storeGet(slotKey(n));if(!s)return null;try{return JSON.parse(s);}catch(e){return null;}};
+/* 当前存档位：上一次保存到或读取的存档位。暂停菜单的「保存游戏」「保存并返回主菜单」直接写进这个存档位；还没有时先让玩家选一个 */
+const CUR_KEY=KEY+'-curslot';
+const curSlot=()=>{const v=parseInt(PF_storeGet(CUR_KEY)||'0',10);return v>=1&&v<=SLOTN?v:0;};
+const setCurSlot=n=>{if(n)PF_storeSet(CUR_KEY,String(n));else PF_storeRemove(CUR_KEY);};
+function writeSlot(n){if(slotsFrom==='pause'||(G&&!G.over&&state!=='menu'))saveBattle();PF_storeSet(slotKey(n),JSON.stringify({save:SAVE,time:PF_time()}));setCurSlot(n);}
+function pauseSave(home){if(!saveBattle()){toast('当前模式不能保存战斗进度');return;}const n=curSlot();
+  if(n){writeSlot(n);toast(`已保存到存档 ${n}`);if(home)goMenu();return;}
+  slotsFrom='pause';slotsThenHome=home;slotsPick=true;show('slots');}
 function drawSlotsUI(){
   uDim();const c=uCard(820,440);let y=c.y+34;uTitle('存档',c,y);y+=28;
-  uText(slotsFrom==='pause'?'保存会把当前这一夜的战斗进度一起写进存档；读取存档会结束当前战斗。':'把当前进度保存到存档位，或读取以前的存档。共 3 个存档位，互不影响。',c.x+c.w/2,y,UC.muted,14,'center');y+=20;
+  uText(slotsPick?'选择一个存档位保存当前进度，之后点「保存游戏」会直接存到这里。':slotsFrom==='pause'?'保存会把当前这一夜的战斗进度一起写进存档；读取存档会结束当前战斗。':'把当前进度保存到存档位，或读取以前的存档。共 3 个存档位，互不影响。',c.x+c.w/2,y,UC.muted,14,'center');y+=20;
   const x=c.x+30,w=c.w-60;
   for(let n0=1;n0<=SLOTN;n0++){const n=n0;const sl=readSlot(n),sv=sl&&sl.save,rh=86;
     uFrame(x,y,w,rh,UC.dark,sl?UC.leaf:UC.edge);uFrame(x+10,y+28,30,30,sl?UC.leaf:'#262d34');uText(`${n}`,x+25,y+43,sl?'#0b0e12':UC.dim,18,'center');
-    uText(`存档 ${n}`,x+52,y+20,UC.ink,16);
+    uText(`存档 ${n}${curSlot()===n?'（当前）':''}`,x+52,y+20,curSlot()===n?UC.leaf:UC.ink,16);
     if(sv){uText(`最远第 ${sv.maxL} 夜 · 芯片 ${sv.seeds} · 成就 ${Object.keys(sv.ach||{}).length}/${ACH.length}${sv.battle?` · 含进行中的第 ${sv.battle.L} 夜`:''}`,x+52,y+44,UC.muted,12);
       uText(`保存于 ${PF_fmtTime(sl.time)}`,x+52,y+62,UC.muted,12);}
     else uText('空',x+52,y+44,UC.muted,12);
     const bx=x+w-96;
-    const save=()=>{const go=()=>{if(slotsFrom==='pause')saveBattle();PF_storeSet(slotKey(n),JSON.stringify({save:SAVE,time:PF_time()}));toast(`已保存到存档 ${n}`);};
+    const save=()=>{const go=()=>{const pick=slotsPick;writeSlot(n);slotsPick=false;toast(`已保存到存档 ${n}`);if(slotsThenHome){slotsThenHome=false;goMenu();}else if(pick)show('pause');};
       if(sl)ask('覆盖存档',`覆盖存档 ${n}？`,'覆盖',go);else go();};
     if(sl){uBtn('s'+n,'保存',bx,y+5,84,24,save,'',14);
-      uBtn('l'+n,'读取',bx,y+31,84,24,()=>ask('读取存档',`读取存档 ${n}？当前进度会被替换。`,'读取',()=>{const o=sl.save;SAVE=Object.assign(DEF(),o);SAVE.achC=o.achC||Object.assign({},o.ach||{});SAVE.opt=Object.assign(DEF().opt,o.opt||{});if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}persist();toast(`已读取存档 ${n}`);if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;startLevel(SAVE.maxL);}}),'alt',14);
-      uBtn('x'+n,'删除',bx,y+57,84,24,()=>ask('删除存档',`删除存档 ${n}？`,'删除',()=>{PF_storeRemove(slotKey(n));}),'ghost',14);}
+      uBtn('l'+n,'读取',bx,y+31,84,24,()=>ask('读取存档',`读取存档 ${n}？当前进度会被替换。`,'读取',()=>{const o=sl.save;SAVE=Object.assign(DEF(),o);SAVE.achC=o.achC||Object.assign({},o.ach||{});SAVE.opt=Object.assign(DEF().opt,o.opt||{});if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}persist();setCurSlot(n);toast(`已读取存档 ${n}`);if(SAVE.battle)resumeBattle();else{pickL=SAVE.maxL;startLevel(SAVE.maxL);}}),'alt',14);
+      uBtn('x'+n,'删除',bx,y+57,84,24,()=>ask('删除存档',`删除存档 ${n}？`,'删除',()=>{PF_storeRemove(slotKey(n));if(curSlot()===n)setCurSlot(0);}),'ghost',14);}
     else uBtn('s'+n,'保存',bx,y+30,84,26,save,'',14);
     y+=rh+8;}
-  uBtn('bSlotBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show(slotsFrom==='pause'?'pause':'menu'));
+  uBtn('bSlotBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>{slotsThenHome=false;slotsPick=false;show(slotsFrom==='pause'?'pause':'menu');});
 }
 function drawAskUI(){
   const a=GUI.ask;uRect('rgba(5,6,10,.76)',0,0,W,H);GUI.hits=[];uHit('dim',0,0,W,H,null);
