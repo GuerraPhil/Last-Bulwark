@@ -87,6 +87,7 @@ local function getSnd(name)
     if not s then local ok, e = pcall(Embed.sound, name, log); s = (ok and e) or false; if s then sndSrc[name] = "内嵌新版" end end
     if not s and SND_FALLBACK[name] then s = getSnd(SND_FALLBACK[name]) or false; if s then sndSrc[name] = "退回 " .. SND_FALLBACK[name] .. "（" .. tostring(sndSrc[SND_FALLBACK[name]]) .. "）" end end
     if not s then sndSrc[name] = "找不到" end
+    log("[Snd] " .. name .. " <- " .. tostring(sndSrc[name]))
     sndCache[name] = s
   end
   return s or nil
@@ -95,8 +96,7 @@ end
 PF_MAIN_V = 4
 function PF_sndInfo(name)
   pcall(audioInit); pcall(getSnd, name)
-  local okS, st = pcall(Embed.status)
-  return "平台层 v" .. PF_MAIN_V .. " · 内嵌：" .. tostring(okS and st or "出错") .. " · " .. name .. "：" .. tostring(sndSrc[name] or "未加载")
+  return "平台层 v" .. PF_MAIN_V .. " · " .. name .. "：" .. tostring(sndSrc[name] or "未加载")
 end
 function PF_sfx(name, vol)
   pcall(function()

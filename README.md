@@ -20,7 +20,7 @@
 ### 音效自动同步（scripts/sfx/）
 构建时把 `assets/lbsounds/*.ogg` 复制一份到 `scripts/sfx/`。`scripts/` 也是引擎的资源根目录，游戏优先读取 `sfx/xxx.ogg`，读不到再用 `assets/lbsounds/`。
 - 只要 TapTap 同步 `scripts/` 时带上这些 ogg，改音效就不用手动上传。
-- 设置界面的「试听 Boss 警报」下方有诊断：`siren2：scripts/sfx（最新）` 表示生效；`工程文件` / `退回 siren` 表示 sfx 没同步过去。
+- 日志里 `[Snd] xxx <- scripts/sfx（最新）` 表示该音效来自 scripts/sfx；`工程文件` / `退回 …` 表示 sfx 没同步过去。
 - 之前的内嵌方案（base64 写进 Lua）已停用：TapTap 引擎无法从内存或用户目录加载音效。
 - 字体（`assets/lbfonts/`）没有内嵌，仍需手动上传。
 
