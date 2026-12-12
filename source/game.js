@@ -2108,7 +2108,7 @@ function finish(){
   state='result'; const L=G.L,ML=maxLv(), earned=Math.round((Math.floor(G.kills/4)+(G.won?3+L:0))*DF().rew*(1+.08*T('salvage'))),final=G.won&&L>=ML;
   SAVE.seeds+=earned; stAdd('chips',earned); if(G.won&&L>=SAVE.maxL&&L<ML)SAVE.maxL=L+1;
   const tpGain=final?tpClear(G.diff):0;if(tpGain)SAVE.tp=(SAVE.tp||0)+tpGain;if(final){if(!SAVE.clr)SAVE.clr={};SAVE.clr[G.diff]=(SAVE.clr[G.diff]||0)+1;}
-  if(G.won){stMax('maxWin',L);SAVE.adGoldPass=(SAVE.adGoldPass||0)+1;if(L>=3&&G.fence>=G.fenceMax)stMax('perfect',1);if(L>=10&&G.fence>=G.fenceMax)stMax('perfect10',1);if(G.diff==='hell'&&L>=15&&G.fence>=G.fenceMax)stMax('perfectHell',1);if(G.diff==='hell')stMax('winHell',L);if(L>=8&&!G.turEver&&turCount()===0)stMax('noTur',1);
+  if(G.won){stMax('maxWin',L);SAVE.adGoldPass=Math.max(SAVE.adGoldPass||0,L);/* 守住的最远一夜 = 已守住的夜数，重打前面的夜不增加 */if(L>=3&&G.fence>=G.fenceMax)stMax('perfect',1);if(L>=10&&G.fence>=G.fenceMax)stMax('perfect10',1);if(G.diff==='hell'&&L>=15&&G.fence>=G.fenceMax)stMax('perfectHell',1);if(G.diff==='hell')stMax('winHell',L);if(L>=8&&!G.turEver&&turCount()===0)stMax('noTur',1);
     SAVE.camp={grid:G.grid.map(row=>row.map(b=>b?{type:b.type,lvl:b.lvl}:null)),bought:Object.assign({},G.bought),tur:G.tur.map(t=>t?{k:t.k,l:t.lvl}:0)};}
   SAVE.battle=null;checkAch(); persist();
   const next=G.won&&!final?L+1:L;
@@ -2144,9 +2144,10 @@ let AD=null;
 /* 看广告领金币：每夜最多 3 次；第 1 次 100，之后每次比上一次多 20%（取整到 10）；累计次数存在存档里，跨夜继续累加（开始新游戏时清零） */
 const AD_GOLD_MAX=3;   // 每夜看广告领金币的次数上限
 const AD_GOLD_BASE=100,AD_GOLD_GROW=1.2;
-/* 另外每守住一夜，可领取的金币再多 50（不看广告也会涨）；这部分只是加在总数上，不参与 ×1.2 */
+/* 另外每守住一夜（战役：本轮第一次守住的夜才算，重打不加；无尽：本局每撑过一波），可领取的金币再多 50（不看广告也会涨）；这部分只是加在总数上，不参与 ×1.2 */
 const AD_GOLD_PASS=50;
-const adGold=cost=>Math.round(AD_GOLD_BASE*Math.pow(AD_GOLD_GROW,SAVE.adGoldN||0)/10)*10+AD_GOLD_PASS*(SAVE.adGoldPass||0);
+const adGold=cost=>Math.round(AD_GOLD_BASE*Math.pow(AD_GOLD_GROW,SAVE.adGoldN||0)/10)*10+AD_GOLD_PASS*adGoldPassN();
+function adGoldPassN(){return G&&G.endless?Math.max(0,(G.wave||1)-1):(SAVE.adGoldPass||0);}
 const adGoldLeft=()=>!!G&&!G.tut&&(G.adGold||0)<AD_GOLD_MAX;
 // TapTap：直接调用引擎的 sdk:ShowRewardVideoAd（不依赖 main.lua 里的 PF_showRewardedAd，避免平台层的超时提示）
 const hasSdk=()=>{try{return typeof sdk!=='undefined'&&!!sdk&&!!sdk.ShowRewardVideoAd;}catch(e){return false;}};
@@ -2675,7 +2676,7 @@ function drawAchUI(){
   if(un.length){uBtn('bAchAll',`全部领取（+${un.reduce((s,a)=>s+a.rew,0)} 天赋点）`,c.x+c.w/2-200,c.y+c.h-54,260,40,()=>achClaim(achUnclaimed()),'alt',17);uBtn('bAchBack','返回',c.x+c.w/2+80,c.y+c.h-54,120,40,()=>show('menu'));}
   else uBtn('bAchBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
-const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 15 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['广告奖励：','建造营房或炮塔时，可以在确认窗或炮塔菜单里看广告领取金币：每夜最多 3 次，第 1 次 100，之后每次多 20%，跨夜继续累加；每守住一夜，可领金额再多 50；每夜结算的三选一增益，看广告可以三项全部拿走；避难所升级界面每打完一关可以看广告领一次芯片。'],['建造营房：','在底栏选好营房种类，点一块空地基会弹出确认窗，显示造价和出兵速度，点「确认建造」才会建造。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 5 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。合并到 2、3 级不花金币；4 级营房（合并时付 480 金币）出的兵属性 +50%，5 级（付 840 金币）再加出兵速度 +50%。'],['炮塔升级：','点炮塔可升级，最高 5 级。4 级射程 +50%，5 级攻击 +50%，造型保持 3 级的样子，靠右上角的金星区分。'],
+const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 15 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['广告奖励：','建造营房或炮塔时，可以在确认窗或炮塔菜单里看广告领取金币：每夜最多 3 次，第 1 次 100，之后每次多 20%，跨夜继续累加；战役每守住新的一夜（无尽模式每撑过一波），可领金额再多 50；每夜结算的三选一增益，看广告可以三项全部拿走；避难所升级界面每打完一关可以看广告领一次芯片。'],['建造营房：','在底栏选好营房种类，点一块空地基会弹出确认窗，显示造价和出兵速度，点「确认建造」才会建造。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 5 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。合并到 2、3 级不花金币；4 级营房（合并时付 480 金币）出的兵属性 +50%，5 级（付 840 金币）再加出兵速度 +50%。'],['炮塔升级：','点炮塔可升级，最高 5 级。4 级射程 +50%，5 级攻击 +50%，造型保持 3 级的样子，靠右上角的金星区分。'],
   ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）。'],
   ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 5 级）或拆除。'],
   ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤；地毯轰炸选一条航线，轰炸机投下整排炸弹并留下火海。需先在避难所升级里解锁。'],
