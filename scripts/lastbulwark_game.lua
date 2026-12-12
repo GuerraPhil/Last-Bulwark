@@ -4133,6 +4133,8 @@ function restartRun(self)
     SAVE.camp = NULL
     SAVE.battle = NULL
     SAVE.buffs = {}
+    SAVE.chipAd = {n = 0, t = -1}
+    SAVE.adGoldN = 0
     persist(_G)
     pickL = 1
     startLevel(_G, 1)
@@ -5195,9 +5197,7 @@ function newGame(self)
         "tp",
         "gtal",
         "endBest",
-        "sign",
-        "nightN",
-        "chipAd"
+        "sign"
     }) do
         k[f] = SAVE[f]
     end

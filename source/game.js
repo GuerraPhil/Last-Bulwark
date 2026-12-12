@@ -2118,8 +2118,8 @@ function finish(){
   if(G.won&&!final){buffOpts=rollBuffs();if(buffOpts.length){show('buff');return;}}
   show('result');
 }
-// 通关后重新开始：清空关卡进度、营房炮塔和本轮增益（保留芯片、避难所升级、成就）
-function restartRun(){SAVE.maxL=1;SAVE.camp=null;SAVE.battle=null;SAVE.buffs={};persist();pickL=1;startLevel(1);}
+// 通关后重新开始：清空关卡进度、营房炮塔、本轮增益和看广告奖励的递增档位（保留芯片、避难所升级、成就）
+function restartRun(){SAVE.maxL=1;SAVE.camp=null;SAVE.battle=null;SAVE.buffs={};/* 看广告领芯片/金币的递增档位也从头开始 */SAVE.chipAd={n:0,t:-1};SAVE.adGoldN=0;persist();pickL=1;startLevel(1);}
 // ====== 过关三选一增益 ======
 const BUFFS=[
   {id:'hp',name:'钢铁意志',desc:'全军生命 +12%',max:5,col:'#8ef04a'},
@@ -2193,7 +2193,7 @@ function drawAdWaitUI(dt){
 function finishAd(ok){const a=AD;AD=null;if(!a)return;
   if(a.ps==='play'){hideAll();state='play';}else{state=a.ps;show(a.sc);}
   if(ok){sfx('coin',.8);a.cb();}}
-// 避难所升级：看广告领芯片。每关一次；第 n 次领 10×n 枚，100 枚封顶（次数累计，不随新游戏清零）
+// 避难所升级：看广告领芯片。每关一次；第 n 次领 10×n 枚，100 枚封顶（次数累计，开始新游戏时清零，和芯片一起重来）
 const CHIP_AD_STEP=10,CHIP_AD_MAX=100;
 const chipAdSt=()=>{if(!SAVE.chipAd||typeof SAVE.chipAd!=='object')SAVE.chipAd={n:0,t:-1};return SAVE.chipAd;};
 const chipAdAmt=()=>Math.min(CHIP_AD_MAX,CHIP_AD_STEP*(chipAdSt().n+1));
@@ -2278,7 +2278,7 @@ function doSignFix(){if(!signMissed())return;showAd('signfix',()=>{const m=signM
   SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.c=(SAVE.sign.c||0)+1;SAVE.sign.n++;SAVE.sign.last=dayKey(PF_time()-(g-1)*864e5);persist();
   toast(m>1?`补签成功：+${r} 天赋点，还漏 ${m-1} 天`:`补签成功：+${r} 天赋点，连续签到已接上`);});}
 function doSign(){if(!signAvail())return;const r=signRew();SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.c=signStreak()+1;SAVE.sign.n++;SAVE.sign.last=todayKey();persist();sfx('coin',.9);sfx('ach',.6);toast(`签到成功：获得天赋点 <b>${r}</b> 点`);}
-function newGame(){const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest','sign','nightN','chipAd'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
+function newGame(){const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest','sign'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
 function toast(html){/* 外部广告 SDK 会抢先弹「广告暂不可用」，随后广告照样加载播放，这条提示会误导玩家，一律不显示（游戏自己的提示用的是「暂时不可用」） */if(String(html).indexOf('广告暂不可用')>=0){console.log('[AdUI] hid toast: '+html);return;}GUI.toastQ.push(html);}
 function tickToast(dt){
   if(GUI.toastT>0){GUI.toastT-=dt;if(GUI.toastT<=0)GUI.toastCur=null;}
