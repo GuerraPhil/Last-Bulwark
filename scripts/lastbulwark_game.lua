@@ -3919,7 +3919,8 @@ function finish(self)
         state = "result"
         local w = G.wave - 1
         local dd = DF(_G)
-        local earned = math.floor((math.floor(G.kills / 4) + w * 2) * dd.rew * (1 + 0.08 * T(_G, "salvage")) + 0.5)
+        local quit = not not __T(G.quit)
+        local earned = __T(quit) and 0 or math.floor((math.floor(G.kills / 4) + w * 2) * dd.rew * (1 + 0.08 * T(_G, "salvage")) + 0.5)
         local tpg = math.floor(w / END_TP)
         SAVE.seeds = SAVE.seeds + earned
         stAdd(_G, "chips", earned)
@@ -3945,7 +3946,7 @@ function finish(self)
         checkAch(_G)
         persist(_G)
         local ____temp_431 = ("无尽模式 · 撑过 " .. tostring(w)) .. " 波"
-        local ____temp_430 = ((((tostring(dd.name) .. "难度，消灭敌人 ") .. tostring(G.kills)) .. " 个，回收芯片 ") .. tostring(earned)) .. " 枚"
+        local ____temp_430 = ((((tostring(dd.name) .. "难度，消灭敌人 ") .. tostring(G.kills)) .. " 个，") .. (__T(quit) and "主动结束本局，不结算芯片" or ("回收芯片 " .. tostring(earned)) .. " 枚")) .. ""
         local ____tpg_429
         if __T(tpg) then
             ____tpg_429 = ("，获得天赋点 " .. tostring(tpg)) .. " 点"
@@ -10876,7 +10877,7 @@ function drawPauseUI(self)
         uBtn(
             _G,
             "pGiveUp",
-            "结束本局并结算",
+            "结束本局",
             x,
             y,
             w,
@@ -10884,10 +10885,11 @@ function drawPauseUI(self)
             function() return ask(
                 _G,
                 "结束本局",
-                "按已撑过的波数结算芯片和天赋点，结束这局无尽模式？",
-                "结算",
+                "结束这局无尽模式？主动结束不结算芯片（天赋点、最高纪录和成就照常计算）。",
+                "结束",
                 function()
                     if not __T(G.over) then
+                        G.quit = true
                         G.fence = 0
                         G.over = true
                         G.won = false

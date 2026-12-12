@@ -2101,9 +2101,9 @@ function finish(){
   if(G.tut){state='result';TUTP=false;ENDLESS=false;const first=G.won&&!SAVE.tutDone;if(first){SAVE.tutDone=1;SAVE.seeds+=10;}persist();
     resultInfo=G.won?{title:'天亮了',tut:true,text:'尸潮退回了沙暴里。老鬼拍了拍你的肩：“守备长，第七避难所交给你了。” 教学完成！'+(first?'奖励 10 枚芯片。':'')+'正式游戏里：营房最高合并到 5 级，3 阶兵会随机释放专属技能；每守住一夜可以挑选一项增益；芯片用来在避难所升级，通关获得的天赋点永久有效。还可以试试没有终点的无尽模式。'}
       :{title:'壁垒被攻破了',tut:true,text:'老鬼把你从废墟里拽了出来：“没事，墙塌了还能再砌。再来一次！”'};show('result');return;}
-  if(G.endless){endStat();state='result';const w=G.wave-1,dd=DF(),earned=Math.round((Math.floor(G.kills/4)+w*2)*dd.rew*(1+.08*T('salvage'))),tpg=Math.floor(w/END_TP);
+  if(G.endless){endStat();state='result';const w=G.wave-1,dd=DF(),quit=!!G.quit,earned=quit?0:Math.round((Math.floor(G.kills/4)+w*2)*dd.rew*(1+.08*T('salvage'))),tpg=Math.floor(w/END_TP);/* 主动结束本局：不结算芯片 */
     SAVE.seeds+=earned;stAdd('chips',earned);if(tpg)SAVE.tp=(SAVE.tp||0)+tpg;if(!SAVE.endBest)SAVE.endBest={};const best=w>endBest(G.diff);if(best)SAVE.endBest[G.diff]=w;SAVE.ebattle=null;checkAch();persist();
-    resultInfo={title:`无尽模式 · 撑过 ${w} 波`,endless:true,text:`${dd.name}难度，消灭敌人 ${G.kills} 个，回收芯片 ${earned} 枚`+(tpg?`，获得天赋点 ${tpg} 点`:'')+`。${best?'刷新了最高纪录！':`最高纪录：${endBest(G.diff)} 波。`}每撑过 ${END_TP} 波可得 1 个天赋点。`,next:1,nextLabel:'再来一局'};
+    resultInfo={title:`无尽模式 · 撑过 ${w} 波`,endless:true,text:`${dd.name}难度，消灭敌人 ${G.kills} 个，`+(quit?'主动结束本局，不结算芯片':`回收芯片 ${earned} 枚`)+``+(tpg?`，获得天赋点 ${tpg} 点`:'')+`。${best?'刷新了最高纪录！':`最高纪录：${endBest(G.diff)} 波。`}每撑过 ${END_TP} 波可得 1 个天赋点。`,next:1,nextLabel:'再来一局'};
     ENDLESS=false;show('result');return;}
   state='result'; const L=G.L,ML=maxLv(), earned=Math.round((Math.floor(G.kills/4)+(G.won?3+L:0))*DF().rew*(1+.08*T('salvage'))),final=G.won&&L>=ML;
   SAVE.seeds+=earned; stAdd('chips',earned); if(G.won&&L>=SAVE.maxL&&L<ML)SAVE.maxL=L+1;
@@ -2715,7 +2715,7 @@ function drawPauseUI(){
     uBtn('pSlots','存档',x,y,w,40,()=>{slotsFrom='pause';slotsThenHome=false;slotsPick=false;show('slots');},'cy');y+=48;
     uBtn('pRestart','重新开始本局',x,y,w,40,()=>ask('重新开始本局','放弃当前这局无尽模式（不结算），从第 1 波重新开始？','重新开始',()=>startEndless()),'ghost');y+=48;
     uBtn('pHome','保存并返回主菜单',x,y,w,40,()=>pauseSave(true),'ghost');y+=48;
-    uBtn('pGiveUp','结束本局并结算',x,y,w,40,()=>ask('结束本局','按已撑过的波数结算芯片和天赋点，结束这局无尽模式？','结算',()=>{if(!G.over){G.fence=0;G.over=true;G.won=false;finish();}}),'ghost');return;}
+    uBtn('pGiveUp','结束本局',x,y,w,40,()=>ask('结束本局','结束这局无尽模式？主动结束不结算芯片（天赋点、最高纪录和成就照常计算）。','结束',()=>{if(!G.over){G.quit=true;G.fence=0;G.over=true;G.won=false;finish();}}),'ghost');return;}
   uBtn('pSave','保存游戏',x,y,w,40,()=>pauseSave(false),'alt');y+=48;
   uBtn('pSlots','存档',x,y,w,40,()=>{slotsFrom='pause';slotsThenHome=false;slotsPick=false;show('slots');},'cy');y+=48;
   uBtn('pRestart','重开本夜',x,y,w,40,()=>startLevel(G.L),'ghost');y+=48;
