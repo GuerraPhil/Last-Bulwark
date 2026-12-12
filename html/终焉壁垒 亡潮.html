@@ -2242,12 +2242,11 @@ const BUFFS=[
 let buffOpts=[];
 // ====== 激励视频广告（预留给 TapTap）======
 // 平台接入点：PF_adMode() 返回 'sdk' 时调用 PF_showRewardedAd(位置, 回调(ok))；未接入时走游戏内的测试占位广告。
-const AD_GOLD_MAX=3;   // 每夜看广告领金币的次数上限
 let AD=null;
-/* 看广告领金币：本夜第 1 次 100，之后每次比上一次多 60%（取整到 10），不封顶 */
+/* 看广告领金币：第 1 次 100，之后每次比上一次多 60%（取整到 10），不封顶、次数不限；累计次数存在存档里，跨夜继续累加（开始新游戏时清零） */
 const AD_GOLD_BASE=100,AD_GOLD_GROW=1.6;
-const adGold=cost=>Math.round(AD_GOLD_BASE*Math.pow(AD_GOLD_GROW,(G&&G.adGold)||0)/10)*10;
-const adGoldLeft=()=>G&&!G.tut&&(G.adGold||0)<AD_GOLD_MAX;
+const adGold=cost=>Math.round(AD_GOLD_BASE*Math.pow(AD_GOLD_GROW,SAVE.adGoldN||0)/10)*10;
+const adGoldLeft=()=>!!G&&!G.tut;
 // TapTap：直接调用引擎的 sdk:ShowRewardVideoAd（不依赖 main.lua 里的 PF_showRewardedAd，避免平台层的超时提示）
 const hasSdk=()=>{try{return typeof sdk!=='undefined'&&!!sdk&&!!sdk.ShowRewardVideoAd;}catch(e){return false;}};
 const adSdkMode=()=>PF_adMode()==='sdk'||hasSdk();
@@ -2302,7 +2301,7 @@ const chipAdAmt=()=>Math.min(CHIP_AD_MAX,CHIP_AD_STEP*(chipAdSt().n+1));
 const chipAdAvail=()=>chipAdSt().t!==(SAVE.nightN||0);
 function chipAdReward(){if(!chipAdAvail())return;showAd('chips',()=>{if(!chipAdAvail())return;const st=chipAdSt(),n=chipAdAmt();
   SAVE.seeds+=n;st.n++;st.t=SAVE.nightN||0;persist();checkAch();toast(`获得 <b>${n}</b> 枚芯片`);});}
-function adGoldReward(cost){const n=adGold(cost);showAd('gold',()=>{G.gold+=n;G.adGold=(G.adGold||0)+1;toast(`获得 <b>${n}</b> 金币`);});}
+function adGoldReward(cost){const n=adGold(cost);showAd('gold',()=>{G.gold+=n;G.adGold=(G.adGold||0)+1;SAVE.adGoldN=(SAVE.adGoldN||0)+1;persist();toast(`获得 <b>${n}</b> 金币`);});}
 function drawAdUI(dt){
   if(!AD){hideAll();return;}AD.t+=dt||0;const D=3,done=AD.t>=D;
   uRect('rgba(0,0,0,.85)',0,0,W,H);uHit('dim',0,0,W,H,null);const c=uCard(560,300);let y=c.y+40;
@@ -2775,7 +2774,7 @@ function drawAchUI(){
   if(un.length){uBtn('bAchAll',`全部领取（+${un.reduce((s,a)=>s+a.rew,0)} 天赋点）`,c.x+c.w/2-200,c.y+c.h-54,260,40,()=>achClaim(achUnclaimed()),'alt',17);uBtn('bAchBack','返回',c.x+c.w/2+80,c.y+c.h-54,120,40,()=>show('menu'));}
   else uBtn('bAchBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show('menu'));
 }
-const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 15 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['广告奖励：','建造时金币不够，可以在确认窗或炮塔菜单里看广告领取金币（每夜最多 3 次）；每夜结算的三选一增益，看广告可以三项全部拿走。'],['建造营房：','在底栏选好营房种类，点一块空地基会弹出确认窗，显示造价和出兵速度，点「确认建造」才会建造。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 5 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。合并到 2、3 级不花金币；4 级营房（合并时付 480 金币）出的兵属性 +50%，5 级（付 840 金币）再加出兵速度 +50%。'],['炮塔升级：','点炮塔可升级，最高 5 级。4 级射程 +50%，5 级攻击 +50%，造型保持 3 级的样子，靠右上角的金星区分。'],
+const HELP=[['无尽模式：','主菜单进入，从零开始一波接一波守下去，没有终点。每 5 波出现 Boss，每撑过 3 波挑选一项本局增益；失守后按撑过的波数结算芯片，每 15 波另得 1 个天赋点。'],['建营房：','在底栏选营房类型，点左侧空地基建造。营房会定时派兵出门迎战。'],['广告奖励：','建造营房或炮塔时，可以在确认窗或炮塔菜单里看广告领取金币：第 1 次 100，之后每次多 60%，次数不限；每夜结算的三选一增益，看广告可以三项全部拿走；避难所升级界面每打完一关可以看广告领一次芯片。'],['建造营房：','在底栏选好营房种类，点一块空地基会弹出确认窗，显示造价和出兵速度，点「确认建造」才会建造。'],['合并升级：','把营房拖到同类同级的营房上合并，最高 5 级。升级后原来的低阶兵照常生产、速度更快，同时额外生产更强的高阶兵（较慢）；3 级兵会随机释放专属技能。合并到 2、3 级不花金币；4 级营房（合并时付 480 金币）出的兵属性 +50%，5 级（付 840 金币）再加出兵速度 +50%。'],['炮塔升级：','点炮塔可升级，最高 5 级。4 级射程 +50%，5 级攻击 +50%，造型保持 3 级的样子，靠右上角的金星区分。'],
   ['拆除：','点营房或炮塔查看属性，可在面板里拆除（返还一半造价）。'],
   ['炮塔：','点围墙上的黄黑条纹空位，从机枪塔、火焰塔、电弧塔、火箭塔里选一座，最多 5 座。点已有炮塔查看属性、升级（最高 5 级）或拆除。'],
   ['技能：','迫击炮点战场呼叫炮击，范围爆炸；震爆弹让全场敌人减速受伤；地毯轰炸选一条航线，轰炸机投下整排炸弹并留下火海。需先在避难所升级里解锁。'],
@@ -2901,7 +2900,7 @@ function cellAt(p){
   return null;
 }
 const refundOf=b=>Math.round(UNIT[b.type].cost*(1<<(b.lvl-1))*.5);
-const turAdNeed=()=>{const mx=Math.max(...TKS.map(turCost));return adGoldLeft()?mx:0;};/* 不管金币够不够都给看广告领金币的选项（本夜次数用完后不显示） */
+const turAdNeed=()=>{const mx=Math.max(...TKS.map(turCost));return adGoldLeft()?mx:0;};/* 不管金币够不够都给看广告领金币的选项（教学关除外） */
 function menuRect(i){const h=turAdNeed()?112:82,x=FENCE_X+WALL_W+12,y=clamp(laneY(i)-40,FIELD_T+4,FIELD_B-h-4);return{x,y,w:278,h};}
 const menuAdBtn=m=>({x:m.x+5,y:m.y+82,w:m.w-10,h:25});
 const menuBtn=(m,k)=>({x:m.x+5+k*68,y:m.y+5,w:64,h:72});
@@ -2933,7 +2932,7 @@ function gameDown(p){
   else if(G.sel){G.info=null;G.confirm={r:cell.r,c:cell.c,type:G.sel};sfx('ui_click',.6,.03);}
 }
 // ====== 建造确认窗 ======
-/* 建造确认窗：确认/取消一行；本夜还有广告次数时，下面多一行「看广告领金币」（不管金币够不够） */
+/* 建造确认窗：确认/取消一行；下面固定多一行「看广告领金币」（不管金币够不够，教学关除外） */
 function confRect(){const C=G.confirm,h=adGoldLeft()?132:100;return{x:GX[COLS-1]+CS+10,y:clamp(CY(C.r)+CS/2-50,FIELD_T+4,FIELD_B-h-4),w:250,h};}
 function confBtns(m){const bs=[{id:'ok',x:m.x+12,y:m.y+62,w:108,h:28},{id:'no',x:m.x+m.w-120,y:m.y+62,w:108,h:28}];
   if(adGoldLeft())bs.push({id:'ad',x:m.x+12,y:m.y+97,w:m.w-24,h:26});return bs;}
@@ -2952,8 +2951,8 @@ function drawConfirm(tt){const C=G.confirm;if(!C)return;const m=confRect(),d=UNI
   txt(`建造${d.name}？`,m.x+12,m.y+17,'#e8c040',16);
   ctx.drawImage(ICON.coin,m.x+12,m.y+34,11,11);txt(`${cost} 金币`,m.x+27,m.y+40,ok?'#e6eef0':'#ff5a4a',14);txt(`每 ${(d.every/prodSpd()).toFixed(1)} 秒出 1 个${d.cn}`,m.x+108,m.y+40,'#8a96a0',12);
   for(const b of confBtns(m)){const isOk=b.id==='ok',isAd=b.id==='ad',col=isAd?'#1f5a62':isOk?(ok?'#3a5a2a':'#2a3036'):'#2a323a';
-    P('#05080a',b.x-1,b.y-1,b.w+2,b.h+2);P(col,b.x,b.y,b.w,b.h);P('rgba(255,255,255,.1)',b.x,b.y,b.w,2);txt(isAd?`看广告 +${adGold(cost)} 金币（本夜还剩 ${AD_GOLD_MAX-(G.adGold||0)} 次）`:isOk?'确认建造':'取消',b.x+b.w/2,b.y+b.h/2,isOk&&!ok?'#6a747e':'#e6eef0',isAd?12:14,'center');}
-  if(!ok&&!adGoldLeft())txt('本夜广告次数已用完',m.x+m.w-12,m.y+17,'#6a747e',11,'right');}
+    P('#05080a',b.x-1,b.y-1,b.w+2,b.h+2);P(col,b.x,b.y,b.w,b.h);P('rgba(255,255,255,.1)',b.x,b.y,b.w,2);txt(isAd?`看广告 +${adGold(cost)} 金币`:isOk?'确认建造':'取消',b.x+b.w/2,b.y+b.h/2,isOk&&!ok?'#6a747e':'#e6eef0',isAd?12:14,'center');}
+}
 function gameMove(p){if(drag){drag.x=p.x;drag.y=p.y;if(hyp(p.x-drag.sx,p.y-drag.sy)>8)drag.moved=true;}}
 function gameUp(p){
   if(!drag)return; const f=drag.from,moved=drag.moved; drag=null; if(!G||G.over||state!=='play')return;
@@ -3420,7 +3419,7 @@ function drawTurMenu(i){
     ctx.globalAlpha=aff?1:.45;fitDraw(ctx,TCOMP[k][0],b.x+6,b.y+3,b.w-12,40,1.2);ctx.globalAlpha=1;
     txt(TT[k].name,b.x+b.w/2,b.y+52,aff?'#e6eef0':'#6a747e',12,'center');
     ctx.drawImage(ICON.coin,b.x+b.w/2-15,b.y+58,9,9);txt(`${c}`,b.x+b.w/2-4,b.y+63,aff?'#e8c040':'#ff5a4a',11);});
-  {const need=turAdNeed();if(need){const b=menuAdBtn(m);P('#05080a',b.x-1,b.y-1,b.w+2,b.h+2);P('#1f5a62',b.x,b.y,b.w,b.h);P('rgba(255,255,255,.1)',b.x,b.y,b.w,2);txt(`${G.gold<need?'金币不够？':''}看广告 +${adGold(need)} 金币（本夜还剩 ${AD_GOLD_MAX-(G.adGold||0)} 次）`,b.x+b.w/2,b.y+b.h/2,'#e6eef0',12,'center');}}
+  {const need=turAdNeed();if(need){const b=menuAdBtn(m);P('#05080a',b.x-1,b.y-1,b.w+2,b.h+2);P('#1f5a62',b.x,b.y,b.w,b.h);P('rgba(255,255,255,.1)',b.x,b.y,b.w,2);txt(`${G.gold<need?'金币不够？':''}看广告 +${adGold(need)} 金币`,b.x+b.w/2,b.y+b.h/2,'#e6eef0',12,'center');}}
 }
 // TapTap（NanoVG）每帧的绘制指令都攒在一个缓冲里，最后统一提交；后期战场上几千个单位/特效会把缓冲挤满，
 // 最后画的 UI 就被丢掉（UI 闪烁、消失）。这里在战场中途和画 UI 之前各提交一次，UI 永远拿到一块干净的缓冲。HTML 版没有这个函数，直接跳过。
