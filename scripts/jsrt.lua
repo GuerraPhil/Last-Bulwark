@@ -321,3 +321,6 @@ function JSONmod.parse(self, s)
   return v
 end
 JSON = JSONmod
+
+-- console.log（游戏里的诊断日志，例如 [AdUI]）
+if console == nil then console = { log = function(self, ...) print(...) end } end

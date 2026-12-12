@@ -2138,7 +2138,7 @@ function showAd(place,cb){if(AD)return;
   if(adSdkMode()){AD={place,t:0,cb,ps:state,sc:GUI.screen,g:G,sdk:true,called:false,fr:0,failT:-1,paid:false};if(state==='play')state='adpause';show('adwait');return;}
   AD={place,t:0,cb,ps:state,sc:GUI.screen};if(state==='play')state='adpause';show('ad');}
 // 统一处理 SDK 回调：同一次广告可能先回调失败、再回调成功，也可能回调两次，只发一次奖励
-function adResult(a,ok,msg){
+function adResult(a,ok,msg){console.log('[AdUI] result ok='+ok+' msg='+msg+' t='+(a.t||0).toFixed(1)+' active='+(AD===a));
   if(a.paid)return;
   if(ok){a.paid=true;adPreload();
     a.rewardGranted=true;/* GameGrowth 埋点据此记录领奖 */
@@ -2152,7 +2152,8 @@ function adResult(a,ok,msg){
   // 其他失败：先不关遮罩，继续等一会儿，广告晚到也能领到奖励
   if(a.failT<0)a.failT=a.t;
   // GameGrowth 在广告还没加载好时会先回 request_rejected，随后广告加载完仍会自动播放：保持「广告加载中」界面等它
-  if(msg==='request_rejected')return;
+  // 刚发起 3 秒内就报失败，多半是广告还没加载好（随后仍会自动播放），同样继续等
+  if(msg==='request_rejected'||(a.t<3&&['busy','timeout','sdk_error','duplicate','unsupported platform'].indexOf(msg)<0&&String(msg).indexOf('调用出错')!==0)){console.log('[AdUI] early fail, keep waiting: '+msg);return;}
   if(a.pf){finishAd(false);toast('广告暂时不可用，请稍后再试');}}
 function adCall(){const a=AD;a.called=true;
   // 兼容两种回调写法：cb(nil, ok)（Lua 平台层约定）和 cb(ok)；sdk 的回调参数是 {success, msg}
@@ -2166,7 +2167,7 @@ function adCall(){const a=AD;a.called=true;
 // 预加载下一条广告（平台层提供 PF_preloadRewardedAd 时才调用）
 function adPreload(){if(adSdkMode()&&typeof PF_preloadRewardedAd==='function')PF_preloadRewardedAd();}
 function drawAdWaitUI(dt){
-  if(!AD){hideAll();return;}AD.t+=dt||0;AD.fr++;if(!AD.called&&AD.fr>=2){adCall();if(!AD)return;}
+  if(!AD){hideAll();return;}AD.t+=dt||0;AD.fr++;if(!AD.called&&AD.fr>=2){AD.called=true;/* 在这里置位：外部包装的 adCall 不会替我们置位，否则每帧都会重新请求广告 */adCall();if(!AD)return;}
   if(AD.failT>=0&&AD.t-AD.failT>=AD_GRACE){finishAd(false);toast('广告暂时不可用，请稍后再试');return;}
   uRect('rgba(0,0,0,.6)',0,0,W,H);uHit('dim',0,0,W,H,null);const c=uCard(420,150);let y=c.y+46;
   const dots='.'.repeat(1+(Math.floor(AD.t*2)%3));uText('广告加载中'+dots,c.x+c.w/2,y,UC.ink,22,'center');y+=40;
@@ -2253,7 +2254,7 @@ function doSignFix(){if(!signMissed())return;showAd('signfix',()=>{const m=signM
   toast(m>1?`补签成功：+${r} 天赋点，还漏 ${m-1} 天`:`补签成功：+${r} 天赋点，连续签到已接上`);});}
 function doSign(){if(!signAvail())return;const r=signRew();SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.c=signStreak()+1;SAVE.sign.n++;SAVE.sign.last=todayKey();persist();sfx('coin',.9);sfx('ach',.6);toast(`签到成功：获得天赋点 <b>${r}</b> 点`);}
 function newGame(){const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest','sign'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
-function toast(html){/* 广告加载界面还在时，不显示外部 SDK 抢先弹出的「暂不可用」 */if(AD&&AD.sdk&&String(html).indexOf('暂不可用')>=0)return;GUI.toastQ.push(html);}
+function toast(html){/* 外部广告 SDK 会抢先弹「广告暂不可用」，随后广告照样加载播放，这条提示会误导玩家，一律不显示（游戏自己的提示用的是「暂时不可用」） */if(String(html).indexOf('广告暂不可用')>=0){console.log('[AdUI] hid toast: '+html);return;}GUI.toastQ.push(html);}
 function tickToast(dt){
   if(GUI.toastT>0){GUI.toastT-=dt;if(GUI.toastT<=0)GUI.toastCur=null;}
   if(GUI.toastQ.length&&GUI.toastT<=0){GUI.toastCur=GUI.toastQ.shift();GUI.toastT=2.6;}
