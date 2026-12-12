@@ -15,7 +15,7 @@ const D2R=Math.PI/180;
 
 // ====== 存档 ======
 const KEY='last-bulwark-v1';
-const DEF=()=>({diff:'normal',seeds:0,tal:{},buffs:{},tp:0,gtal:{},endBest:{},maxL:1,camp:null,st:{},ach:{},achC:{},seen:{},opt:{shake:true,fast:false,sfx:true,bgm:true},battle:null,sign:{n:0,c:0,last:''}});
+const DEF=()=>({diff:'normal',seeds:0,tal:{},buffs:{},tp:0,gtal:{},endBest:{},maxL:1,camp:null,st:{},ach:{},achC:{},seen:{},opt:{shake:true,fast:false,sfx:true,bgm:true},battle:null,sign:{n:0,c:0,last:''},nightN:0,chipAd:{n:0,t:-1}});
 let SAVE=DEF();
 try{const s=PF_storeGet(KEY); if(s){const o=JSON.parse(s);SAVE=Object.assign(DEF(),o);SAVE.opt=Object.assign(DEF().opt,o.opt||{});SAVE.st=o.st||{};SAVE.ach=o.ach||{};SAVE.achC=o.achC||Object.assign({},SAVE.ach);SAVE.seen=o.seen||{};SAVE.sign=Object.assign({n:0,last:''},o.sign||{});if(SAVE.sign.c===undefined)SAVE.sign.c=SAVE.sign.n%7;if(SAVE.tal&&SAVE.tal.mix){const r=SAVE.tal.mix;SAVE.seeds=(SAVE.seeds||0)+7*r*(r+1)/2;SAVE.tal.mix=0;}}}catch(e){}
 const persist=()=>{PF_storeSet(KEY,JSON.stringify(SAVE));};
@@ -2082,6 +2082,7 @@ function drawProd(x,y,b){if(!b.tm)return;const L=PROD[b.lvl-1],d=UNIT[b.type],bx
 
 // ====== 结算 ======
 function finish(){
+  SAVE.nightN=(SAVE.nightN||0)+1;/* 避难所升级界面的看广告领芯片：每打完一关可再领一次 */
   if(G.tut){state='result';TUTP=false;ENDLESS=false;const first=G.won&&!SAVE.tutDone;if(first){SAVE.tutDone=1;SAVE.seeds+=10;}persist();
     resultInfo=G.won?{title:'天亮了',tut:true,text:'尸潮退回了沙暴里。老鬼拍了拍你的肩：“守备长，第七避难所交给你了。” 教学完成！'+(first?'奖励 10 枚芯片。':'')+'正式游戏里：营房最高合并到 5 级，3 阶兵会随机释放专属技能；每守住一夜可以挑选一项增益；芯片用来在避难所升级，通关获得的天赋点永久有效。还可以试试没有终点的无尽模式。'}
       :{title:'壁垒被攻破了',tut:true,text:'老鬼把你从废墟里拽了出来：“没事，墙塌了还能再砌。再来一次！”'};show('result');return;}
@@ -2175,6 +2176,13 @@ function drawAdWaitUI(dt){
 function finishAd(ok){const a=AD;AD=null;if(!a)return;
   if(a.ps==='play'){hideAll();state='play';}else{state=a.ps;show(a.sc);}
   if(ok){sfx('coin',.8);a.cb();}}
+// 避难所升级：看广告领芯片。每关一次；第 n 次领 10×n 枚，100 枚封顶（次数累计，不随新游戏清零）
+const CHIP_AD_STEP=10,CHIP_AD_MAX=100;
+const chipAdSt=()=>{if(!SAVE.chipAd||typeof SAVE.chipAd!=='object')SAVE.chipAd={n:0,t:-1};return SAVE.chipAd;};
+const chipAdAmt=()=>Math.min(CHIP_AD_MAX,CHIP_AD_STEP*(chipAdSt().n+1));
+const chipAdAvail=()=>chipAdSt().t!==(SAVE.nightN||0);
+function chipAdReward(){if(!chipAdAvail())return;showAd('chips',()=>{if(!chipAdAvail())return;const st=chipAdSt(),n=chipAdAmt();
+  SAVE.seeds+=n;st.n++;st.t=SAVE.nightN||0;persist();checkAch();toast(`获得 <b>${n}</b> 枚芯片`);});}
 function adGoldReward(cost){const n=adGold(cost);showAd('gold',()=>{G.gold+=n;G.adGold=(G.adGold||0)+1;toast(`获得 <b>${n}</b> 金币`);});}
 function drawAdUI(dt){
   if(!AD){hideAll();return;}AD.t+=dt||0;const D=3,done=AD.t>=D;
@@ -2253,7 +2261,7 @@ function doSignFix(){if(!signMissed())return;showAd('signfix',()=>{const m=signM
   SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.c=(SAVE.sign.c||0)+1;SAVE.sign.n++;SAVE.sign.last=dayKey(PF_time()-(g-1)*864e5);persist();
   toast(m>1?`补签成功：+${r} 天赋点，还漏 ${m-1} 天`:`补签成功：+${r} 天赋点，连续签到已接上`);});}
 function doSign(){if(!signAvail())return;const r=signRew();SAVE.tp=(SAVE.tp||0)+r;SAVE.sign.c=signStreak()+1;SAVE.sign.n++;SAVE.sign.last=todayKey();persist();sfx('coin',.9);sfx('ach',.6);toast(`签到成功：获得天赋点 <b>${r}</b> 点`);}
-function newGame(){const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest','sign'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
+function newGame(){const k=DEF();for(const f of ['ach','achC','seen','seenV','st','opt','tp','gtal','endBest','sign','nightN','chipAd'])k[f]=SAVE[f];SAVE=k;persist();pickL=1;}
 function toast(html){/* 外部广告 SDK 会抢先弹「广告暂不可用」，随后广告照样加载播放，这条提示会误导玩家，一律不显示（游戏自己的提示用的是「暂时不可用」） */if(String(html).indexOf('广告暂不可用')>=0){console.log('[AdUI] hid toast: '+html);return;}GUI.toastQ.push(html);}
 function tickToast(dt){
   if(GUI.toastT>0){GUI.toastT-=dt;if(GUI.toastT<=0)GUI.toastCur=null;}
@@ -2528,7 +2536,9 @@ function drawShopUI(){
       else{uChipIco(x+12,yy+35+lh);uText(`${cost}`,x+27,yy+40+lh,can?UC.cyan:UC.muted,13);if(t.max>1)uBar(x+gw-14-Math.min(90,t.max*9),yy+36+lh,Math.min(90,t.max*9),8,r/t.max,CATC[t.cat]||UC.gold,t.max);else uText(`${r}/${t.max}`,x+gw-14,yy+40+lh,UC.ink,13,'right');}ctx.globalAlpha=1;
       uHit('tal'+t.id,x,yy,gw,hh,()=>{if(!can)return;SAVE.seeds-=cost;SAVE.tal[t.id]=r+1;persist();checkAch();sfx('upgrade');},{scroll:true});});
     return list.length?(yy-y0)+rowH[rowH.length-1]:0;});
-  uBtn('bShopBack','返回',c.x+c.w/2-60,c.y+c.h-54,120,40,()=>show(backTo));
+  {const av=chipAdAvail(),bw=300,gap=12,x0=c.x+c.w/2-(bw+gap+120)/2,by=c.y+c.h-54;
+    uBtn('shopAd',av?`看广告 · 领 ${chipAdAmt()} 枚芯片`:'本关已领取，打完下一关再来',x0,by,bw,40,chipAdReward,'cy',av?17:15,!av);
+    uBtn('bShopBack','返回',x0+bw+gap,by,120,40,()=>show(backTo));}
 }
 function drawEndSelUI(){
   uDim();const c=uCard(660,380);let y=c.y+34;uTitle('无尽模式',c,y);y+=30;
