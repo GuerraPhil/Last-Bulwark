@@ -1344,7 +1344,7 @@ const ACH=[
   {id:'strike25',name:'一炮清场',desc:'一发迫击炮消灭 25 个敌人',goal:25,stat:'strikeMax',rew:4},
   {id:'air60',name:'烈焰长廊',desc:'一次地毯轰炸消灭 60 个敌人',goal:60,stat:'airMax',rew:4},
   {id:'boss300',name:'巨人坟场',desc:'累计击败 300 只 Boss',goal:300,stat:'bossKills',rew:4},
-  {id:'hut5x12',name:'钢铁要塞',desc:'12 个地基同时建满 5 级营房',goal:12,stat:'hut5Max',rew:5},
+  {id:'tur5x5',name:'钢铁要塞',desc:'同时拥有 5 座 5 级炮塔',goal:5,stat:'tur5Max',rew:5},
   {id:'hellp',name:'炼狱无痕',desc:'噩梦难度第 15 夜及以后，壁垒满耐久守住一夜',goal:1,stat:'perfectHell',rew:5},
 ];
 
@@ -1747,8 +1747,8 @@ function update(dt){
   {const md=.006*T('medic');if(md>0)for(const u of G.units)if(!u.dead&&u.mhp&&u.hp<u.mhp)u.hp=Math.min(u.mhp,u.hp+u.mhp*md*dt);}
   G.statT-=dt;
   if(G.statT<=0){G.statT=.5;const huts=G.grid.flat().filter(x=>!!x),tus=G.tur.filter(x=>!!x);
-    stMax('armyMax',G.units.length);stMax('hutMax',huts.length);if(huts.some(b=>b.lvl>=3))stMax('hut3',1);stMax('hut5Max',huts.filter(b=>b.lvl>=5).length);
-    stMax('turMax',tus.length);if(tus.length)G.turEver=true;stMax('turKinds',(()=>{const o={};for(const t of tus)o[t.k]=1;return Object.keys(o).length;})());if(tus.some(t=>t.lvl>=3))stMax('tur3',1);checkAch();}
+    stMax('armyMax',G.units.length);stMax('hutMax',huts.length);if(huts.some(b=>b.lvl>=3))stMax('hut3',1);
+    stMax('turMax',tus.length);if(tus.length)G.turEver=true;stMax('turKinds',(()=>{const o={};for(const t of tus)o[t.k]=1;return Object.keys(o).length;})());if(tus.some(t=>t.lvl>=3))stMax('tur3',1);stMax('tur5Max',tus.filter(t=>t.lvl>=5).length);checkAch();}
   if(!G.over){
     if(G.fence<=0){fenceLost();}
     else if(G.tut){tutTick(dt);}

@@ -33570,11 +33570,11 @@ ACH = {
         rew = 4
     },
     {
-        id = "hut5x12",
+        id = "tur5x5",
         name = "钢铁要塞",
-        desc = "12 个地基同时建满 5 级营房",
-        goal = 12,
-        stat = "hut5Max",
+        desc = "同时拥有 5 座 5 级炮塔",
+        goal = 5,
+        stat = "tur5Max",
         rew = 5
     },
     {
@@ -36547,15 +36547,6 @@ function update(self, dt)
         end
         stMax(
             _G,
-            "hut5Max",
-            __LEN(__CM(
-                huts,
-                "filter",
-                function(____, b) return __GE(b.lvl, 5) end
-            ))
-        )
-        stMax(
-            _G,
             "turMax",
             __LEN(tus)
         )
@@ -36580,6 +36571,15 @@ function update(self, dt)
         )) then
             stMax(_G, "tur3", 1)
         end
+        stMax(
+            _G,
+            "tur5Max",
+            __LEN(__CM(
+                tus,
+                "filter",
+                function(____, t) return __GE(t.lvl, 5) end
+            ))
+        )
         checkAch(_G)
     end
     if not __T(G.over) then
