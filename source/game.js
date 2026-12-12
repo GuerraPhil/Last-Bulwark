@@ -1923,7 +1923,7 @@ function castEnemySkill(e,t){
     for(let k=0;k<4;k++)after(k*.15,()=>{if(!e.dead)smoke(e.x+rand(-20,20),e.y-rand(8,24),6,'#4a7a2a');});sparks(vx0,vy0,'#e8ffc0',8,80);return true;}
   if(e.kind==='brute'){skillUse(e);// 暴怒咆哮：仰天狂吼，口中喷出一股气浪向前横扫——气流线、飞沫、被刮起的尘土碎石，
     // 地面被犁出几道刮痕；被气浪吹中的人类向后滑出并震晕；它自己双眼发红、全身充血冒出蒸汽，进入狂暴
-    sfx('roar_small',.9,.3);e.rage=5;G.shake=Math.max(G.shake,.7);
+    sfx('rage_roar',.9,.3);e.rage=5;G.shake=Math.max(G.shake,.7);
     const mx=e.x+12*e.face,my=e.y-36*SC;G.fx.push({k:'blast',x:mx,y:my,gy:e.y,dir:e.face,life:.7,max:.7,seed:Math.random()*100});
     for(let k=0;k<5;k++)G.gfx.push({k:'drag',x:e.x+(16+k*4)*e.face,y:e.y+rand(-14,14),dir:e.face,len:rand(40,80),life:1.6,max:1.6});
     for(let k=0;k<16&&G.parts.length<600;k++){const a=rand(-.35,.35);const v=rand(160,300);G.parts.push({x:mx,y:my+rand(-3,3),vx:Math.cos(a)*v*e.face,vy:Math.sin(a)*v,life:rand(.2,.4),col:k%3?'#e8e0d8':'#ffb0a0',g:60});}

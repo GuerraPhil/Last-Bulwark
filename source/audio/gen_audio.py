@@ -275,6 +275,25 @@ def boss_fill(put, b, ch):
 music = {'bgm_menu': song(76, 16, None, menu_fill), 'bgm_battle': song(92, 16, None, battle_fill), 'bgm_boss': song(144, 16, None, boss_fill)}
 for k, v in music.items(): S[k] = norm(sat(v * 1.2, 1.3), .8)
 
+# 精英「铁甲暴尸」暴怒咆哮：短促吸气 → 低沉怒吼（粗砺颤动）+ 次低音 → 低频冲击和气浪
+# 用独立随机数，放在最后，不影响前面所有音效的随机噪声
+def _rage_roar():
+    R = np.random.default_rng(2024)
+    def Nl(d): return R.uniform(-1, 1, int(d * SR))
+    def grit(d, rate, depth):
+        t = T(d); return 1 - depth * (.5 + .5 * np.sign(np.sin(2 * np.pi * rate * t + 3 * np.sin(2 * np.pi * 7 * t))))
+    def blast(d, f0, f1, f2):
+        n = int(d * SR); x = Nl(d); h = n // 3
+        return np.concatenate([sweep_lp(x[:h], f0, f1), sweep_lp(x[h:], f1, f2)]) * adsr(n, .05, .2, .7, d * .5)
+    d = 1.15; t = T(d); pitch = np.interp(t, [0, .3, d], [62, 82, 52])
+    inh = filt(Nl(.2), 'band', [900, 3200]) * np.interp(T(.2), [0, .16, .2], [0, .5, 0])
+    src = osc(pitch * (1 + .04 * np.sin(2 * np.pi * 4.5 * t)), d, 'saw') + Nl(d) * .28
+    cr = sat(sum(filt(src, 'band', [fc * .8, fc * 1.25]) * g for fc, g in ((170, 1.), (400, .8), (900, .4), (1800, .12))) * 2.6, 3.)
+    cr = filt(cr, 'lp', 2600) * grit(d, 22, .38) * adsr(int(d * SR), .05, .2, .9, .4)
+    sub = osc(pitch * .5, d, 'sine') * adsr(int(d * SR), .06, .2, .8, .4) * .45
+    return reverb(mix(inh, at(cr, .22), at(sub, .22), at(thud(48, .55, 220) * 1.4, .27), at(blast(.85, 180, 1800, 300) * .45, .27)), .7, .32)
+S['rage_roar'] = fade(norm(_rage_roar(), .8))
+
 def write_wav(path, x):
     d = (np.clip(x, -1, 1) * 32767).astype('<i2'); w = wave.open(path, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(d.tobytes()); w.close()
 os.makedirs(OUT + '/ogg', exist_ok=True); os.makedirs(OUT + '/mp3', exist_ok=True)

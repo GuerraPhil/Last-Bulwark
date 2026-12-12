@@ -2787,7 +2787,7 @@ function castEnemySkill(self, e, t)
     end
     if e.kind == "brute" then
         skillUse(_G, e)
-        sfx(_G, "roar_small", 0.9, 0.3)
+        sfx(_G, "rage_roar", 0.9, 0.3)
         e.rage = 5
         G.shake = math.max(G.shake, 0.7)
         local mx = __ADD(e.x, 12 * e.face)
