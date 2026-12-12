@@ -91,6 +91,27 @@ local function viaName(name, bytes, n)
   if snd:Load(path) then return snd end
   error("Sound:Load(文件名) 返回 false")
 end
+-- 方式 6：写文件后取引擎实际存放的完整路径（用户隔离目录），再按完整路径加载 / 把该目录加进资源目录
+local function viaAbs(name, bytes, n)
+  local path = writeRel(name, bytes, n)
+  local f = File(path, FILE_READ)
+  local full = nil
+  pcall(function() full = f:GetName() end)
+  pcall(function() f:Close() end)
+  if not full or full == "" or full == path then error("拿不到完整路径（" .. tostring(full) .. "）") end
+  local snd = newSound()
+  local ok = pcall(function() return snd:Load(full) end) and snd:Load(full)
+  if ok then return snd end
+  snd = cache:GetResource("Sound", full)
+  if snd then return snd end
+  local dir = full:sub(1, #full - #path)
+  if cache.AddResourceDir then
+    pcall(function() cache:AddResourceDir(dir) end)
+    snd = cache:GetResource("Sound", path)
+    if snd then return snd end
+  end
+  error("完整路径 " .. full .. " 也加载不了")
+end
 -- 方式 4：写文件后用资源缓存加载
 local function viaCache(name, bytes, n)
   local path = writeRel(name, bytes, n)
@@ -102,8 +123,8 @@ local function viaCache(name, bytes, n)
   error("GetResource 找不到 " .. path)
 end
 
-local METHODS = { "name", "load", "ogg", "file", "cache" }
-local FN = { name = viaName, load = viaLoad, ogg = viaOgg, file = viaFile, cache = viaCache }
+local METHODS = { "name", "abs", "load", "ogg", "file", "cache" }
+local FN = { name = viaName, abs = viaAbs, load = viaLoad, ogg = viaOgg, file = viaFile, cache = viaCache }
 local errs = {}
 
 function M.sound(name, log)
