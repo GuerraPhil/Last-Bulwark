@@ -1664,7 +1664,7 @@ function updRockets(dt){
 // ====== 更新 ======
 function update(dt){
   G.t+=dt; G.banter-=dt; G.shake=Math.max(0,G.shake-dt*3); G.flash=Math.max(0,G.flash-dt); G.hitFlash=Math.max(0,G.hitFlash-dt);
-  G.slow=Math.max(0,G.slow-dt);{const bw=bossWarnT();if(bw>0&&!G.sirenT){G.sirenT=1;sfx('siren',.8,2);}if(bw<0)G.sirenT=0;if(bw>0&&bw<WARN_LEAD&&Math.random()<dt*1.2)G.shake=Math.max(G.shake,.35);} G.cdP=Math.max(0,G.cdP-dt); G.cdS=Math.max(0,G.cdS-dt); G.cdA=Math.max(0,G.cdA-dt);if(G.raidT>0){G.raidT-=dt;if(G.raidK0!==undefined)stMax('airMax',G.kills-G.raidK0);}
+  G.slow=Math.max(0,G.slow-dt);{const bw=bossWarnT();if(bw>0&&!G.sirenT){G.sirenT=1;sfx('siren2',.8,2);}if(bw<0)G.sirenT=0;if(bw>0&&bw<WARN_LEAD&&Math.random()<dt*1.2)G.shake=Math.max(G.shake,.35);} G.cdP=Math.max(0,G.cdP-dt); G.cdS=Math.max(0,G.cdS-dt); G.cdA=Math.max(0,G.cdA-dt);if(G.raidT>0){G.raidT-=dt;if(G.raidK0!==undefined)stMax('airMax',G.kills-G.raidK0);}
   while(G.evI<G.events.length&&G.events[G.evI].t<=G.t) spawnEnemy(G.events[G.evI++]);
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const b=G.grid[r][c];if(!b)continue;const d=UNIT[b.type],L=PROD[b.lvl-1];
     if(!b.tm||b.tm.length!==L.length){const o=b.tm||[b.timer||0];b.tm=L.map((l,i)=>o[i]||0);}
@@ -2671,13 +2671,17 @@ function drawHelpUI(){
 }
 let setFrom='menu';
 function drawSettingsUI(){
-  uDim();const c=uCard(460,setFrom==='pause'?352:404);let y=c.y+34;uTitle('设置',c,y);y+=28;
+  uDim();const c=uCard(460,(setFrom==='pause'?352:404)+(typeof window==='undefined'?84:52));let y=c.y+34;uTitle('设置',c,y);y+=28;
   const row=(label,key,btnLabel,fn,cls)=>{const x=c.x+40,w=c.w-80;uCell(x,y,w,44,cls==='ghost'?'#c0302a':UC.gold,false);uText(label,x+14,y+22,UC.ink,16);uBtn(key,btnLabel,x+w-84,y+6,74,30,fn,cls,15);y+=52;};
   row('背景音乐','oBgm',SAVE.opt.bgm!==false?'开':'关',()=>{SAVE.opt.bgm=SAVE.opt.bgm===false;persist();});
   row('音效','oSfx',SAVE.opt.sfx!==false?'开':'关',()=>{SAVE.opt.sfx=SAVE.opt.sfx===false;persist();});
   row('屏幕震动','oShake',SAVE.opt.shake?'开':'关',()=>{SAVE.opt.shake=!SAVE.opt.shake;persist();});
   row('开局默认两倍速','oFast',SAVE.opt.fast?'开':'关',()=>{SAVE.opt.fast=!SAVE.opt.fast;persist();});
   if(setFrom!=='pause')row('清空全部进度','oReset','清空',()=>ask('清空进度','清空所有芯片、升级、天赋、营房、成就、图鉴、签到记录和 3 个存档槽？会同步清空云端存档，此操作无法撤销。','清空',()=>{const opt=SAVE.opt;SAVE=DEF();SAVE.opt=opt;persist();for(let n=1;n<=3;n++)PF_storeRemove(slotKey(n));pickL=1;toast('进度已清空，现在和新玩家第一次进入一样');}),'ghost');
+  row('试听 Boss 警报','oSiren','播放',()=>sfx('siren2',.8));
+  /* 音效诊断：TapTap 上确认新音效有没有生效（HTML 版不显示） */
+  if(typeof window==='undefined'){let info='平台层未更新（main.lua 是旧版，缺少音效诊断）';try{if(typeof PF_sndInfo==='function')info=PF_sndInfo('siren2');}catch(e){info='音效诊断出错';}
+    uFont(11);const ln=uWrap(info,11,c.w-60);ln.forEach((t,i)=>uText(t,c.x+c.w/2,y+i*14-2,UC.muted,11,'center'));y+=ln.length*14-6;}
   uBtn('bSetBack','返回',c.x+c.w/2-60,y+6,120,40,()=>{show(setFrom==='pause'?'pause':'menu');setFrom='menu';});
 }
 function drawPauseUI(){

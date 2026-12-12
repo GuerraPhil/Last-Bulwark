@@ -87,6 +87,14 @@ function M.sound(name, log)
   return nil
 end
 
+-- 诊断信息（设置界面显示）：内嵌数据是否读到、用哪种方式解码
+function M.status()
+  local d = data()
+  if not d then return "缺少 lb_sounds.lua" end
+  if disabled then return "引擎不支持内嵌" end
+  return method and ("可用(" .. method .. ")") or "未用过"
+end
+
 -- 工程里的音效文件是不是旧版：大小和内嵌版本不同就算旧版（TapTap 不会自动同步资源文件，改过的音效只能靠内嵌数据更新）
 local staleLogged = false
 function M.stale(name, log)

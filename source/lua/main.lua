@@ -69,20 +69,30 @@ local function audioInit()
   return true
 end
 -- 新增音效的资源文件还没同步进工程时，用相近的已有音效代替，避免没声音
-local SND_FALLBACK = { plane = "engine", rk_salvo = "rocket" }
+-- siren2：新版 Boss 警报换了文件名，工程里没有这个文件，一定走内嵌新版；内嵌不可用时退回旧的 siren
+local SND_FALLBACK = { plane = "engine", rk_salvo = "rocket", siren2 = "siren" }
+local sndSrc = {}
 local function getSnd(name)
   local s = sndCache[name]
   if s == nil then
     s = false
     -- 工程里的 ogg 是旧版（TapTap 不自动同步资源文件）时，优先用 scripts/lb_sounds.lua 里内嵌的新版
     local okSt, st = pcall(Embed.stale, name, log)
-    if okSt and st then local ok, e = pcall(Embed.sound, name, log); s = (ok and e) or false end
-    if not s then s = cache:GetResource("Sound", "lbsounds/" .. name .. ".ogg") or false end
-    if not s then local ok, e = pcall(Embed.sound, name, log); s = (ok and e) or false end
-    if not s and SND_FALLBACK[name] then s = getSnd(SND_FALLBACK[name]) or false end
+    if okSt and st then local ok, e = pcall(Embed.sound, name, log); s = (ok and e) or false; if s then sndSrc[name] = "内嵌新版" end end
+    if not s then s = cache:GetResource("Sound", "lbsounds/" .. name .. ".ogg") or false; if s then sndSrc[name] = "工程文件" end end
+    if not s then local ok, e = pcall(Embed.sound, name, log); s = (ok and e) or false; if s then sndSrc[name] = "内嵌新版" end end
+    if not s and SND_FALLBACK[name] then s = getSnd(SND_FALLBACK[name]) or false; if s then sndSrc[name] = "退回 " .. SND_FALLBACK[name] .. "（" .. tostring(sndSrc[SND_FALLBACK[name]]) .. "）" end end
+    if not s then sndSrc[name] = "找不到" end
     sndCache[name] = s
   end
   return s or nil
+end
+-- 设置界面的音效诊断：平台层版本、内嵌数据状态、某个音效实际用的是哪个来源
+PF_MAIN_V = 3
+function PF_sndInfo(name)
+  pcall(audioInit); pcall(getSnd, name)
+  local okS, st = pcall(Embed.status)
+  return "平台层 v" .. PF_MAIN_V .. " · 内嵌：" .. tostring(okS and st or "出错") .. " · " .. name .. "：" .. tostring(sndSrc[name] or "未加载")
 end
 function PF_sfx(name, vol)
   pcall(function()

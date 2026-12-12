@@ -181,6 +181,7 @@ def riser(d=1.15, f0=120, f1=900, v0=.1, v1=.9):
     x = osc(f, d, 'saw') * .4 + osc(f * 1.005, d, 'saw') * .25 + osc(f * .5, d, 'saw') * .2 + N(d) * .15
     return filt(x, 'lp', 3200) * np.interp(t, [0, d], [v0, v1]) * adsr(len(t), .01, 0, 1, .04)
 add('siren', reverb(mix(at(riser(1.15), 0), at(riser(1.15, 140, 1000), 1.2)), .6, .25), .62)
+S['siren2'] = S['siren']  # 新文件名：TapTap 工程里留着旧的 siren.ogg，换名后一定走内嵌的新版
 # 集束火箭专属：齐射发射音——低沉“咚”的抛射、点火爆裂、拖着尾焰呼啸远去的嘶声
 def rk_salvo():
     d = .75; n = int(d * SR)
