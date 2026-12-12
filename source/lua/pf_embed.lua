@@ -5,6 +5,7 @@
 --   ogg   内存缓冲 + Sound:LoadOggVorbis
 --   file  写到用户目录（相对路径）再读回 + Sound:Load
 --   cache 写文件后用资源缓存 GetResource 加载
+--   name  写文件后用 Sound:Load(文件名) 加载（最先尝试：TapTap 引擎上前几种都不可用）
 local M = {}
 local DATA = nil
 local method = nil -- 记住第一次成功的方式，后面直接用
@@ -82,6 +83,14 @@ local function viaFile(name, bytes, n)
   if ok then return snd end
   error("Sound:Load(File) 返回 false")
 end
+-- 方式 5：写文件后按文件名加载 Resource:Load(String)。TapTap 引擎的 Lua 绑定不接受 VectorBuffer/File 作为
+-- Deserializer 参数（报 argument #2 is 'VectorBuffer'），但写文件本身可用，所以改传文件名
+local function viaName(name, bytes, n)
+  local path = writeRel(name, bytes, n)
+  local snd = newSound()
+  if snd:Load(path) then return snd end
+  error("Sound:Load(文件名) 返回 false")
+end
 -- 方式 4：写文件后用资源缓存加载
 local function viaCache(name, bytes, n)
   local path = writeRel(name, bytes, n)
@@ -93,8 +102,8 @@ local function viaCache(name, bytes, n)
   error("GetResource 找不到 " .. path)
 end
 
-local METHODS = { "load", "ogg", "file", "cache" }
-local FN = { load = viaLoad, ogg = viaOgg, file = viaFile, cache = viaCache }
+local METHODS = { "name", "load", "ogg", "file", "cache" }
+local FN = { name = viaName, load = viaLoad, ogg = viaOgg, file = viaFile, cache = viaCache }
 local errs = {}
 
 function M.sound(name, log)
