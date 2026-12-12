@@ -1206,7 +1206,11 @@ function initDECAL(){
 let GLOOM=null,WSH=null;const GLW=660,WSW=40;
 function addDecal(kind,x,y,sc){if(!DECAL)return;if(G.decals.length>180)G.decals.shift();const L=DECAL[kind];
   G.decals.push({c:L[(Math.random()*L.length)|0],x,y,sc:sc||1,flip:Math.random()<.5,t:0});}
+const CAR_BOOM_K=3;   // 战车殉爆伤害 = 战车攻击力 × 3（爆心满额，边缘 60%）
 function carBoom(u){const x=u.x,y=u.y-12;G.shake=Math.max(G.shake,.7);
+  /* 战车被摧毁时殉爆：对周围地面敌人造成范围伤害，并把非 Boss 敌人往后推 */
+  {const R=48+10*((u.tier||1)-1),dmg=(u.dmg||6)*CAR_BOOM_K;
+    for(const e of G.enemies.slice()){if(e.dead||e.fly)continue;const d=hyp(e.x-u.x,(e.y-u.y)*1.4);if(d<R){hitEnemy(e,dmg*(1-.4*d/R));if(!e.dead&&!e.boss)e.x+=10*(1-d/R);}}}
   for(let i=0;i<26&&G.parts.length<600;i++){const a=Math.random()*6.283,v=rand(20,90);G.parts.push({x:x+rand(-6,6),y:y+rand(-5,5),vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6-25,life:rand(.35,.7),col:'#ffb040',g:-40,fire:true});}
   for(let i=0;i<10&&G.parts.length<600;i++)G.parts.push({x:x+rand(-10,10),y:y+rand(-6,4),vx:rand(-12,12),vy:rand(-30,-14),life:rand(.45,.6),col:'#3a3c40',g:0});
   for(let i=0;i<8&&G.parts.length<600;i++){const a=Math.random()*6.283;G.parts.push({x,y,vx:Math.cos(a)*rand(60,120),vy:-rand(60,130),life:rand(.5,.8),col:['#4e5258','#2a2e34','#8a5a2a'][i%3]});}
@@ -1240,7 +1244,7 @@ const UNIT={
   rabbit:{name:'枪手营',cn:'步枪手',cost:50,every:9.4,hp:5,dmg:1.6,range:140,spd:20,atk:1.4,air:true,ranged:true,lock:'rabbit',
     desc:'1 级背着信号背包、端能量步枪的乱发青年；2 级戴绿光护目镜和防毒面具的迷彩步枪手；3 级「火力手」：红色面罩、肩扛火箭筒，每次三连发，射程更远。唯一能打下腐鸦的兵种。 【技能·集束火箭】随机锁定一片区域，连射 6 枚曲射火箭覆盖轰炸。'},
   cow:{name:'战车库',cn:'改装战车',cost:110,every:20.4,hp:60,dmg:6,range:27,spd:34,atk:1.5,air:false,knock:true,lock:'cow',
-    desc:'1 级装防滚架和车顶射灯的锈橙越野吉普，靠冲撞作战；2 级橄榄绿轻型坦克，停在远处用主炮平射，炮弹直线飞出，命中即范围爆炸；3 级「破城战车」：骷髅涂装的六轮重装甲车，射程更远，一次齐射两发炮弹，敌人贴脸时才会冲撞。 【技能·钢铁冲锋】随机引擎全开向前冲锋，撞飞并击晕沿途所有敌人，身后拖出火焰尾迹。'},
+    desc:'1 级装防滚架和车顶射灯的锈橙越野吉普，靠冲撞作战；2 级橄榄绿轻型坦克，停在远处用主炮平射，炮弹直线飞出，命中即范围爆炸；3 级「破城战车」：骷髅涂装的六轮重装甲车，射程更远，一次齐射两发炮弹，敌人贴脸时才会冲撞。 【技能·钢铁冲锋】随机引擎全开向前冲锋，撞飞并击晕沿途所有敌人，身后拖出火焰尾迹。战车被摧毁时会殉爆，对周围敌人造成范围伤害。'},
 };
 const TYPES=['chick','goose','rabbit','cow'];
 const ENEMY={
